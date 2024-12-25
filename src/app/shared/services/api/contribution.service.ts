@@ -38,9 +38,16 @@ export class ContributionService extends APIService<Contribution> {
       map((res) => {
         const years = Object.values(res);
         const currentYear = (new Date()).getFullYear();
+        const nextYear = currentYear + 1;
+
         if ( !years.includes(currentYear) ) {
           years.unshift(currentYear);
         }
+
+        if( !years.includes(nextYear) ) { 
+          years.unshift(nextYear);
+        }
+
         return years;
       }),
 
