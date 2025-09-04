@@ -60,7 +60,9 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
     this.setupEvents();
 
     if( this.route.snapshot.paramMap.has('slug') && this.route.snapshot.paramMap.has('org_slug') ) {
-      this.loadOrganisationAndThenFormBySlugs();
+      const orgSlug = this.route.snapshot.paramMap.get('org_slug');
+      const slug = this.route.snapshot.paramMap.get('slug');
+      this.loadOrganisationAndThenFormBySlugs(orgSlug, slug);
     } else {
       this.loadOrganisation();
       this.loadRegistrationFormDefinition();
@@ -72,11 +74,9 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
     this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 
-  loadOrganisationAndThenFormBySlugs() {
-    const orgSlug = this.route.snapshot.paramMap.get('org_slug');
-    const slug = this.route.snapshot.paramMap.get('slug');
-
-    const sub = this.organisationService.getBySlug(orgSlug).subscribe({
+  loadOrganisationAndThenFormBySlugs(orgSlug: string | null, slug: string | null) {
+    
+    const sub = this.organisationService.getBySlug(orgSlug as string).subscribe({
       next: (organisation) => {
         this.organisation = organisation;
         this.organisationService.setSelectedModel(this.organisation);
@@ -85,7 +85,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
           'X-Tenant-Id': organisation.uuid
         };
 
-        const sub2 = this.registrationFormService.getBySlugs(this.organisation.slug, slug, {}, this.tenantHeaders).subscribe(form => {
+        const sub2 = this.registrationFormService.getBySlugs(this.organisation.slug, slug as string, {}, this.tenantHeaders).subscribe(form => {
           this.configurationRegistrationForm(form);
         });
 
@@ -195,8 +195,8 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
     }
 
     this.accountForm = new UntypedFormGroup({
-      agree_to_terms: new UntypedFormControl(false, Validators.required),
-      create_account: new UntypedFormControl( !this.registrationFormConfig?.excludesEmail() ),
+      agree_to_terms: new UntypedFormControl(this.registrationFormConfig?.excludesEmail(), Validators.required),
+      create_account: new UntypedFormControl(!this.registrationFormConfig?.excludesEmail()),
       member_id: new UntypedFormControl('', [Validators.required]),
       username: new UntypedFormControl('', Validators.required),
       password: new UntypedFormControl(this.makeRandom(20))

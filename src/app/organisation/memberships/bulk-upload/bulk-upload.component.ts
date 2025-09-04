@@ -167,7 +167,7 @@ export class BulkUploadComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private setupUploadForm() {
     this.uploadForm = new UntypedFormGroup({
-      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
+      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation()?.id),
       import_to_id: new UntypedFormControl('', Validators.required),
       file: new UntypedFormControl('', Validators.required),
       import_file: new UntypedFormControl('', Validators.required),

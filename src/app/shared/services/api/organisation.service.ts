@@ -12,7 +12,7 @@ import Swal from 'sweetalert2';
 })
 export class OrganisationService extends APIService<Organisation> {
 
-  public activeOrganisation: Organisation;
+  public activeOrganisation: Organisation | null = null;
   private ACTIVE_ORG_CACHE_KEY = 'active_organsation';
 
   constructor(http: HttpClient, protected events: EventsService, protected storage: StorageService) {
@@ -26,7 +26,7 @@ export class OrganisationService extends APIService<Organisation> {
   /**
    * Returns the active organisation being managed
    */
-  public getActiveOrganisation(): Organisation {
+  public getActiveOrganisation(): Organisation | null {
     if (!this.activeOrganisation && this.storage.has(this.ACTIVE_ORG_CACHE_KEY)) {
       this.activeOrganisation = new Organisation(this.storage.get(this.ACTIVE_ORG_CACHE_KEY));
     }
@@ -52,7 +52,7 @@ export class OrganisationService extends APIService<Organisation> {
   }
 
   refreshActiveOrganisation() {
-    const slug = this.getActiveOrganisation().slug;
+    const slug = this.getActiveOrganisation()?.slug;
     this.getById(slug).subscribe((org: Organisation) => this.setActiveOrganisation(org));
   }
 

@@ -270,7 +270,7 @@ export class IncomeEditorComponent implements OnInit, OnDestroy {
     const contributions: Contribution[] = formValues.periods.map(period => {
       return new Contribution({
         id: formValues.id,
-        organisation_id: this.orgService.getActiveOrganisation().id,
+        organisation_id: this.orgService.getActiveOrganisation()?.id,
         receipt_dt: formValues.receipt_dt,
         receipt_no: formValues.receipt_no,
         description: formValues.description,
