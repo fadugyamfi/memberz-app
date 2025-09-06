@@ -65,8 +65,8 @@ export class CustomFieldEditorComponent implements OnInit {
       options: new UntypedFormArray([ this.createFieldOptionGroup() ])
     })
 
-    this.customFieldForm.valueChanges.subscribe(values => {
-      if( values.type != 'select' ) {
+    this.customFieldForm.controls.type.valueChanges.subscribe(values => {
+      if( values != 'select' ) {
         // Clear options and add one empty option instead of recreating the FormArray
         const optionsArray = this.customFieldForm.controls.options as UntypedFormArray;
         optionsArray.clear();
@@ -107,7 +107,7 @@ export class CustomFieldEditorComponent implements OnInit {
         // Clear the initial empty option group
         this.optionGroups.clear();
         // Add option groups for each existing option
-        // group.options.forEach(() => this.addFieldOptionGroup());
+        group.options.forEach(() => this.addFieldOptionGroup());
       }
 
       this.editing = true;
@@ -120,6 +120,7 @@ export class CustomFieldEditorComponent implements OnInit {
 
   onSubmit(e: Event) {
     e.preventDefault();
+    console.log(this.customFieldForm.value);
 
     if( this.editing ) {
       this.update.emit({ group: this.customFieldForm.value, index: this.editIndex });

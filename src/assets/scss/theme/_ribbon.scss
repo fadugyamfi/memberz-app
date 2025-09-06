@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
     56.  Ribbon CSS Start
 ==========================**/
@@ -199,30 +201,30 @@
   .ribbon-#{$ribbon-name}.ribbon-clip{
     &:before{
       border-color: transparent;
-      border-top-color: darken($ribbon-color, 10%);
-      border-right-color: darken($ribbon-color, 10%);
+      border-top-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
+      border-right-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
     }
   }
   .ribbon-#{$ribbon-name}.ribbon-clip-right{
     &:before{
       border-right-color: transparent;
-      border-top-color: darken($ribbon-color, 10%);
-      border-left-color: darken($ribbon-color, 10%);
+      border-top-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
+      border-left-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
     }
   }
   .ribbon-#{$ribbon-name}.ribbon-clip-bottom{
     &:before{
       border-top-color: transparent;
-      border-bottom-color: darken($ribbon-color, 10%);
-      border-right-color: darken($ribbon-color, 10%);
+      border-bottom-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
+      border-right-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
     }
   }
   .ribbon-#{$ribbon-name}.ribbon-clip-bottom-right{
     &:before{
       border-top-color: transparent;
-      border-bottom-color: darken($ribbon-color, 10%);
+      border-bottom-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
       border-right-color: transparent;
-      border-left-color: darken($ribbon-color, 10%);
+      border-left-color: color.adjust($ribbon-color, $lightness: -10%, $space: hsl);
     }
   }
 }

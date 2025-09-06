@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
     53. Dashboard CSS Start
 ==========================**/
@@ -1178,18 +1180,18 @@ div.review canvas {
   svg {
     .ct-series-a {
       .ct-slice-pie, .ct-slice-donut-solid, .ct-area {
-        fill: lighten($primary-color, 6%);
+        fill: color.adjust($primary-color, $lightness: 6%, $space: hsl);
       }
       .ct-point, .ct-line, .ct-bar, .ct-slice-donut {
-        stroke: darken($primary-color, 5%);
+        stroke: color.adjust($primary-color, $lightness: -5%, $space: hsl);
       }
     }
     .ct-series-b {
       .ct-slice-pie, .ct-slice-donut-solid, .ct-area {
-        fill: lighten($primary-color, 6%);
+        fill: color.adjust($primary-color, $lightness: 6%, $space: hsl);
       }
       .ct-point, .ct-line, .ct-bar, .ct-slice-donut {
-        stroke: darken($primary-color, 5%);
+        stroke: color.adjust($primary-color, $lightness: -5%, $space: hsl);
       }
     }
   }
@@ -1198,10 +1200,10 @@ div.review canvas {
   svg {
     .ct-series-b {
       .ct-slice-pie, .ct-slice-donut-solid, .ct-area {
-        fill: lighten($secondary-color, 6%);
+        fill: color.adjust($secondary-color, $lightness: 6%, $space: hsl);
       }
       .ct-point, .ct-line, .ct-bar, .ct-slice-donut {
-        stroke: darken($secondary-color, 5%);
+        stroke: color.adjust($secondary-color, $lightness: -5%, $space: hsl);
       }
     }
   }
@@ -1210,10 +1212,10 @@ div.review canvas {
   svg {
     .ct-series-c {
       .ct-slice-pie, .ct-slice-donut-solid, .ct-area {
-        fill:  lighten($primary-color, 6%);
+        fill:  color.adjust($primary-color, $lightness: 6%, $space: hsl);
       }
       .ct-point, .ct-line, .ct-bar, .ct-slice-donut {
-        stroke: darken($primary-color, 5%);
+        stroke: color.adjust($primary-color, $lightness: -5%, $space: hsl);
       }
     }
   }
@@ -1277,12 +1279,12 @@ div.review canvas {
   }
   .ct-series-a {
     .ct-point, .ct-line, .ct-bar,.ct-slice-donut {
-      stroke: lighten($primary-color, 5%);
+      stroke: color.adjust($primary-color, $lightness: 5%, $space: hsl);
     }
   }
   .ct-bar{
     &:hover {
-      stroke: lighten($primary-color, 2%);
+      stroke: color.adjust($primary-color, $lightness: 2%, $space: hsl);
     }
   }
 }

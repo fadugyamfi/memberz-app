@@ -4,7 +4,7 @@ import { OrganisationMemberCategory } from '../../../shared/model/api/organisati
 import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { OrganisationMemberService } from '../../../shared/services/api/organisation-member.service';
 import { OrganisationMemberCategoryService } from '../../../shared/services/api/organisation-member-category.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgbModal, NgbDropdownConfig, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { EventsService } from '../../../shared/services/events.service';
 import { StorageService } from '../../../shared/services/storage.service';
@@ -18,7 +18,10 @@ import { ViewProfileDirective } from '../../../shared/directives/view-profile.di
     selector: 'app-pending-approvals',
     templateUrl: './pending-approvals.component.html',
     styleUrls: ['./pending-approvals.component.scss'],
-    imports: [NgbDropdownModule, ViewProfileDirective, PaginationComponent, TranslateModule]
+    imports: [
+      NgbDropdownModule, ViewProfileDirective, PaginationComponent, TranslateModule,
+      RouterLink
+    ]  
 })
 export class PendingApprovalsComponent implements OnInit, AfterViewInit, OnDestroy {
 

@@ -1,3 +1,7 @@
+@use "sass:color";
+@use "sass:list";
+@use "sass:math";
+
 /**=====================
    55. theme layout CSS Start
 ==========================**/
@@ -136,14 +140,14 @@ $i:1;
 						$colors: $success-color, $secondary-color, $primary-color, $danger-color, $info-color, $warning-color, $light-color;
 						$repeat: 100 ;
 						@for $i from 1 through $repeat {
-							&:nth-child(#{length($colors)}n+#{$i}) {
+							&:nth-child(#{list.length($colors)}n+#{$i}) {
 								svg{
-									color: lighten(nth($colors, random(length($colors))), 15%);
+									color: color.adjust(list.nth($colors, math.random(list.length($colors))), $lightness: 15%, $space: hsl);
 								}
 								a{
 									&:hover{
 										> span{
-											color: lighten(nth($colors, random(length($colors))), 15%);
+											color: color.adjust(list.nth($colors, math.random(list.length($colors))), $lightness: 15%, $space: hsl);
 										}
 									}
 								}
@@ -157,14 +161,14 @@ $i:1;
 							$colors: $success-color, $secondary-color, $primary-color, $danger-color, $info-color, $warning-color, $dark-color;
 							$repeat: 100 ;
 							@for $i from 1 through $repeat {
-								&:nth-child(#{length($colors)}n+#{$i}) {
+								&:nth-child(#{list.length($colors)}n+#{$i}) {
 									svg{
-										color: darken(nth($colors, random(length($colors))), 15%);
+										color: color.adjust(list.nth($colors, math.random(list.length($colors))), $lightness: -15%, $space: hsl);
 									}
 									a{
 										&:hover{
 											span{
-												color: darken(nth($colors, random(length($colors))), 15%);
+												color: color.adjust(list.nth($colors, math.random(list.length($colors))), $lightness: -15%, $space: hsl);
 											}
 										}
 									}
@@ -4159,7 +4163,7 @@ body {
 			}
 		}
 		@each $var in $alert-name {
-			$i: index($alert-name, $var);
+			$i: list.index($alert-name, $var);
 			.alert-#{$var}.inverse{
 				color: $dark-all-font-color;
 			}
@@ -8137,7 +8141,7 @@ body {
 			}
 		}
 		@each $var in $alert-name {
-			$i: index($alert-name, $var);
+			$i: list.index($alert-name, $var);
 			.alert-#{$var}.inverse{
 				color: $dark-all-font-color;
 			}
@@ -12376,7 +12380,7 @@ body {
 			}
 		}
 		@each $var in $alert-name {
-			$i: index($alert-name, $var);
+			$i: list.index($alert-name, $var);
 			.alert-#{$var}.inverse{
 				color: $dark-all-font-color;
 			}

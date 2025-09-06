@@ -1,3 +1,5 @@
+@use "sass:color";
+
 $swal2-white:       #fff !default;
 $swal2-black:       #000 !default;
 
@@ -33,18 +35,18 @@ $swal2-image-margin: 1.25em auto !default;
 
 // TITLE
 $swal2-title-margin: 0 0 .4em !default;
-$swal2-title-color: lighten($swal2-black, 35) !default;
+$swal2-title-color: color.adjust($swal2-black, $lightness: 35%, $space: hsl) !default;
 $swal2-title-font-size: 1.875em !default;
 
 // CONTENT
-$swal2-content-color: lighten($swal2-black, 33) !default;
+$swal2-content-color: color.adjust($swal2-black, $lightness: 33%, $space: hsl) !default;
 $swal2-content-font-size: 1.125em !default;
 
 // INPUT
 $swal2-input-margin: 1em auto !default;
 $swal2-input-height: 2.625em !default;
 $swal2-input-padding: 0 .75em !default;
-$swal2-input-border: lighten($swal2-black, 85) !default;
+$swal2-input-border: color.adjust($swal2-black, $lightness: 85%, $space: hsl) !default;
 $swal2-input-border-radius: .1875em !default;
 $swal2-input-border-focus: #b4dbed !default;
 $swal2-input-box-shadow: rgba($swal2-black, .06) !default;
@@ -58,8 +60,8 @@ $swal2-textarea-padding: .75em !default;
 // VALIDATION MESSAGE
 $swal2-validationerror-justify-content: center !default;
 $swal2-validationerror-padding: .625em !default;
-$swal2-validationerror-background: lighten($swal2-black, 94) !default;
-$swal2-validationerror-color: lighten($swal2-black, 40) !default;
+$swal2-validationerror-background: color.adjust($swal2-black, $lightness: 94%, $space: hsl) !default;
+$swal2-validationerror-color: color.adjust($swal2-black, $lightness: 40%, $space: hsl) !default;
 $swal2-validationerror-font-size: 1em !default;
 $swal2-validationerror-font-weight: 300 !default;
 $swal2-validationerror-icon-background: $swal2-error !default;
@@ -74,7 +76,7 @@ $swal2-progress-steps-distance: 2.5em !default;
 $swal2-footer-margin: 1.25em 0 0 !default;
 $swal2-footer-padding: 1em 0 0 !default;
 $swal2-footer-border-color: #eee !default;
-$swal2-footer-color: lighten($swal2-black, 33) !default;
+$swal2-footer-color: color.adjust($swal2-black, $lightness: 33%, $space: hsl) !default;
 $swal2-footer-font-size: 1em !default;
 
 // ANIMATIONS
@@ -97,7 +99,7 @@ $swal2-close-button-border: none !default;
 $swal2-close-button-border-radius: 0 !default;
 $swal2-close-button-outline: initial !default;
 $swal2-close-button-background: transparent !default;
-$swal2-close-button-color: lighten($swal2-black, 80) !default;
+$swal2-close-button-color: color.adjust($swal2-black, $lightness: 80%, $space: hsl) !default;
 $swal2-close-button-font-size: 2.5em !default;
 
 // CLOSE BUTTON:HOVER

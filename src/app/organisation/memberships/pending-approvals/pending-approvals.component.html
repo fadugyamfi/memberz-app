@@ -2,6 +2,10 @@
   <div class="card-header">
     <div class="row">
       <div class="col-md-6">
+        <button class="btn btn-sm btn-primary m-r-15" [routerLink]="['/organisation/memberships/registration-forms']">
+          <i class="fa fa-arrow-left"></i> {{'Back to Forms' | translate}}
+        </button>
+
         <div ngbDropdown class="d-inline-block" placement="bottom-left">
           <button class="btn btn-sm btn-outline-primary" id="withSelectedMenu" ngbDropdownToggle
           [disabled]="!itemSelected()">{{'With Selected' | translate}}</button>

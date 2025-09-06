@@ -113,14 +113,14 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
       })
     });
 
-    data.custom_fields.forEach(element => {
+    data.custom_fields.forEach((element: any) => {
       this.addCustomFieldGroup(element);
     });
 
     this.editorForm.patchValue(data);
   }
 
-  createStandardFieldGroup(fieldName) {
+  createStandardFieldGroup(fieldName: string) {
     return new UntypedFormGroup({
       field: new UntypedFormControl(fieldName),
       excluded: new UntypedFormControl('')
@@ -156,17 +156,24 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.customFieldEditor().show();
   }
 
-  editCustomField(group, index) {
+  editCustomField(group: any, index: any) {
     this.customFieldEditor().show(group, index);
   }
-
-  addCustomFieldGroup(values) {
+  
+  /**
+   * Creates a new custom field group and adds it to the form array.
+   * @param values Values to initialize the new custom field group with
+   */
+  addCustomFieldGroup(values: any) {
     this.customFields.push(this.createCustomFieldGroup(values));
   }
 
+  /**
+   * Updates a custom field group in the form array.
+   * @param field Object containing index and group data
+   */
   updateCustomFieldGroup(field: { index: number; group: any; }) {
-    this.customFields.at(field.index).patchValue(field.group);
-    console.log(this.customFields.at(field.index).value);
+    this.customFields.setControl(field.index, this.createCustomFieldGroup(field.group));
   }
 
   removeCustomFieldGroup(index: number) {
@@ -200,7 +207,7 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.events.off('OrganisationRegistrationForm:updated');
   }
 
-  onSubmit(e) {
+  onSubmit(e: { preventDefault: () => void; }) {
     e.preventDefault();
 
     if( !this.editorForm.valid ) {
@@ -209,7 +216,7 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
 
     const form = new OrganisationRegistrationForm(this.editorForm.value);
     form.custom_fields = JSON.stringify(form.custom_fields);
-    form.excluded_standard_fields = form.excluded_standard_fields.filter(item => item.excluded).map(item => item.field).join(',');
+    form.excluded_standard_fields = form.excluded_standard_fields.filter((item: { excluded: any; }) => item.excluded).map((item: { field: any; }) => item.field).join(',');
 
     if( form.id ) {
       return this.registrationFormService.update(form);

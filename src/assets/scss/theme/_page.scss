@@ -1,3 +1,5 @@
+@use "sass:list";
+
 /**=====================
      32. pagination CSS Start
 ==========================**/
@@ -19,17 +21,17 @@ $info-color,
 $dark-color,
 $warning-color;
 @each $var in $page-name {
-  $i: index($page-name, $var);
+  $i: list.index($page-name, $var);
   .pagination-#{$var}{
     .page-item{
       .page-link{
-        color: nth($page-color, $i);
+        color: list.nth($page-color, $i);
       }
       &.active{
         .page-link{
           color: $white;
-          background-color:  nth($page-color, $i);
-          border-color:  nth($page-color, $i);
+          background-color:  list.nth($page-color, $i);
+          border-color:  list.nth($page-color, $i);
         }
       }
     }

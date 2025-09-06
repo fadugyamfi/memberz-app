@@ -1,3 +1,5 @@
+@use "sass:list";
+
 /**=====================
     60. RTL CSS Start
 ==========================**/
@@ -2503,10 +2505,10 @@
     }
   }
   @each $var in $alert-name {
-    $i: index($alert-name, $var);
+    $i: list.index($alert-name, $var);
     .alert-#{$var}.inverse {
       &:before {
-        border-right: 7px solid nth($alert-color, $i);
+        border-right: 7px solid list.nth($alert-color, $i);
         right: 54px;
         left: unset;
         border-left: unset;

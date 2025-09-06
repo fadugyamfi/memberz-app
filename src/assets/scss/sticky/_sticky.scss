@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /* * Hide from both screenreaders and browsers: h5bp.com/u */
 .hidden {
 	display: none !important;
@@ -58,7 +60,7 @@
 	min-height: 300px;
 	margin: 15px;
 	border-radius: 5px;
-	background-color: lighten($primary-color,20%);
+	background-color: color.adjust($primary-color,$lightness: 20%, $space: hsl);
 	transition: transform .15s;
 	z-index: 1;
 	@extend .noflick;
@@ -98,19 +100,19 @@
 		}
 	}
 	&:nth-child(2n) {
-		background: lighten($secondary-color ,35%);
+		background: color.adjust($secondary-color ,$lightness: 35%, $space: hsl);
 	}
 	&:nth-child(3n) {
-		background: lighten($success-color ,50%);
+		background: color.adjust($success-color ,$lightness: 50%, $space: hsl);
 	}
 	&:nth-child(4n) {
-		background: lighten($info-color ,25%);
+		background: color.adjust($info-color ,$lightness: 25%, $space: hsl);
 	}
 	&:nth-child(5n) {
-		background: lighten($warning-color ,35%);
+		background: color.adjust($warning-color ,$lightness: 35%, $space: hsl);
 	}
 	&:nth-child(6n) {
-		background: lighten($danger-color ,25%);
+		background: color.adjust($danger-color ,$lightness: 25%, $space: hsl);
 	}
 }
 

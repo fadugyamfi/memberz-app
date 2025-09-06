@@ -1,3 +1,5 @@
+@use "sass:list";
+
 /**=====================
      62. Responsive CSS Start
 ==========================**/
@@ -5780,7 +5782,7 @@
   $dark-color;
 
   @each $var in $alert-name {
-    $i: index($alert-name, $var);
+    $i: list.index($alert-name, $var);
     .alert-#{$var}.inverse {
       background-color: transparent;
     }
@@ -6880,7 +6882,7 @@
           width: 40px;
           height: 40px;
           left: -40px;
-          border: 8px solid #fb628;
+          border: 8px solid #ffb628;
         }
         &:after{
           width: 20px;
@@ -6915,7 +6917,7 @@
           width: 40px;
           height: 40px;
           left: -40px;
-          border: 8px solid #fb628;
+          border: 8px solid #ffb628;
         }
         &:after{
           width: 20px;

@@ -1,3 +1,5 @@
+@use "sass:list";
+
 /**=====================
     44. Tabs CSS Start
 ==========================**/
@@ -34,13 +36,13 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $nav-name {
-  $i: index($label-name, $var);
+  $i: list.index($label-name, $var);
   .nav-#{$var} , .nav-pills.nav-#{$var} {
     .nav-link{
-      color: nth($nav-color, $i);
+      color: list.nth($nav-color, $i);
     }
     .nav-link.active, .show > .nav-link {
-      background-color: nth($nav-color, $i) !important;
+      background-color: list.nth($nav-color, $i) !important;
       color: $white;
     }
   }
@@ -139,26 +141,26 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $m-nav-name {
-  $i: index($label-name, $var);
+  $i: list.index($label-name, $var);
   .nav-material.nav-#{$var} {
     .nav-link.active,.nav-item.show,.nav-link:focus,.nav-link:hover {
-      color: nth($nav-color, $i);
+      color: list.nth($nav-color, $i);
       background-color: transparent;
     }
     .material-border{
-      border-bottom: 2px solid nth($nav-color, $i);
+      border-bottom: 2px solid list.nth($nav-color, $i);
     }
   }
   .nav-material.nav-left.nav-#{$var}{
     .nav-link.active,.show > .nav-link{
-      border-left-color: nth($nav-color, $i);
-      color: nth($nav-color, $i);
+      border-left-color: list.nth($nav-color, $i);
+      color: list.nth($nav-color, $i);
     }
   }
   .nav-material.nav-right.nav-#{$var}{
     .nav-link.active,.show > .nav-link{
-      border-right-color: nth($nav-color, $i);
-      color: nth($nav-color, $i);
+      border-right-color: list.nth($nav-color, $i);
+      color: list.nth($nav-color, $i);
     }
   }
 }

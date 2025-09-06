@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
      45. Gallery CSS Start
 ==========================**/
@@ -451,7 +453,7 @@
           font-size:18px;
         }
         p{
-          color: lighten($dark-gray , 10%);
+          color: color.adjust($dark-gray , $lightness: 10%, $space: hsl);
         }
       }
       &:hover{
