@@ -1,15 +1,16 @@
 @use "sass:math";
+@use "sass:color";
 
 @import 'animate.css/animate.min.css';
-@import "bootstrap/scss/bootstrap.scss";
+// @import "bootstrap/scss/bootstrap.scss";
 @import "theme/variables";
 @import "style";
 @import "theme/responsive";
 @import "todo/todo";
 @import 'sweetalert/sweetalert2.scss';
 @import "sticky/sticky.scss";
-@import "@swimlane/ngx-datatable/index.scss";
-@import "@swimlane/ngx-datatable/themes/bootstrap.scss";
-@import 'dropzone/dist/min/dropzone.min.css';
-@import 'leaflet/dist/leaflet.css';
-@import 'ngx-toastr/toastr';
+// @import "@swimlane/ngx-datatable/index.scss";
+// @import "@swimlane/ngx-datatable/themes/bootstrap.scss";
+// @import 'dropzone/dist/min/dropzone.min.css';
+// @import 'leaflet/dist/leaflet.css';
+// @import 'ngx-toastr/toastr';

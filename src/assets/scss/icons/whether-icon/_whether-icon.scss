@@ -1,3 +1,5 @@
+@use "sass:math";
+
 /* VARIABLES */
 $baseAnimationDuration: 18s;
 $size: 80px;
@@ -15,7 +17,7 @@ $svgSize: 70px;
   @return $value;
 }
 @function rad($angle) {
-  $unit: unit($angle);
+  $unit: math.unit($angle);
   $unitless: math.div($angle, ($angle * 0 + 1));
   // If the angle has 'deg' as unit, convert to radians.
   @if $unit == deg {

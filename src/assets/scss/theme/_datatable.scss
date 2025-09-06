@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
     30. Data-table CSS Start
 ==========================**/
@@ -357,17 +359,17 @@ code{
       outline: 3px solid $primary-color;
     }
     table.dataTable.display tbody > tr.odd.selected > .sorting_1, table.dataTable.order-column.stripe tbody > tr.odd.selected > .sorting_1{
-      background-color: lighten($primary-color , 20%);
+      background-color: color.adjust($primary-color, $lightness: 20%);
 
     }
     table.dataTable.stripe tbody > tr.odd.selected, table.dataTable.stripe tbody > tr.odd > .selected, table.dataTable.display tbody > tr.odd.selected, table.dataTable.display tbody > tr.odd > .selected{
-      background-color: lighten($primary-color , 20%);
+      background-color: color.adjust($primary-color, $lightness: 20%);
     }
     table.dataTable.display tbody > tr.even.selected > .sorting_1, table.dataTable.order-column.stripe tbody > tr.even.selected > .sorting_1{
-      background-color: lighten($primary-color , 20%);
+      background-color: color.adjust($primary-color, $lightness: 20%);
     }
     table.dataTable tbody > tr.selected, table.dataTable tbody > tr > .selected{
-      background-color: lighten($primary-color , 20%);
+      background-color: color.adjust($primary-color, $lightness: 20%);
     }
   }
 }

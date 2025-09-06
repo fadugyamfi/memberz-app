@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
      04. Loader CSS Start
 ==========================**/
@@ -90,7 +92,7 @@
 }
 .solid {
   border-style: solid;
-  border-color: $success-color darken($success-color,10%);
+  border-color: $success-color color.adjust($success-color, $lightness: -10%);
 }
 .dotted {
   border-style: dotted;

@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
      01. General CSS Start
 ==========================**/
@@ -116,7 +118,7 @@ a{
     .owl-dots {
         .owl-dot{
             span{
-                background: lighten($primary-color, 20%);
+                background: color.adjust($primary-color, $lightness: 20%);
             }
             &.active,&:hover {
                 span {
@@ -482,7 +484,7 @@ image-cropper {
     }
     .container {
         display: table-cell;
-        background-color: lighten($primary-color , 5%);
+        background-color: color.adjust($primary-color, $lightness: 5%);
         width: 50%;
         padding: 15px;
         &:nth-child(odd) {

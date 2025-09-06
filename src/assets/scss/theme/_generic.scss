@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "sass:list";
+
 /**=====================
      02. Generic CSS Start
 ==========================**/
@@ -266,9 +269,9 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $text-name {
-  $i: index($text-name, $var);
+  $i: list.index($text-name, $var);
   .font-#{$var} {
-    color: nth($text-color, $i) !important;
+    color: list.nth($text-color, $i) !important;
   }
 }
 /*======= Text css ends ===========*/
@@ -304,9 +307,9 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $label-name {
-  $i: index($label-name, $var);
+  $i: list.index($label-name, $var);
   .label-#{$var} {
-    background-color: nth($label-color, $i);
+    background-color: list.nth($label-color, $i);
   }
 }
 
@@ -335,9 +338,9 @@ $badge-color:
         $dark-color,
         $warning-color;
 @each $var in $badge-name {
-  $i: index($badge-name, $var);
+  $i: list.index($badge-name, $var);
   .badge-#{$var} {
-    background-color: nth($badge-color, $i);
+    background-color: list.nth($badge-color, $i);
   }
 }
 
@@ -366,9 +369,9 @@ $background-color:
         $dark-color,
         $warning-color;
 @each $var in $background-name {
-  $i: index($background-name, $var);
+  $i: list.index($background-name, $var);
   .bg-#{$var} {
-    background-color: nth($background-color, $i) !important;
+    background-color: list.nth($background-color, $i) !important;
     color: $white;
   }
 }
@@ -403,9 +406,9 @@ $twitter,
 $github,
 $fb;
 @each $var in $text-name {
-  $i: index($text-name, $var);
+  $i: list.index($text-name, $var);
   .txt-#{$var} {
-    color: nth($label-color, $i) !important;
+    color: list.nth($label-color, $i) !important;
   }
 }
 .txt-white{
@@ -440,11 +443,11 @@ $fb;
       border-color: $btn-color !important;
     }
     &:hover,&:focus,&:active,&.active{
-      background-color: darken( $btn-color, 10% ) !important;
-      border-color: darken( $btn-color, 10% ) !important;
+      background-color: color.adjust( $btn-color, $lightness: -10% ) !important;
+      border-color: color.adjust( $btn-color, $lightness: -10% ) !important;
     }
     &:focus{
-      box-shadow: 0 0 0 0.2rem lighten( $btn-color, 30% );
+      box-shadow: 0 0 0 0.2rem color.adjust( $btn-color, $lightness: 30% );
     }
   }
 }
@@ -464,8 +467,8 @@ $fb;
     background-color: transparent;
     &:hover,&:focus,&:active,&.active{
       color: white;
-      background-color: darken( $btn-color, 10%) !important;
-      border-color: darken( $btn-color, 10% )!important;
+      background-color: color.adjust( $btn-color, $lightness: -10%) !important;
+      border-color: color.adjust( $btn-color, $lightness: -10% )!important;
       box-shadow: none;
     }
   }
@@ -492,8 +495,8 @@ $fb;
     }
     &:hover,&:focus,&:active,&.active{
       color: white;
-      background-color: darken( $btn-color, 10%) !important;
-      border-color: darken( $btn-color, 10% ) !important;
+      background-color: color.adjust( $btn-color, $lightness: -10%) !important;
+      border-color: color.adjust( $btn-color, $lightness: -10% ) !important;
     }
   }
 }
@@ -509,13 +512,13 @@ $fb;
         (dark, $dark-color),
         (warning, $warning-color) {
   .btn-#{$btn-name}:not([disabled]):not(.disabled).active{
-    background-color:darken($btn-color,10%);
-    border-color:darken($btn-color,10%);
+    background-color:color.adjust($btn-color, $lightness: -10%);
+    border-color:color.adjust($btn-color, $lightness: -10%);
     box-shadow: none !important;
     &:hover,&:focus,&:active,&.active{
       color: white;
-      background-color: darken( $btn-color, 10% );
-      border-color: darken( $btn-color, 10% );
+      background-color: color.adjust( $btn-color, $lightness: -10% );
+      border-color: color.adjust( $btn-color, $lightness: -10% );
     }
   }
 }
@@ -539,8 +542,8 @@ $fb;
     &:hover,&:focus,&:active,&.active{
       color: white;
       box-shadow: none !important;
-      background-color: darken( $btn-color, 10% ) !important;
-      border-color: darken( $btn-color, 10% ) !important;
+      background-color: color.adjust( $btn-color, $lightness: -10% ) !important;
+      border-color: color.adjust( $btn-color, $lightness: -10% ) !important;
     }
   }
 }
@@ -564,11 +567,11 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $border-name {
-  $i: index($border-name, $var);
+  $i: list.index($border-name, $var);
   table thead .border-bottom-#{$var} th,
   table tbody .border-bottom-#{$var} th,
   table tbody .border-bottom-#{$var} td {
-    border-bottom: 1px solid nth($border-color, $i);
+    border-bottom: 1px solid list.nth($border-color, $i);
   }
 }
 
@@ -596,15 +599,15 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $table-name {
-  $i: index($table-name, $var);
+  $i: list.index($table-name, $var);
   .table-styling .table-#{$var},
   .table-styling.table-#{$var} {
-    background-color: nth($border-color, $i);
+    background-color: list.nth($border-color, $i);
     color: $white;
-    border: 3px solid nth($border-color, $i);
+    border: 3px solid list.nth($border-color, $i);
     thead {
-      background-color: darken(nth($border-color, $i), 10%);
-      border: 3px solid darken(nth($border-color, $i), 10%);
+      background-color: color.adjust(list.nth($border-color, $i), $lightness: -10%);
+      border: 3px solid color.adjust(list.nth($border-color, $i), $lightness: -10%);
     }
   }
 }
@@ -634,21 +637,21 @@ $light-color,
 $dark-color,
 $warning-color;
 @each $var in $b-name {
-  $i: index($b-name, $var);
+  $i: list.index($b-name, $var);
   .b-#{$var} {
-    border: 1px solid nth($b-color, $i) !important;
+    border: 1px solid list.nth($b-color, $i) !important;
   }
   .b-t-#{$var} {
-    border-top: 1px solid nth($b-color, $i) !important;
+    border-top: 1px solid list.nth($b-color, $i) !important;
   }
   .b-b-#{$var} {
-    border-bottom: 1px solid nth($b-color, $i) !important;
+    border-bottom: 1px solid list.nth($b-color, $i) !important;
   }
   .b-l-#{$var} {
-    border-left: 1px solid nth($b-color, $i) !important;
+    border-left: 1px solid list.nth($b-color, $i) !important;
   }
   .b-r-#{$var} {
-    border-right: 1px solid nth($b-color, $i) !important;
+    border-right: 1px solid list.nth($b-color, $i) !important;
   }
 }
 

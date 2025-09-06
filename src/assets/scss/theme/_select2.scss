@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
      21. Select 2 CSS Start
 ==========================**/
@@ -140,7 +142,7 @@ $color_cape_cod_approx: #424242;
       padding: 2px 6px !important;
       margin-top: 0 !important;
       background-color: $primary-color !important;
-      border-color: darken($primary-color , 10%) !important;
+      border-color: color.adjust($primary-color, $lightness: -10%) !important;
       color: $white;
       margin-right: 8px !important;
     }
@@ -171,7 +173,7 @@ $color_cape_cod_approx: #424242;
       padding: 2px 6px !important;
       margin-top: 0 !important;
       background-color: $primary-color !important;
-      border-color: darken($primary-color , 10%) !important;
+      border-color: color.adjust($primary-color, $lightness: -10%) !important;
       color: $white;
       margin-right: 8px !important;
     }

@@ -1,17 +1,21 @@
 import { Component, OnInit, output, viewChild } from '@angular/core';
-import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 import { NgbModal, NgbModalRef, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { OrganisationRegistrationFormService } from '../../../../shared/services/api/organisation-registration-form.service';
 import { EventsService } from '../../../../shared/services/events.service';
 
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { TranslateModule } from '@ngx-translate/core';
+import { JsonPipe } from '@angular/common';
 
 @Component({
     selector: 'app-custom-field-editor',
     templateUrl: './custom-field-editor.component.html',
     styleUrls: ['./custom-field-editor.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, NgbTooltipModule, UiSwitchModule, TranslateModule]
+    imports: [
+      FormsModule, ReactiveFormsModule, NgbTooltipModule, UiSwitchModule, 
+      TranslateModule, JsonPipe
+    ]
 })
 export class CustomFieldEditorComponent implements OnInit {
 
@@ -43,10 +47,10 @@ export class CustomFieldEditorComponent implements OnInit {
     });
   }
 
-  toSnakeCase(str) {
+  toSnakeCase(str: string) {
     return str && str
       .match(/[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g)
-      .map(x => x.toLowerCase())
+      ?.map(x => x.toLowerCase())
       .join('_');
   }
 
@@ -55,15 +59,18 @@ export class CustomFieldEditorComponent implements OnInit {
       id: new UntypedFormControl(this.generateGuid()),
       name: new UntypedFormControl('', Validators.required),
       type: new UntypedFormControl('text', [Validators.required]),
-      label: new UntypedFormControl('', [Validators.required]),
-      placeholder: new UntypedFormControl(''),
-      required: new UntypedFormControl(false),
+      label: new FormControl('', [Validators.required]),
+      placeholder: new FormControl(''),
+      required: new FormControl(false),
       options: new UntypedFormArray([ this.createFieldOptionGroup() ])
     })
 
     this.customFieldForm.valueChanges.subscribe(values => {
       if( values.type != 'select' ) {
-        this.customFieldForm.controls.options = new UntypedFormArray([ this.createFieldOptionGroup() ]);
+        // Clear options and add one empty option instead of recreating the FormArray
+        const optionsArray = this.customFieldForm.controls.options as UntypedFormArray;
+        optionsArray.clear();
+        optionsArray.push(this.createFieldOptionGroup());
       }
     });
   }
@@ -73,9 +80,9 @@ export class CustomFieldEditorComponent implements OnInit {
   }
 
   createFieldOptionGroup() {
-    return new UntypedFormGroup({
-      label: new UntypedFormControl(''),
-      value: new UntypedFormControl('')
+    return new FormGroup({
+      label: new FormControl(''),
+      value: new FormControl('')
     });
   }
 
@@ -97,7 +104,10 @@ export class CustomFieldEditorComponent implements OnInit {
 
     if( group ) {
       if( group.options && group.options.length > 0 ) {
-        group.options.forEach(() => this.addFieldOptionGroup());
+        // Clear the initial empty option group
+        this.optionGroups.clear();
+        // Add option groups for each existing option
+        // group.options.forEach(() => this.addFieldOptionGroup());
       }
 
       this.editing = true;
@@ -108,7 +118,7 @@ export class CustomFieldEditorComponent implements OnInit {
     this.modal = this.modalService.open(this.customFieldModal(), { size: 'lg' });
   }
 
-  onSubmit(e) {
+  onSubmit(e: Event) {
     e.preventDefault();
 
     if( this.editing ) {

@@ -90,7 +90,7 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
 
     this.editorForm = new UntypedFormGroup({
       id: new UntypedFormControl(''),
-      organisation_id: new UntypedFormControl( this.organisationService.getActiveOrganisation().id ),
+      organisation_id: new UntypedFormControl( this.organisationService.getActiveOrganisation()?.id ),
       organisation_member_category_id: new UntypedFormControl('', Validators.required),
       name: new UntypedFormControl('', [Validators.required]),
       expiration_dt: new UntypedFormControl(''),
@@ -166,6 +166,7 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
 
   updateCustomFieldGroup(field: { index: number; group: any; }) {
     this.customFields.at(field.index).patchValue(field.group);
+    console.log(this.customFields.at(field.index).value);
   }
 
   removeCustomFieldGroup(index: number) {

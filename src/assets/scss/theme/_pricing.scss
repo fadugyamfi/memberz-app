@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
      34. Pricing CSS Start
 ==========================**/
@@ -45,7 +47,7 @@ $svg-dark: $primary-color;
   svg {
     g {
       path {
-        $svg-dark1: darken($svg-dark, 5%);
+        $svg-dark1: color.adjust($svg-dark, $lightness: -5%);
         fill: $svg-dark1 !important;
       }
     }
@@ -63,7 +65,7 @@ $svg-dark: $primary-color;
   &.bg-primary{
     .pricing-inner{
       .btn-primary{
-        $svg-dark1: darken($svg-dark, 5%);
+        $svg-dark1: color.adjust($svg-dark, $lightness: -5%);
         background-color: $svg-dark1 !important;
         border-color: $svg-dark1 !important;
       }

@@ -10,6 +10,20 @@
     <div class="modal-body border-bottom">
 
       <div class="row form-group">
+        <label class="col-sm-3 col-form-label fw-bold">{{ 'Field Label' | translate }}</label>
+        <div class="col-sm-9">
+          <input type="text" class="form-control" placeholder="e.g. {{ 'Recent Job' | translate }}" formControlName="label"
+          (keyup)="forceSnakeCase($event)" />
+
+          @if (customFieldForm.controls.label?.errors?.required) {
+            <div class="text-danger">
+              <p class="mb-0">{{ 'Field Label Required' | translate }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="row form-group">
         <label class="col-sm-3 col-form-label fw-bold">
           {{ 'Name' | translate }}
 
@@ -21,7 +35,7 @@
 
         <div class="col-sm-9">
           <input type="text" class="form-control" formControlName="name" placeholder="e.g. hall_of_residence"
-            [readonly]="editing" (blur)="forceSnakeCase($event)" />
+            [readonly]="true" (blur)="forceSnakeCase($event)" />
 
             @if (customFieldForm.controls.name?.errors?.required) {
               <div class="text-danger">
@@ -75,19 +89,6 @@
           </div>
         </div>
 
-        <div class="row form-group">
-          <label class="col-sm-3 col-form-label fw-bold">{{ 'Field Label' | translate }}</label>
-          <div class="col-sm-9">
-            <input type="text" class="form-control" placeholder="e.g. {{ 'Recent Job' | translate }}" formControlName="label" />
-
-            @if (customFieldForm.controls.label?.errors?.required) {
-              <div class="text-danger">
-                <p class="mb-0">{{ 'Field Label Required' | translate }}</p>
-              </div>
-            }
-          </div>
-        </div>
-
         @if (!selectTypeSelected()) {
           <div class="row form-group animated fadeIn">
             <label class="col-sm-3 col-form-label fw-bold">{{ 'Placeholder Text' | translate }}</label>
@@ -109,7 +110,7 @@
             <label class="col-sm-3 col-form-label fw-bold">{{ 'Options' | translate }}</label>
             <div class="col-sm-7">
               @for (option of optionGroups?.controls; track option; let i = $index) {
-                <div class="row form-group" [formGroup]="option">
+                <div class="row form-group" [formGroupName]="i">
                   <div class="col-sm-5">
                     <input type="text" class="form-control" placeholder="Label" formControlName="label" />
                   </div>
@@ -123,6 +124,7 @@
                   </div>
                 </div>
               }
+              <pre>{{ optionGroups.value | json }}</pre>
             </div>
             <div class="col-sm-2 text-end">
               <button type="button" class="btn btn-sm btn-primary" title="{{ 'Add Option' | translate }}" (click)="addFieldOptionGroup()">

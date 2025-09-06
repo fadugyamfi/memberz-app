@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
     13.  Email Application  CSS Start
 ==========================**/
@@ -93,7 +95,7 @@ i.fa.fa-star-o.f-18.mt-1.starred {
           margin-bottom: 0;
         }
         &.active {
-          background-color: lighten($light-color , 4%);
+          background-color: color.adjust($light-color, $lightness: 4%);
         }
       }
     }

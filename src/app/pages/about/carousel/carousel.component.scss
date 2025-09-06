@@ -1,4 +1,4 @@
-@import "../../../../assets/scss/theme/variables";
+@use "../../../../assets/scss/theme/variables" as *;
 
 .carousel {
   padding: 50px;

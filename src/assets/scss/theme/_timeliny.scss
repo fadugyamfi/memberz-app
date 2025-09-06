@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "sass:math";
+
 /**=====================
     43. Timeline 2 CSS Start
 ==========================**/
@@ -15,8 +18,8 @@ $timeliny_small-breakdown: 768px;
 	display: block;
 	padding: $timeliny_spacings * 2 0;
 	width: $timeliny_global-width;
-	border-top: 1px solid lighten($light-color, 3%);
-	border-bottom: 1px solid lighten($light-color, 3%);
+	border-top: 1px solid color.adjust($light-color, $lightness: 3%);
+	border-bottom: 1px solid color.adjust($light-color, $lightness: 3%);
 	text-rendering: optimizeLegibility;
 	color: $light-color;
 	opacity: 0;

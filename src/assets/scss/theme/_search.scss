@@ -1,3 +1,5 @@
+@use "sass:color";
+
 /**=====================
      51. Search CSS Start
 ==========================**/
@@ -83,7 +85,7 @@
       line-height: 1;
       color: #586082;
       + li{
-        border-left: 1px solid lighten($dark-color , 50%);
+        border-left: 1px solid color.adjust($dark-color, $lightness: 50%);
         padding-left: 8px;
         margin-left: 8px;
       }

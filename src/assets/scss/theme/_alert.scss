@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "sass:list";
+
 /**=====================
      15. Alert CSS start
 ==========================**/
@@ -82,21 +85,21 @@ $light-color,
 $dark-color;
 
 @each $var in $alert-name {
-  $i: index($alert-name, $var);
+  $i: list.index($alert-name, $var);
   .alert-#{$var}{
-    background-color: rgba(nth($alert-color, $i), 0.8);
-    border-color: rgba(nth($alert-color, $i), 0.9);
+    background-color: rgba(list.nth($alert-color, $i), 0.8);
+    border-color: rgba(list.nth($alert-color, $i), 0.9);
     color: $white;
     .progress {
       height: 5px;
-      background-color: darken(nth($alert-color, $i), 1%);
+      background-color: color.adjust(list.nth($alert-color, $i), $lightness: -1%);
       border-radius: 0;
     }
     .progress-bar{
-      background-color: lighten(nth($alert-color, $i), 50%);
+      background-color: color.adjust(list.nth($alert-color, $i), $lightness: 50%);
     }
     .alert-link{
-      color: nth($alert-color, $i);
+      color: list.nth($alert-color, $i);
       @if($var == "light"){
         color: $dark-color;
       }
@@ -106,7 +109,7 @@ $dark-color;
       background-color: $light-color;
     }
     hr{
-      border-top-color: nth($alert-color, $i);
+      border-top-color: list.nth($alert-color, $i);
     }
   }
   .alert-#{$var}.dark {
@@ -116,8 +119,8 @@ $dark-color;
         color: $dark-color;
       }
     }
-    background-color: nth($alert-color, $i) !important;
-    border-color: nth($alert-color, $i) !important;
+    background-color: list.nth($alert-color, $i) !important;
+    border-color: list.nth($alert-color, $i) !important;
     color: $auth-bg-color;
 
     @if($var == "light"){
@@ -126,8 +129,8 @@ $dark-color;
   }
   .alert-#{$var}.outline,.alert-#{$var}.outline-2x {
     background-color: $transparent-color !important;
-    border-color: nth($alert-color, $i) !important;
-    color: nth($alert-color, $i);
+    border-color: list.nth($alert-color, $i) !important;
+    color: list.nth($alert-color, $i);
     @if($var == "light"){
       color: $dark-color;
     }
@@ -140,18 +143,18 @@ $dark-color;
       left: 54px;
       width: 0;
       height: 0;
-      border-left: 7px solid nth($alert-color, $i);
+      border-left: 7px solid list.nth($alert-color, $i);
       border-top: 7px solid transparent;
       border-bottom: 7px solid transparent;
     }
     background-color: transparent;
     padding: 13px 20px 13px 65px;
-    border-color: nth($alert-color, $i);
+    border-color: list.nth($alert-color, $i);
     color: $theme-body-font-color;
     i{
       padding: 17px 20px;
       display: inline-block;
-      background-color: nth($alert-color, $i) !important;
+      background-color: list.nth($alert-color, $i) !important;
       color: $white;
       border-radius: 3px 0 0 3px;
       position: absolute;
