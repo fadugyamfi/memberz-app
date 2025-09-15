@@ -47,7 +47,9 @@
         </div>
 
         <div class="col">
-          <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Fetch Members' | translate }}</button>
+          <button type="submit" class="btn btn-sm btn-outline-primary">
+            {{ 'Fetch Members' | translate }}
+          </button>
         </div>
       </div>
 
@@ -60,15 +62,15 @@
 
   @if (!membershipService.fetching && memberships?.length > 0) {
     <div class="card-body">
-      <ul>
+      <div class="row">
         @for (membership of attendingMemberships; track membership) {
-          <li class="w-33 d-inline-block p-2">
+          <div class="col-xl-4 col-lg-6 col-sm-12 p-2">
             <div class="card border border-secondary mb-0">
               <div class="card-body d-flex align-items-center justify-content-between w-100 p-3">
                 <section class="w-25 text-center">
                   <ngx-avatars [src]="membership.member.image()" [name]="membership.name()" initialsSize="2" [size]="60"></ngx-avatars>
                 </section>
-                <section class="flex-grow-1">
+                <section class="w-50 flex-grow-1">
                   <p class="text-uppercase text-truncate fw-bold mb-1">
                     <a href="javascript:void(0)" viewProfile [membership]="membership">{{ membership.nameLastFirst() }}</a>
                   </p>
@@ -84,9 +86,9 @@
                 </section>
               </div>
             </div>
-          </li>
+          </div>
         }
-      </ul>
+      </div>
     </div>
   }
 

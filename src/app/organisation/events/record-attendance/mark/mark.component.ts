@@ -56,7 +56,7 @@ export class MarkComponent implements OnInit, OnDestroy {
 
     this.attendeeService
       .post(this.attendeeService.url, attendee)
-      .pipe(map((response) => new OrganisationEventAttendee(response['data'])))
+      .pipe(map((response: any) => new OrganisationEventAttendee(response['data'])))
       .subscribe({
         next: (model) => {
           this.eventAttendee = model;
