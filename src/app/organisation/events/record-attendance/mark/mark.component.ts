@@ -14,7 +14,7 @@ import { EventsService } from '../../../../shared/services/events.service';
 })
 export class MarkComponent implements OnInit, OnDestroy {
 
-  private _membership: OrganisationMember;
+  private _membership!: OrganisationMember;
   public marking = false;
   public eventAttendee?: OrganisationEventAttendee | null;
 

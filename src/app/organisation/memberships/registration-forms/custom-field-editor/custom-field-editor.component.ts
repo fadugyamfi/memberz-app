@@ -6,7 +6,6 @@ import { EventsService } from '../../../../shared/services/events.service';
 
 import { UiSwitchModule } from 'ngx-ui-switch';
 import { TranslateModule } from '@ngx-translate/core';
-import { JsonPipe } from '@angular/common';
 
 @Component({
     selector: 'app-custom-field-editor',
@@ -14,15 +13,15 @@ import { JsonPipe } from '@angular/common';
     styleUrls: ['./custom-field-editor.component.scss'],
     imports: [
       FormsModule, ReactiveFormsModule, NgbTooltipModule, UiSwitchModule, 
-      TranslateModule, JsonPipe
+      TranslateModule
     ]
 })
 export class CustomFieldEditorComponent implements OnInit {
 
   readonly customFieldModal = viewChild<any>('customFieldModal');
 
-  public customFieldForm: UntypedFormGroup;
-  public modal: NgbModalRef;
+  public customFieldForm!: UntypedFormGroup;
+  public modal!: NgbModalRef;
   public editing = false;
   public editIndex = 0;
 

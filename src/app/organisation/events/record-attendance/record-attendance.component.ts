@@ -21,6 +21,7 @@ import { AvatarModule } from 'ngx-avatars';
 import { ViewProfileDirective } from '../../../shared/directives/view-profile.directive';
 import { MarkComponent } from './mark/mark.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { OrganisationEventSession } from '../../../shared/model/api/organisation-event-session';
 
 @Component({
     selector: 'app-record-attendance',
@@ -30,13 +31,13 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class RecordAttendanceComponent implements OnInit {
 
-  public event: OrganisationEvent;
-  public categories: OrganisationMemberCategory[];
-  public groupTypes: OrganisationGroupType[];
+  public event!: OrganisationEvent;
+  public categories: OrganisationMemberCategory[] = [];
+  public groupTypes: OrganisationGroupType[] = [];
   public memberships: OrganisationMember[] = [];
 
-  public filterForm: UntypedFormGroup;
-  public attendees: OrganisationEventAttendee[];
+  public filterForm!: UntypedFormGroup;
+  public attendees!: OrganisationEventAttendee[];
   public subscriptions: Subscription[] = [];
 
   constructor(
@@ -90,16 +91,33 @@ export class RecordAttendanceComponent implements OnInit {
     const organisation = this.organisationService.getActiveOrganisation();
 
     this.filterForm = new UntypedFormGroup({
-      organisation_id: new UntypedFormControl(organisation.id),
-      organisation_member_category_id: new UntypedFormControl('', Validators.required),
+      organisation_id: new UntypedFormControl(organisation?.id),
       organisation_event_session_id: new UntypedFormControl('', Validators.required),
-      organisation_group_id: new UntypedFormControl(''),
-      last_name_like: new UntypedFormControl(''),
-      first_name_like: new UntypedFormControl(''),
+      organisation_member_category_id: new UntypedFormControl({ value: '', disabled: true }),
+      organisation_group_id: new UntypedFormControl({ value: '', disabled: true }),
+      last_name_like: new UntypedFormControl({ value: '', disabled: true }),
+      first_name_like: new UntypedFormControl({ value: '', disabled: true }),
     });
+
+    this.filterForm.controls.organisation_event_session_id.valueChanges.subscribe(value => {
+      const session = this.event?.sessions.find((s: OrganisationEventSession) => s.id == value);
+      
+      if (session) {
+        this.filterForm.controls.organisation_member_category_id.enable();
+        this.filterForm.controls.organisation_group_id.enable();
+        this.filterForm.controls.last_name_like.enable();
+        this.filterForm.controls.first_name_like.enable();
+      } else {
+        this.filterForm.controls.organisation_member_category_id.disable();
+        this.filterForm.controls.organisation_group_id.disable();
+        this.filterForm.controls.last_name_like.disable();
+        this.filterForm.controls.first_name_like.disable();
+      }
+    });
+
   }
 
-  onFilter(e) {
+  onFilter(e: Event) {
     e.preventDefault();
 
     const params = this.filterForm.value;
@@ -107,12 +125,12 @@ export class RecordAttendanceComponent implements OnInit {
     this.fetchEventMemberships(params);
   }
 
-  fetchEventMemberships(params, page = 1, limit = 30) {
+  fetchEventMemberships(params: any, page = 1, limit = 30) {
 
     this.membershipService.findMembers(params, page, limit).subscribe(members => this.memberships = members);
 
     this.attendeeService.getAll({
-      limit: 1000,
+      limit: 3000,
       organisation_event_session_id: params.organisation_event_session_id
     }).subscribe(attendees => {
       this.attendees = attendees;
@@ -128,6 +146,10 @@ export class RecordAttendanceComponent implements OnInit {
 
       return membership;
     })
+  }
+
+  isSessionSelected() {
+    return this.filterForm.controls.organisation_event_session_id.value != '';
   }
 
   onPaginate(event: PageEvent) {
