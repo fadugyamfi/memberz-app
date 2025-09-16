@@ -1,5 +1,5 @@
-import {Component, inject, OnInit, Renderer2, input} from '@angular/core';
-import {DOCUMENT} from '@angular/common';
+import {Component, inject, OnInit, Renderer2, input, DOCUMENT} from '@angular/core';
+
 import { environment } from '../../../environments/environment';
 
 

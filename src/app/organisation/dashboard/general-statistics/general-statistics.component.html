@@ -89,7 +89,7 @@
   </div>
 
   <div class="col-xl-3 col-sm-6">
-    <div class="card">
+    <div class="card" style="cursor: pointer;">
       <div class="card-body">
         <div class="d-flex chart-university">
           <div class="flex-grow-1">
@@ -99,13 +99,20 @@
                 <span class="counter" [CountTo]="response?.count" [from]="0" [duration]="2"></span>
               </h3>
             } @else {
-              <h3 class="mb-0">
+              <h3 class="mb-0"> 
                 <app-feather-icons [icon]="'edit-3'" class="me-2"></app-feather-icons>
                 <span class="counter ms-2" [CountTo]="0" [from]="0" [duration]="2"></span>
               </h3>
             }
-            <p>{{ 'Pending Approvals' | translate }}</p>
-          </div>
+            <div class="d-flex align-items-center justify-content-between">
+              <p class="mb-0">{{ 'Pending Approvals' | translate }}</p>
+
+              @if( (unapprovedMemberships$ | async)?.count > 0 ) {
+                <button class="btn btn-secondary btn-air-secondary btn-xs ps-2 pe-2" (click)="navigateToPendingApprovals()">
+                  <i class="fa fa-list"></i> {{'View' | translate}}
+                </button>
+              }
+            </div>
           <div class="flex-shrink-0 small-bar">
             <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration" [events]="chart4.events">
             </x-chartist>

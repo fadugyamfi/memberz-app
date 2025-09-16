@@ -23,7 +23,7 @@ export class RegistrationFormsComponent implements OnInit {
   readonly editorModal = viewChild<any>('editorModal');
 
   public forms: OrganisationRegistrationForm[] = [];
-  public organisation: Organisation;
+  public organisation: Organisation | null = null;
 
   constructor(
     public registrationFormService: OrganisationRegistrationFormService,
