@@ -82,10 +82,10 @@
             </td>
             <td [noWrap]="true" class="text-end fw-bold">{{ contribution.amount | currency : contribution.currency_code }}</td>
             <td class="text-center" [noWrap]="true">
-              <button class="btn btn-xs btn-primary m-r-10" (click)="incomeEditor.show(contribution)">
+              <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="incomeEditor.show(contribution)">
                 <i class="fa fa-pencil"></i>
               </button>
-              <button class="btn btn-xs btn-danger" (click)="deleteIncome(contribution)">
+              <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteIncome(contribution)">
                 <i class="fa fa-trash-o"></i>
               </button>
             </td>

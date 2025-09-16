@@ -15,19 +15,19 @@
 
               <div class="btn-group">
                 @if (hasValidInvoice() && !subscriptionPaid()) {
-                  <button class="btn btn-air-success btn-success btn-xs" (click)="paySubscription()">
+                  <button class="btn btn-air-success btn-success btn-xs px-2 py-1" (click)="paySubscription()">
                     <i class="fa fa-credit-card"></i> {{'Pay Now' | translate}}
                   </button>
                 }
 
                 @if (subscriptionPaid() && (subscriptionExpired() || subscriptionExpiring())) {
-                  <button class="btn btn-air-success btn-success btn-xs" (click)="renewSubscription()">
+                  <button class="btn btn-air-success btn-success btn-xs px-2 py-1" (click)="renewSubscription()">
                     <i class="fa fa-recycle"></i> {{'Renew' | translate}}
                   </button>
                 }
 
                 @if (canUpgrade()) {
-                  <button class="btn btn-secondary btn-air-secondary btn-xs" (click)="upgradeSubscription()">
+                  <button class="btn btn-secondary btn-air-secondary btn-xs px-2 py-1" (click)="upgradeSubscription()">
                     <i class="fa fa-upload"></i> {{'Upgrade' | translate}}
                   </button>
                 }

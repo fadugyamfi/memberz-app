@@ -49,10 +49,10 @@
                 <td>{{ type.fix_amount_per_period ? ( type.fixed_amount | currency : type.currency.currency_code ) : 'N/A' }}</td>
                 <td>{{ type.contribution_count | number }}</td>
                 <td class="text-center">
-                  <button type="button" class="btn btn-xs btn-primary m-r-10" (click)="showEditorModal(type)">
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showEditorModal(type)">
                     <i class="fa fa-pencil"></i> {{ 'Edit' | translate }}
                   </button>
-                  <button type="button" class="btn btn-xs btn-danger" (click)="deleteType(type)">
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteType(type)">
                     <i class="fa fa-pencil"></i> {{ 'Delete' | translate }}
                   </button>
                 </td>

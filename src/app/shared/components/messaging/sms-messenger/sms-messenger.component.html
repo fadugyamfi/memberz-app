@@ -41,7 +41,7 @@
                 <li class="list-inline-item bg-info p-1 f-12 rounded m-b-5" [title]="contact?.member?.mobile_number">
                   <ngx-avatars [src]="contact?.member?.thumbnail()" [name]="contact?.member?.name()" class="m-r-5" size="20"></ngx-avatars>
                   <span class="m-r-10">{{ contact.member.name() }}</span>
-                  <button class="btn btn-xs btn-light p-0" (click)="removeContact(contact)">
+                  <button class="btn btn-xs px-2 py-1 btn-light p-0" (click)="removeContact(contact)">
                     <i class="fa fa-times fa-fw f-10"></i>
                   </button>
                 </li>

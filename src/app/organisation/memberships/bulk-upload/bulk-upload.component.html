@@ -57,10 +57,10 @@
               <td class="text-center">{{ fileImport.records_linked || 0 }}</td>
               <td class="text-center">{{ fileImport.records_existing || 0 }}</td>
               <td class="text-center">
-                <button class="btn btn-xs btn-primary m-r-10" (click)="reviewImport(fileImport)">
+                <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="reviewImport(fileImport)">
                   <i class="fa fa-file"></i> {{ 'Review' | translate }}
                 </button>
-                <button class="btn btn-xs btn-danger m-r-10" (click)="deleteFileImport(fileImport)">
+                <button class="btn btn-xs px-2 py-1 btn-danger m-r-10" (click)="deleteFileImport(fileImport)">
                   <i class="fa fa-trash-o"></i>
                 </button>
               </td>

@@ -49,15 +49,15 @@
                   {{ item?.organisation_invoice?.total_due | currency : item?.organisation_invoice?.currency?.currency_code }}
                 </td>
                 <td class="">
-                  <button class="btn btn-xs btn-primary m-r-5" title="View Invoice" (click)="invoiceModal.showInvoice(item.organisation_invoice?.id)">
+                  <button class="btn btn-xs px-2 py-1 btn-primary m-r-5" title="View Invoice" (click)="invoiceModal.showInvoice(item.organisation_invoice?.id)">
                     <i class="fa fa-file-text"></i>
                   </button>
-                  <button class="btn btn-xs btn-secondary  m-r-5" title="Email">
+                  <button class="btn btn-xs px-2 py-1 btn-secondary  m-r-5" title="Email">
                     <i class="fa fa-envelope"></i>
                   </button>
                   @if (!item?.organisation_invoice?.paid) {
                     <span >
-                      <button class="btn btn-xs btn-success" [routerLink]="['/organisation/settings/invoice-payment', item.organisation_invoice?.id]">
+                      <button class="btn btn-xs px-2 py-1 btn-success" [routerLink]="['/organisation/settings/invoice-payment', item.organisation_invoice?.id]">
                         <i class="fa fa-credit-card"></i> {{'Pay Now' | translate}}
                       </button>
                     </span>

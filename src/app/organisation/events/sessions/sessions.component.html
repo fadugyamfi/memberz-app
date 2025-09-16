@@ -81,10 +81,10 @@
                     <td>{{ session.registration_code || 'N/A'}}</td>
                     <td>{{ session.attendees_count || 0 }}</td>
                     <td class="text-center">
-                      <button class="btn btn-xs btn-primary m-r-15" (click)="edit(session)">
+                      <button class="btn btn-xs px-2 py-1 btn-primary m-r-15" (click)="edit(session)">
                         <i class="fa fa-pencil"></i> {{ 'Edit' | translate }}
                       </button>
-                      <button class="btn btn-xs btn-danger" (click)="delete(session)">
+                      <button class="btn btn-xs px-2 py-1 btn-danger" (click)="delete(session)">
                         <i class="fa fa-trash-o"></i> {{ 'Delete' | translate }}
                       </button>
                     </td>

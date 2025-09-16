@@ -71,13 +71,13 @@
             {{ anniverary.organisation_member_anniversary_count || 0 }}
           </td>
           <td class="text-center">
-            <!-- <button class="btn btn-xs btn-success m-r-10" (click)="showMessageModal(anniverary.message)">
+            <!-- <button class="btn btn-xs px-2 py-1 btn-success m-r-10" (click)="showMessageModal(anniverary.message)">
                 <i class="fa fa-envelope"></i> {{'Message' | translate}}
               </button> -->
-            <button class="btn btn-xs btn-primary m-r-10" (click)="showEditorModal(anniverary)">
+            <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showEditorModal(anniverary)">
               <i class="fa fa-pencil"></i> {{ "Edit" | translate }}
             </button>
-            <button class="btn btn-xs btn-danger" (click)="deleteAnniversary(anniverary)">
+            <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteAnniversary(anniverary)">
               <i class="fa fa-trash-o"></i> {{ "Delete" | translate }}
             </button>
           </td>

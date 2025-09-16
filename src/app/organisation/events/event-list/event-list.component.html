@@ -45,11 +45,11 @@
                 <td class="text-center">{{ event.session_count || 1 }}</td>
                 <td class="text-center">{{ event.attendee_count || 0 }}</td>
                 <td class="text-center" [noWrap]="true">
-                  <button class="btn btn-xs btn-primary m-r-10" adminHasPermission="events:manage:edit" (click)="viewSessions(event)">
+                  <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" adminHasPermission="events:manage:edit" (click)="viewSessions(event)">
                     <i class="fa fa-list"></i> {{'Sessions' | translate}}
                   </button>
                   <span class="m-r-10" ngbDropdown>
-                    <button class="btn btn-xs btn-outline-primary" ngbDropdownToggle>
+                    <button class="btn btn-xs px-2 py-1 btn-outline-primary" ngbDropdownToggle>
                       <i class="fa fa-check-square"></i> {{ 'Attendance' | translate }}
                     </button>
                     <ul ngbDropdownMenu>
@@ -69,7 +69,7 @@
                     </ul>
                   </span>
                   <span class="m-r-10" ngbDropdown placement="bottom-right">
-                    <button class="btn btn-xs btn-primary" ngbDropdownToggle>
+                    <button class="btn btn-xs px-2 py-1 btn-primary" ngbDropdownToggle>
                       <i class="fa fa-cog"></i> {{ 'Actions' | translate }}
                     </button>
                     <ul ngbDropdownMenu>

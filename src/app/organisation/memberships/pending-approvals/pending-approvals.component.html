@@ -76,17 +76,17 @@
             </td>
             <td class="text-end">{{ profile.whenCreated() }}</td>
             <td class="text-center">
-              <button class="btn btn-xs btn-primary m-r-15" (click)="viewProfile(profile)">
+              <button class="btn btn-xs px-2 py-1 btn-primary m-r-15" (click)="viewProfile(profile)">
                 <i class="fa fa-user"></i> {{'View' | translate}}
               </button>
               @if (profile.pendingApproval()) {
-                <button class="btn btn-xs btn-success m-r-15"
+                <button class="btn btn-xs px-2 py-1 btn-success m-r-15"
                   (click)="membershipService.approveRegistration(profile)">
                   <i class="fa fa-check"></i> {{'Approve' | translate}}
                 </button>
               }
               @if (profile.pendingApproval()) {
-                <button class="btn btn-xs btn-danger"
+                <button class="btn btn-xs px-2 py-1 btn-danger"
                   (click)="membershipService.rejectRegistration(profile)">
                   <i class="fa fa-thumbs-down"></i> {{'Reject' | translate}}
                 </button>

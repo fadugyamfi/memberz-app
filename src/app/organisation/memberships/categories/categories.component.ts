@@ -138,7 +138,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 
   get exampleID() {
     const data = this.editorForm.value;
-    return `${data.id_prefix}${data.id_next_increment}${data.id_suffix}`;
+    return `${data.id_prefix || ''}${data.id_next_increment || 1}${data.id_suffix || ''}`;
   }
 
   /**

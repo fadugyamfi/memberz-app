@@ -55,13 +55,13 @@
             </td>
             <td class="text-center">{{ category.organisation_member_count }}</td>
             <td class="text-center">
-              <!-- <button class="btn btn-xs btn-primary m-r-10" (click)="viewCategory(category)">
+              <!-- <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="viewCategory(category)">
               <i class="fa fa-file"></i> View
             </button> -->
-            <button class="btn btn-xs btn-primary m-r-10" adminHasPermission="settings:categories:manage" (click)="showEditorModal(category)">
+            <button class="btn btn-xs py-1 px-2 btn-primary m-r-10" adminHasPermission="settings:categories:manage" (click)="showEditorModal(category)">
               <i class="fa fa-pencil"></i> {{'Edit' | translate}}
             </button>
-            <button class="btn btn-xs btn-danger" (click)="deleteCategory(category)" adminHasPermission="settings:categories:delete">
+            <button class="btn btn-xs py-1 px-2 btn-danger" (click)="deleteCategory(category)" adminHasPermission="settings:categories:delete">
               <i class="fa fa-trash-o"></i> {{'Delete' | translate}}
             </button>
           </td>

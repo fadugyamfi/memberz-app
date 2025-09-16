@@ -12,12 +12,16 @@ import { EventsService } from '../../../../shared/services/events.service';
 import { NgClass } from '@angular/common';
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
+import { UiSwitchModule } from 'ngx-ui-switch';
 
 @Component({
     selector: 'app-group-types',
     templateUrl: './group-types.component.html',
     styleUrls: ['./group-types.component.scss'],
-    imports: [LoadingRotateDashedComponent, NoDataAvailableComponent, NgClass, FormsModule, ReactiveFormsModule, TranslateModule]
+    imports: [
+      LoadingRotateDashedComponent, NoDataAvailableComponent, NgClass, FormsModule, ReactiveFormsModule, 
+      TranslateModule, UiSwitchModule
+    ]
 })
 export class GroupTypesComponent implements OnInit, OnDestroy {
 
@@ -62,7 +66,8 @@ export class GroupTypesComponent implements OnInit, OnDestroy {
       id: new UntypedFormControl(),
       organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
       name: new UntypedFormControl('', Validators.required),
-      description: new UntypedFormControl('')
+      description: new UntypedFormControl(''),
+      show_on_reg_forms: new UntypedFormControl(false),
     });
   }
 

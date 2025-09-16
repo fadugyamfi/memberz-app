@@ -20,13 +20,13 @@
               <td>{{ bundle.cost | currency : (bundle?.currency?.currency_code + ' ') }}</td>
               <td class="text-center">
                 @if (!isSelectedBundle(bundle)) {
-                  <button type="button" class="btn btn-xs btn-primary"
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-primary"
                     (click)="selectBundle(bundle)">
                     <i class="fa fa-circle-o"></i> {{ 'Select' | translate }}
                   </button>
                 }
                 @if (isSelectedBundle(bundle)) {
-                  <button type="button" class="btn btn-xs btn-success">
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-success">
                     <i class="fa fa-check"></i> {{ 'Selected' | translate }}
                   </button>
                 }

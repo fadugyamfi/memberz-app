@@ -30,13 +30,13 @@
             {{ role.organisation_account_count }}
           </td>
           <td class="text-center">
-            <button class="btn btn-xs btn-primary m-r-5" (click)="viewPermissions(role)">
+            <button class="btn btn-xs px-2 py-1 btn-primary m-r-5" (click)="viewPermissions(role)">
               <i class="fa fa-lock fa-fw"></i> {{ 'Permissions' | translate }}
             </button>
-            <button class="btn btn-xs btn-primary m-r-5" (click)="showEditor($event, role)">
+            <button class="btn btn-xs px-2 py-1 btn-primary m-r-5" (click)="showEditor($event, role)">
               <i class="fa fa-pencil fa-fw"></i> {{ 'Edit' | translate }}
             </button>
-            <button class="btn btn-xs btn-danger" (click)="deleteRole(role)">
+            <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteRole(role)">
               <i class="fa fa-trash-o fa-fw"></i> {{ 'Delete' | translate }}
             </button>
           </td>

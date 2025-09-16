@@ -28,10 +28,10 @@
           <span class="m-r-15">{{ row + 1 }}.</span> {{ groupType.name }}
         </span>
         <span class="actions">
-          <button class="btn btn-primary btn-xs m-r-10" (click)="showEditorModal(groupType); $event.stopPropagation()">
+          <button class="btn btn-secondary btn-xs px-2 py-1 m-r-10" (click)="showEditorModal(groupType); $event.stopPropagation()">
             <i class="fa fa-pencil me-0"></i>
           </button>
-          <button class="btn btn-danger btn-xs" (click)="deleteGroupType(groupType); $event.stopPropagation()">
+          <button class="btn btn-danger btn-xs px-2 py-1" (click)="deleteGroupType(groupType); $event.stopPropagation()">
             <i class="fa fa-trash-o me-0"></i>
           </button>
         </span>
@@ -75,6 +75,13 @@
               <p class="m-b-0 m-t-5">{{'Description Required' | translate}}</p>
             </div>
           }
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-6 col-form-label">{{ 'Show On Registration Forms' | translate}}</label>
+        <div class="col-sm-6 justify-content-end d-flex">
+          <ui-switch formControlName="show_on_reg_forms" class="align-middle m-r-10"></ui-switch>
         </div>
       </div>
 

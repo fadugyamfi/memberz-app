@@ -108,56 +108,65 @@
           <th>{{ "Phone Number" | translate }}</th>
           <!-- <th>{{ "Email" | translate }}</th> -->
           <th>{{ "Last Attendance" | translate }}</th>
-          <th>{{ "Last Payment Date" | translate }}</th>
+
+          @if( activeOrganisation?.active_subscription?.canAccessFinance() ) {
+            <th>{{ "Last Payment Date" | translate }}</th>
+          }
+
           <th class="text-center d-print-none">{{ "Actions" | translate }}</th>
         </tr>
       </thead>
       <tbody>
         @for (profile of members; track profile; let row = $index) {
-        <tr>
-          <td class="text-center d-print-none">
-            <input type="checkbox" class="checkbox" [checked]="profile.selected" (change)="toggleSelected(profile)" />
-          </td>
-          <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
-          <td>{{ profile.organisation_no }}</td>
-          <td class="d-flex align-items-center">
-            <app-profile-image [membership]="profile" [size]="32" [thumbnail]="true" class="me-2"></app-profile-image>
-            <a href="javascript:void(0)" (click)="viewProfile(profile)">
-              <span>{{ profile.member?.lastThenFirstName() }}</span>
-            </a>
-          </td>
-          <td>{{ profile.organisation_member_category?.name }}</td>
-          <td>
-            <a href="tel:{{ profile.member?.mobile_number }}">{{ profile.member?.mobile_number }}</a>
-          </td>
-          <!-- <td>
-              <a href="mailto:{{ profile.member?.email }}">{{ profile.member?.email }}</a>
-            </td> -->
-          <td>
-            {{ profile.last_attendance?.created | date : 'mediumDate' }}
-          </td>
-          @if (profile.last_contribution) {
-          <td>
-            <span ngbTooltip="{{ profile.last_contribution?.amount | currency: 'GHS ' }}">
-              {{ profile.last_contribution?.created | date: 'mediumDate' }}
-            </span>
-          </td>
-          } @else {
-          <td>N/A</td>
-          }
-          <!-- Actions -->
-          <td class="text-center d-print-none">
-            <button class="btn btn-xs btn-primary m-r-15" (click)="viewProfile(profile)">
-              <i class="fa fa-user"></i> {{'View' | translate}}
-            </button>
-            <button class="btn btn-xs btn-primary m-r-15" (click)="editProfile(profile)">
-              <i class="fa fa-pencil"></i> {{ "Edit" | translate }}
-            </button>
-            <button class="btn btn-xs btn-danger" (click)="deleteProfile(profile)">
-              <i class="fa fa-trash-o"></i> {{ "Delete" | translate }}
-            </button>
-          </td>
-        </tr>
+          <tr>
+            <td class="text-center d-print-none">
+              <input type="checkbox" class="checkbox" [checked]="profile.selected" (change)="toggleSelected(profile)" />
+            </td>
+            <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
+            <td>{{ profile.organisation_no }}</td>
+            <td class="d-flex align-items-center">
+              <app-profile-image [membership]="profile" [size]="32" [thumbnail]="true" class="me-2"></app-profile-image>
+              <a href="javascript:void(0)" (click)="viewProfile(profile)">
+                <span>{{ profile.member?.lastThenFirstName() }}</span>
+              </a>
+            </td>
+            <td>{{ profile.organisation_member_category?.name }}</td>
+            <td>
+              <a href="tel:{{ profile.member?.mobile_number }}">{{ profile.member?.mobile_number }}</a>
+            </td>
+            <!-- <td>
+                <a href="mailto:{{ profile.member?.email }}">{{ profile.member?.email }}</a>
+              </td> -->
+            <td>
+              {{ profile.last_attendance?.created | date : 'mediumDate' }}
+            </td>
+
+            @if( activeOrganisation?.active_subscription?.canAccessFinance() ) {
+              @if (profile.last_contribution) {
+                <td>
+                  <span ngbTooltip="{{ profile.last_contribution?.amount | currency: 'GHS ' }}">
+                    {{ profile.last_contribution?.created | date: 'mediumDate' }}
+                  </span>
+                </td>
+              } @else {
+                <td>N/A</td>
+              }
+            }
+            <!-- Actions -->
+            <td class="text-center d-print-none">
+              <button class="btn btn-xs px-2 py-1 btn-secondary m-r-15" (click)="viewProfile(profile)">
+                <i class="fa fa-user"></i> {{'View' | translate}}
+              </button>
+              <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
+                <i class="fa fa-pencil"></i> 
+                <!-- <span>{{ "Edit" | translate }}</span> -->
+              </button>
+              <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteProfile(profile)">
+                <i class="fa fa-trash-o"></i> 
+                <!-- <span>{{ "Delete" | translate }}</span> -->
+              </button>
+            </td>
+          </tr>
         }
       </tbody>
     </table>
