@@ -28,10 +28,10 @@ export class PendingApprovalsComponent implements OnInit, AfterViewInit, OnDestr
   readonly searchModal = viewChild<any>('searchModal');
 
   public members: OrganisationMember[] = [];
-  public categories: OrganisationMemberCategory[];
-  public searchForm: UntypedFormGroup;
+  public categories: OrganisationMemberCategory[] = [];
+  public searchForm: UntypedFormGroup = new UntypedFormGroup({});
   public allSelected = false;
-  public registrationFormId: number;
+  public registrationFormId: number = 0;
 
   constructor(
     public membershipService: OrganisationMemberService,
@@ -148,7 +148,7 @@ export class PendingApprovalsComponent implements OnInit, AfterViewInit, OnDestr
    * Setup listeners for model changes
    */
   setupEvents() {
-    this.events.on('OrganisationMember:updated', (profile) => {
+    this.events.on('OrganisationMember:updated', (profile: OrganisationMember) => {
       Swal.close();
       this.members.forEach((g, index) => {
         if (g.id === profile.id) {
@@ -158,7 +158,7 @@ export class PendingApprovalsComponent implements OnInit, AfterViewInit, OnDestr
       });
     });
 
-    this.events.on('OrganisationMember:deleted', (profile) => {
+    this.events.on('OrganisationMember:deleted', (profile: OrganisationMember) => {
       Swal.close();
       this.members.forEach((g, index) => {
         if (g.id === profile.id) {

@@ -13,6 +13,7 @@ import { NgClass, AsyncPipe } from '@angular/common';
 import { FeatherIconsComponent } from '../../../shared/components/feather-icons/feather-icons.component';
 import { CountToDirective } from '../../../shared/directives/count-to.directive';
 import { TranslateModule } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
 
 @Component({
     selector: 'app-general-statistics',
@@ -24,12 +25,12 @@ import { TranslateModule } from '@ngx-translate/core';
 export class GeneralStatisticsComponent implements OnInit {
 
   public chart4 = chartData.chart4;
-  public organisation: Organisation;
-  public smsAccount: SmsAccount;
-  public currentYear: number;
+  public organisation: Organisation | null = null;
+  public smsAccount: SmsAccount | null = null;
+  public currentYear: number = new Date().getFullYear();
 
-  public unapprovedMemberships$;
-  public contributionSummary$;
+  public unapprovedMemberships$!: Observable<object>;
+  public contributionSummary$!: Observable<object>;
 
   public configuration: Configuration = {
     type: chartData.chart4.type,
@@ -58,6 +59,7 @@ export class GeneralStatisticsComponent implements OnInit {
 
   fetchUnapprovedMemberships() {
     this.unapprovedMemberships$ = this.membershipService.count({
+      organisation_id: this.organisation?.id,
       approved: 0
     });
   }
@@ -68,22 +70,22 @@ export class GeneralStatisticsComponent implements OnInit {
 
   planStatusIndicator() {
     const showBorder =
-       this.organisation.active_subscription?.isExpired() ||
-       this.organisation.active_subscription?.isExpiring() ||
-      ! this.organisation.active_subscription?.invoicePaid();
+       this.organisation?.active_subscription?.isExpired() ||
+       this.organisation?.active_subscription?.isExpiring() ||
+      ! this.organisation?.active_subscription?.invoicePaid();
 
     return {
       'border-start': showBorder,
       'border-5': showBorder,
-      'border-danger':  this.organisation.active_subscription?.isExpired(),
-      'border-warning':  this.organisation.active_subscription?.isExpiring() || ! this.organisation.active_subscription?.invoicePaid()
+      'border-danger':  this.organisation?.active_subscription?.isExpired(),
+      'border-warning':  this.organisation?.active_subscription?.isExpiring() || ! this.organisation?.active_subscription?.invoicePaid()
     }
   }
 
   planStatusTextIndicator() {
     return {
-      'text-danger':  this.organisation.active_subscription?.isExpired(),
-      'text-warning':  this.organisation.active_subscription?.isExpiring() || ! this.organisation.active_subscription?.invoicePaid()
+      'text-danger':  this.organisation?.active_subscription?.isExpired(),
+      'text-warning':  this.organisation?.active_subscription?.isExpiring() || ! this.organisation?.active_subscription?.invoicePaid()
     }
   }
 
@@ -125,7 +127,10 @@ export class GeneralStatisticsComponent implements OnInit {
   }
 
   paySubscription() {
-    this.router.navigate(['/organisation/settings/invoice-payment',  this.organisation.active_subscription?.organisation_invoice.id]);
+    this.router.navigate(['/organisation/settings/invoice-payment',  this.organisation?.active_subscription?.organisation_invoice.id]);
   }
 
+  navigateToPendingApprovals() {
+    this.router.navigate(['/organisation/memberships/pending-approvals']);
+  }
 }
