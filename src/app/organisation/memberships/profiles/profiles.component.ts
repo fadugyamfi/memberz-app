@@ -28,7 +28,11 @@ import { ProfileImageComponent } from '../../../shared/components/profile-view/p
     templateUrl: './profiles.component.html',
     styleUrls: ['./profiles.component.scss'],
     providers: [NgbDropdownConfig],
-    imports: [NgbDropdownModule, NgClass, PrintContentDirective, MembershipCardComponent, ProfileImageComponent, NgbTooltipModule, PaginationComponent, FormsModule, ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule]
+    imports: [
+      NgbDropdownModule, NgClass, PrintContentDirective, MembershipCardComponent, 
+      ProfileImageComponent, NgbTooltipModule, PaginationComponent, FormsModule, 
+      ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule
+    ]
 })
 export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
@@ -36,9 +40,9 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly changeCategoryModal = viewChild<any>('changeCategoryModal');
 
   public members: OrganisationMember[] = [];
-  public categories: OrganisationMemberCategory[];
-  public searchForm: UntypedFormGroup;
-  public changeCategoryForm: UntypedFormGroup;
+  public categories: OrganisationMemberCategory[] = [];
+  public searchForm: UntypedFormGroup = new UntypedFormGroup({});
+  public changeCategoryForm: UntypedFormGroup = new UntypedFormGroup({});
   public allSelected = false;
   public showCards = false;
 
@@ -132,7 +136,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   loadDataFromCache() {
-    this.members = this.storage.get(this.cacheDataKey).map(data => new OrganisationMember(data));
+    this.members = this.storage.get(this.cacheDataKey).map((data: any) => new OrganisationMember(data));
     this.organisationMemberService.pagination.next(this.storage.get(this.cachePagingKey));
     this.searchForm.patchValue(this.storage.get(this.cacheOptionsKey));
     this.showAdvanced = this.storage.get(this.cacheAdvancedToggleKey);
@@ -404,7 +408,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showAdvanced = !this.showAdvanced;
   }
 
-  setSelectedGroupType(groupTypeId) {
+  setSelectedGroupType(groupTypeId: number | string) {
     // tslint:disable-next-line: triple-equals
     this.selectedGroupType = this.groupTypeService.getItems().find(type => type.id == groupTypeId);
   }

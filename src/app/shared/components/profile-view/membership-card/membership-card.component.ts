@@ -16,10 +16,9 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class MembershipCardComponent implements OnInit {
 
-  readonly membership = input<OrganisationMember>(undefined);
+  readonly membership = input<OrganisationMember | undefined>(undefined);
 
-  public modalRef: NgbModalRef;
-  public organisation: Organisation;
+  public organisation: Organisation | null = null;
 
   constructor(
     public modalService: NgbModal,
