@@ -22,7 +22,7 @@ import { NgClass, CurrencyPipe, DatePipe } from '@angular/common';
 import { PrintContentDirective } from '../../../shared/directives/print-content.directive';
 import { MembershipCardComponent } from '../../../shared/components/profile-view/membership-card/membership-card.component';
 import { ProfileImageComponent } from '../../../shared/components/profile-view/profile-image/profile-image.component';
-import { OrganisationService } from 'src/app/shared/services/api/organisation.service';
+import { OrganisationService } from '../../../shared/services/api/organisation.service';
 
 @Component({
     selector: 'app-profiles',
@@ -258,7 +258,15 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
    */
   setupEvents() {
     this.events.on('switching_organisation', () => this.clearCacheData());
-    this.events.on('OrganisationMember:deleted', () => Swal.close());
+
+    this.events.on('OrganisationMember:updated', () => {
+      this.loadMemberships(this.searchForm.value);
+    });
+
+    this.events.on('OrganisationMember:deleted', () => { 
+      Swal.close(); 
+      this.storeCacheData();
+    });
   }
 
   /**

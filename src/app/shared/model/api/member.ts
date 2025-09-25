@@ -34,19 +34,19 @@ export class Member extends AppModel {
   }
 
   nameWithTitle() {
-    return `${this.title} ${this.fullname()}`;
+    return `${this.title || ''} ${this.fullname()}`.trim();
   }
 
   firstThenLastName() {
-    return `${this.first_name} ${this.last_name}`;
+    return `${this.first_name} ${this.last_name || ''}`.trim();
   }
 
   lastThenFirstName() {
-    return `${this.last_name} ${this.first_name}`;
+    return `${this.last_name} ${this.first_name || ''}`.trim();
   }
 
   fullname() {
-    return `${this.first_name} ${this.middle_name || ''} ${this.last_name}`;
+    return `${this.first_name} ${this.middle_name || ''} ${this.last_name || ''}`.trim();
   }
 
   thumbnail() {

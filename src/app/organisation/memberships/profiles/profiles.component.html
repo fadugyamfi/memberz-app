@@ -62,7 +62,7 @@
     </div>
   </div>
 
-  @if (emptyDataset()) {
+  @if (emptyDataset() && !organisationMemberService.requesting) {
   <div class="m-t-30 m-b-30 text-center">
     <img src="/assets/images/icons/circle-search.svg" height="180" class="m-b-30" />
     <h4 class="fw-bold">{{ "No Search Results Found" | translate }}</h4>
