@@ -173,9 +173,18 @@ export class GroupsComponent implements OnInit, OnDestroy {
    * Setup listeners for model changes
    */
   setupEvents() {
-    this.events.on('OrganisationGroup:created', () => this.modalService.dismissAll());
-    this.events.on('OrganisationGroup:updated', () => this.modalService.dismissAll());
-    this.events.on('OrganisationGroup:deleted', () => Swal.close());
+    this.events.on('OrganisationGroup:created', () => {
+      this.modalService.dismissAll();
+      this.loadGroups();
+    });
+    this.events.on('OrganisationGroup:updated', () => {
+      this.modalService.dismissAll();
+      this.loadGroups();
+    });
+    this.events.on('OrganisationGroup:deleted', () => {
+      Swal.close();
+      this.loadGroups();
+    });
   }
 
   /**
