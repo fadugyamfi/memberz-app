@@ -4,28 +4,28 @@ import { AppModel } from './app.model';
 export class Member extends AppModel {
 
   
-  public title: string;
-  public first_name: string;
-  public last_name: string;
-  public middle_name: string;
-  public member_image: any[];
+  public title!: string;
+  public first_name!: string;
+  public last_name!: string;
+  public middle_name!: string;
+  public member_image!: any[];
   public profile_photo: any;
-  public email: string;
-  public mobile_number: string;
-  public occupation: string;
-  public business_name: string;
-  public dob: string;
-  public nationality: string;
-  public place_of_birth: string;
-  public gender: string;
-  public residential_address: string;
-  public residential_city: string;
-  public residential_region: string;
-  public residential_district: string;
-  public residential_zip_code: string;
-  public marital_status: string;
+  public email!: string;
+  public mobile_number!: string;
+  public occupation!: string;
+  public business_name!: string;
+  public dob!: string;
+  public nationality!: string;
+  public place_of_birth!: string;
+  public gender!: string;
+  public residential_address!: string;
+  public residential_city!: string;
+  public residential_region!: string;
+  public residential_district!: string;
+  public residential_zip_code!: string;
+  public marital_status!: string;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

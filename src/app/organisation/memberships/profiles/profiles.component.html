@@ -58,6 +58,9 @@
           printTitle="Memberships" printDelay="500">
           <i class="fa fa-print"></i> Print
         </button>
+        <button class="btn btn-sm btn-outline-secondary ms-2" (click)="openColumnSelector()" [disabled]="showCards">
+          <i class="fa fa-columns"></i> Columns
+        </button>
       </div>
     </div>
   </div>
@@ -96,7 +99,113 @@
     }
 
     @if (dataAvailable() && !showCards) {
-    <table class="table table-bordered table-hover table-striped">
+      <table class="table table-bordered table-hover table-striped">
+        <thead>
+          <tr>
+            <th class="text-center d-print-none">
+              <input type="checkbox" class="checkbox" [checked]="allSelected" (change)="toggleAllSelected()" />
+            </th>
+            @for(col of displayedColumns; track col) {
+              @if( col.field === 'organisation_no' ) {
+                <th colspan="2">
+                  {{ col.header | translate }}
+                </th>
+              } @else {
+                <th>{{ col.header | translate }}</th>
+              }
+            }
+            <th class="text-center d-print-none">
+              {{ "Actions" | translate }}
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (profile of members; track profile; let row = $index) {
+            <tr>
+              <td class="text-center d-print-none">
+                <input type="checkbox" class="checkbox" [checked]="profile.selected" (change)="toggleSelected(profile)" />
+              </td>
+
+              @for(col of displayedColumns; track col) {
+                @if( col.field === 'organisation_no' ) {
+                  <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
+                  <td>{{ profile.organisation_no }}</td>
+                } @else if (col.field === 'member.name') {
+                  <td class="d-flex align-items-center">
+                    <app-profile-image [membership]="profile" [size]="32" [thumbnail]="true" class="me-2"></app-profile-image>
+                    <a href="javascript:void(0)" (click)="viewProfile(profile)">
+                      <span>{{ profile.member?.lastThenFirstName() }}</span>
+                    </a>
+                  </td>
+                } @else if( col.field === 'organisation_member_category.name' ) {
+                  <td>
+                    {{ profile.organisation_member_category?.name }}
+                  </td>
+                } @else if( col.field === 'member.email' ) {
+                  <td>
+                    <a href="mailto:{{ profile.member?.email }}">{{ profile.member?.email }}</a>
+                  </td>
+                } @else if( col.field === 'member.mobile_number' ) {
+                  <td>
+                    <a href="tel:{{ profile.member?.mobile_number }}">{{ profile.member?.mobile_number }}</a>
+                  </td>
+                } @else if( col.field === 'member.dob' ) {
+                  <td>
+                    {{ profile.member?.dob | date : 'mediumDate' }}
+                  </td>
+                } @else if( col.field === 'member.age' ) {
+                  <td>
+                    {{ profile.member?.age || 'N/A' }}
+                  </td>
+                } @else if( col.field === 'last_attendance' ) {
+                  <td>
+                    {{ profile.last_attendance?.created | date : 'mediumDate' }}
+                  </td>
+                } @else if( col.field === 'last_contribution' ) {
+                  @if( activeOrganisation?.active_subscription?.canAccessFinance() ) {
+                    @if (profile.last_contribution) {
+                      <td>
+                        <span ngbTooltip="{{ profile.last_contribution?.amount | currency: 'GHS ' }}">
+                          {{ profile.last_contribution?.created | date: 'mediumDate' }}
+                        </span>
+                      </td>
+                    } @else {
+                      <td>N/A</td>
+                    }
+                  } @else {
+                    <td>N/A</td>
+                  }
+                }
+                
+                @else {
+                  @if( col.field.includes('member.') ) {
+                    <td>
+                      {{ profile.member[col.field.split('.')[1]] | translate | titlecase  }}
+                    </td>
+                  }
+                }
+              }
+
+              <!-- Actions -->
+              <td class="text-center d-print-none">
+                <button class="btn btn-xs px-2 py-1 btn-secondary m-r-15" (click)="viewProfile(profile)">
+                  <i class="fa fa-user"></i> {{'View' | translate}}
+                </button>
+                <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
+                  <i class="fa fa-pencil"></i>
+                </button>
+                <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteProfile(profile)">
+                  <i class="fa fa-trash-o"></i> 
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+
+    <!-- <table class="table table-bordered table-hover table-striped">
       <thead>
         <tr>
           <th class="text-center d-print-none">
@@ -106,7 +215,6 @@
           <th>{{ "Member Name" | translate }}</th>
           <th>{{ "Membership Category" | translate }}</th>
           <th>{{ "Phone Number" | translate }}</th>
-          <!-- <th>{{ "Email" | translate }}</th> -->
           <th>{{ "Last Attendance" | translate }}</th>
 
           @if( activeOrganisation?.active_subscription?.canAccessFinance() ) {
@@ -134,9 +242,6 @@
             <td>
               <a href="tel:{{ profile.member?.mobile_number }}">{{ profile.member?.mobile_number }}</a>
             </td>
-            <!-- <td>
-                <a href="mailto:{{ profile.member?.email }}">{{ profile.member?.email }}</a>
-              </td> -->
             <td>
               {{ profile.last_attendance?.created | date : 'mediumDate' }}
             </td>
@@ -152,24 +257,21 @@
                 <td>N/A</td>
               }
             }
-            <!-- Actions -->
             <td class="text-center d-print-none">
               <button class="btn btn-xs px-2 py-1 btn-secondary m-r-15" (click)="viewProfile(profile)">
                 <i class="fa fa-user"></i> {{'View' | translate}}
               </button>
               <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
                 <i class="fa fa-pencil"></i> 
-                <!-- <span>{{ "Edit" | translate }}</span> -->
               </button>
               <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteProfile(profile)">
                 <i class="fa fa-trash-o"></i> 
-                <!-- <span>{{ "Delete" | translate }}</span> -->
               </button>
             </td>
           </tr>
         }
       </tbody>
-    </table>
+    </table> -->
     }
   </div>
 

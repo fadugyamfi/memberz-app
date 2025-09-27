@@ -18,11 +18,17 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { PrintService } from '../../../shared/services/print.service';
 import { OrganisationGroupType } from '../../../shared/model/api/organisation-group-type';
 import moment from 'moment';
-import { NgClass, CurrencyPipe, DatePipe } from '@angular/common';
+import { NgClass, CurrencyPipe, DatePipe, TitleCasePipe } from '@angular/common';
 import { PrintContentDirective } from '../../../shared/directives/print-content.directive';
 import { MembershipCardComponent } from '../../../shared/components/profile-view/membership-card/membership-card.component';
 import { ProfileImageComponent } from '../../../shared/components/profile-view/profile-image/profile-image.component';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
+import { ColumnSelectorModalComponent } from './column-selector-modal.component';
+
+export interface TableColumn<T> {
+  field: keyof T | string | Function;
+  header: string;
+}
 
 @Component({
     selector: 'app-profiles',
@@ -32,7 +38,7 @@ import { OrganisationService } from '../../../shared/services/api/organisation.s
     imports: [
       NgbDropdownModule, NgClass, PrintContentDirective, MembershipCardComponent, 
       ProfileImageComponent, NgbTooltipModule, PaginationComponent, FormsModule, 
-      ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule
+      ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule, TitleCasePipe
     ]
 })
 export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -56,6 +62,31 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public showAdvanced = false;
   public selectedGroupType?: OrganisationGroupType;
+  
+  public columnOptions: TableColumn<OrganisationMember>[] = [
+    { field: 'organisation_no', header: 'Membership No.' },
+    { field: 'member.name', header: 'Name' },
+    { field: 'organisation_member_category.name', header: 'Category' },
+    { field: 'member.email', header: 'Email' },
+    { field: 'member.mobile_number', header: 'Phone Number' },
+    { field: 'member.dob', header: 'Date of Birth' },
+    { field: 'member.gender', header: 'Gender' },
+    { field: 'member.marital_status', header: 'Marital Status' },
+    { field: 'member.occupation', header: 'Occupation' },
+    { field: 'member.business_name', header: 'Place of Work' },
+    { field: 'member.age', header: 'Age' },
+    { field: 'member.nationality', header: 'Nationality' },
+    { field: 'member.place_of_birth', header: 'Place of Birth' },
+    { field: 'last_attendance', header: 'Last Attended On' },
+    { field: 'last_contribution', header: 'Last Payment Date' }
+  ];
+
+  private defaultColumns: string[] = [
+    'organisation_no', 'member.name', 'organisation_member_category.name', 'member.mobile_number', 
+    'last_attendance', 'last_contribution'
+  ];
+
+  public displayedColumns: TableColumn<OrganisationMember>[] = [];
 
   constructor(
     public organisationMemberService: OrganisationMemberService,
@@ -78,6 +109,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.displayedColumns = [...this.columnOptions.filter(col => this.defaultColumns.includes(col.field as string))];
+
     this.fetchMemberCategories();
     this.setupSearchForm();
     this.setupChangeCategoryForm();
@@ -453,6 +486,21 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.subscriptions.push(sub);
 
+  }
+
+  /**
+   * Opens modal to allow user select which columns to display
+   */
+  openColumnSelector() {
+    const modalRef = this.modalService.open(ColumnSelectorModalComponent, { size: 'md' });
+    const instance: any = modalRef.componentInstance;
+    instance.availableColumns = this.columnOptions;
+    instance.selectedColumns = this.displayedColumns;
+    modalRef.result.then((result: TableColumn<OrganisationMember>[]) => {
+      if (Array.isArray(result) && result.length) {
+        this.displayedColumns = [...result];
+      }
+    }).catch(() => {});
   }
 
 
