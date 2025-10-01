@@ -22,11 +22,11 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 })
 export class ProfileEditorComponent implements OnInit, OnDestroy {
 
-  public categories: OrganisationMemberCategory[];
-  public profileForm: UntypedFormGroup;
-  public membershipForm: UntypedFormGroup;
+  public categories: OrganisationMemberCategory[] = [];
+  public profileForm: UntypedFormGroup = new UntypedFormGroup({});
+  public membershipForm: UntypedFormGroup = new UntypedFormGroup({});
 
-  public mbshp: OrganisationMember;
+  public mbshp: OrganisationMember | null = null;
   public subscriptions: Subscription[] = [];
   public editorTitle = 'Add New Member Profile';
   public editorIcon = 'fa-user-plus';
@@ -66,9 +66,9 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     this.mbshp = value;
 
     if (value) {
-      this.membershipForm.patchValue(this.membership);
+      this.membershipForm.patchValue(this.membership as OrganisationMember);
       this.membershipForm.controls.organisation_no.enable();
-      this.profileForm.patchValue(this.membership.member);
+      this.profileForm.patchValue(this.membership?.member as Member);
     }
   }
 
@@ -121,10 +121,12 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
 
     this.membershipForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(activeOrganisation.id),
+      organisation_id: new UntypedFormControl(activeOrganisation?.id),
       member_id: new UntypedFormControl(),
       organisation_no: new UntypedFormControl({ value: '', disabled: true }),
       organisation_member_category_id: new UntypedFormControl('', [Validators.required]),
+      membership_start_dt: new UntypedFormControl({ value: '', disabled: true }),
+      membership_end_dt: new UntypedFormControl(''),
       active: new UntypedFormControl(1),
       approved: new UntypedFormControl(1)
     });
@@ -183,19 +185,19 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
   }
 
   setupEvents() {
-    this.events.on('Member:created', (member) => {
+    this.events.on('Member:created', (member: Member) => {
       this.membershipForm.patchValue({ member_id: member.id });
       const membership = new OrganisationMember(this.membershipForm.value);
       const params = { contain: ['member.profile_photo', 'organisation_member_category'].join() };
       this.membershipService.create(membership, params);
     });
 
-    this.events.on('OrganisationMember:created', (membership) => {
+    this.events.on('OrganisationMember:created', (membership: OrganisationMember) => {
       Swal.close();
       this.router.navigate(['/organisation/memberships/view', membership.id]);
     });
 
-    this.events.on('OrganisationMember:updated', (membership) => {
+    this.events.on('OrganisationMember:updated', (membership: OrganisationMember) => {
       Swal.close();
       this.router.navigate(['/organisation/memberships/view', membership.id]);
     });

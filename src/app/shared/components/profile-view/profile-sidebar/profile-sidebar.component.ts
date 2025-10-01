@@ -8,6 +8,7 @@ import { RouterLink } from '@angular/router';
 import { ProfileImageComponent } from '../profile-image/profile-image.component';
 import { QrCodeModule } from 'ng-qrcode';
 import { TranslateModule } from '@ngx-translate/core';
+import { TitleCasePipe } from '@angular/common';
 
 @Component({
     selector: 'app-profile-sidebar',
@@ -17,7 +18,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class ProfileSidebarComponent implements OnInit {
 
-  public mbsp: OrganisationMember;
+  public mbsp: OrganisationMember | null = null;
 
   public profileImageUrl: any;
   public imageUploadProgress = 0;
@@ -36,25 +37,25 @@ export class ProfileSidebarComponent implements OnInit {
     this.mbsp = value;
 
     if ( this.mbsp ) {
-      this.profileImageUrl = this.membership.member.image();
+      this.profileImageUrl = this.membership?.member?.image();
     }
   }
 
-  get membership(): OrganisationMember {
+  get membership(): OrganisationMember | null {
     return this.mbsp;
   }
 
   setupImageUploadEvents() {
     this.events.on(`MemberImage:upload:start`, () => this.imageUploadProgress = 1);
-    this.events.on(`MemberImage:upload:progress`, (value) => this.imageUploadProgress = value);
+    this.events.on(`MemberImage:upload:progress`, (value: number) => this.imageUploadProgress = value);
     this.events.on('MemberImage:upload:complete', () => this.imageUploadProgress = 0);
   }
 
-  onCroppedImageSaved(image) {
+  onCroppedImageSaved(image: string) {
     this.profileImageUrl = image;
 
     const memberImage = new MemberImage({
-      member_id: this.membership.member_id,
+      member_id: this.membership?.member_id,
       image_base64: image
     });
 

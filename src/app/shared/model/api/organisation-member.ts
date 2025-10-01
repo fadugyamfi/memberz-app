@@ -9,21 +9,21 @@ import { OrganisationRegistrationForm } from './organisation-registration-form';
 export class OrganisationMember extends AppModel {
 
   
-  public uuid: string;
+  public uuid!: string;
   public selected = false;
-  public _member: Member | null;
-  public organisation_no: string;
-  public organisation_id: number;
-  public approved: number;
-  public active: number;
-  public member_id: number;
-  public _organisation_member_category: OrganisationMemberCategory | null;
-  public _organisation_registration_form: OrganisationRegistrationForm | null;
+  public _member!: Member | null;
+  public organisation_no!: string;
+  public organisation_id!: number;
+  public approved!: number;
+  public active!: number;
+  public member_id!: number;
+  public _organisation_member_category!: OrganisationMemberCategory | null;
+  public _organisation_registration_form!: OrganisationRegistrationForm | null;
   public event_attendee?: OrganisationEventAttendee | null;
   public last_attendance?: OrganisationEventAttendee | null;
-  public last_contribution: Contribution;
+  public last_contribution!: Contribution;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

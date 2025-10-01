@@ -111,13 +111,6 @@ export class InvoicePaymentComponent implements OnInit {
     })
   }
 
-  /**
-   * @deprecated
-   */
-  // paySubscription() {
-  //   this.slydepayWrapper.payInvoice(this.invoice);
-  // }
-
   cancelPayment() {
     Swal.fire({
       title: 'Cancel Payment',
