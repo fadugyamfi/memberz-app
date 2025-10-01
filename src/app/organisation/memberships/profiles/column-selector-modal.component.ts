@@ -49,6 +49,7 @@ import { TranslateModule } from '@ngx-translate/core';
   styles: [`
     .column-selector-list { max-height: 50vh; overflow-y: auto; }
     .column-selector-list label { cursor: pointer; }
+    .form-check-input { --bs-border-color: #cdcdcd; }
   `],
   imports: [NgFor, NgIf, FormsModule, TranslateModule]
 })
