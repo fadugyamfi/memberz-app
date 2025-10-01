@@ -17,7 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
     <div class="d-flex justify-content-between align-items-center mb-2">
       <div>
         <button type="button" class="btn btn-xs btn-outline-primary me-2" (click)="selectAll()">
-            {{ 'SSelect All' | translate }}
+            {{ 'Select All' | translate }}
         </button>
         <button type="button" class="btn btn-xs btn-outline-secondary" (click)="deselectAll()">
             {{ 'Deselect All' | translate }}
