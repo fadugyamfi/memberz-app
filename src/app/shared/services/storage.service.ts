@@ -38,7 +38,7 @@ export class StorageService {
   public set(key: string, value: any, duration: any = 1, unit = 'days') {
     const data = {
       created: moment().valueOf(),
-      data: typeof value === 'object' ? JSON.stringify(value) : value.toString(),
+      data: value,
       expires: moment().add(duration, unit).valueOf()
     };
 
@@ -61,19 +61,21 @@ export class StorageService {
     try {
       result = JSON.parse(this.engine.getItem(key) as string);
 
-      if (result && this.isResultExpired(result)) {
-        this.engine.removeItem(key);
+      if( !result ) {
         return null;
       }
+
+      if (this.isResultExpired(result)) {
+        this.engine.removeItem(key);
+      }
+
+      if( typeof result.data == 'string' && (result.data.startsWith('{') || result.data.startsWith('[')) ) {
+        result.data = JSON.parse(result.data);
+      }
+
+      return result.data;
     } catch (e) {
       return null;
-    }
-
-    try {
-      return JSON.parse(result.data);
-    } catch (e) {
-      // this.engine.removeItem(key);
-      return result && result.data;
     }
   }
 
@@ -124,6 +126,13 @@ export class StorageService {
   private storeKey(key: string) {
     if (this.keys.indexOf(key) === -1) {
       this.keys.push(key);
+    }
+  }
+
+  public untrack(key: string) {
+    const index = this.keys.indexOf(key);
+    if (index !== -1) {
+      this.keys.splice(index, 1);
     }
   }
 

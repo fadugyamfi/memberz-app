@@ -82,9 +82,7 @@ export class OrganisationMember extends AppModel {
   }
 
   set organisation_member_group(value) {
-    console.log('Setting org member group', value);
     this._organisation_member_group = Array.isArray(value) ? value.map(g => new OrganisationMemberGroup(g)) : [];
-    console.log('Set org member group', this._organisation_member_group);
   }
 
   get organisation_member_group(): OrganisationMemberGroup[] {

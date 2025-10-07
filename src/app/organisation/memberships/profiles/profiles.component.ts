@@ -114,8 +114,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.route.snapshot.data['printing']) {
       this.loadMemberships(this.printService.params);
     }
-
-    this.setInitialDisplayColumns();
   }
 
   ngAfterViewInit() {
@@ -148,6 +146,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.displayedColumns = this.buildColumnGroups()
         .map(g => g.columns).flat()
         .filter(col => cols.includes(col.field as string));
+
+      this.storage.untrack(cacheKey);
     } 
     
     else {
@@ -279,7 +279,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.members = members;
       this.storeCacheData();
       this.allSelected = false;
-      console.log("Loaded Members:", members);
     });
 
     this.subscriptions.push(sub);
@@ -370,7 +369,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.events.on('OrganisationGroupType:all:fetched', () => {
-      this.columnOptions = this.buildColumnGroups();
+      this.setInitialDisplayColumns();
     });
   }
 
@@ -572,6 +571,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       if (Array.isArray(result) && result.length) {
         this.displayedColumns = [...result];
         this.storage.set(this.getOrganisationColumnsCacheKey(), this.displayedColumns.map(c => c.field), 30, 'days');
+        this.storage.untrack(this.getOrganisationColumnsCacheKey());
       }
     }).catch(() => {});
   }
@@ -617,7 +617,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getAssignedGroupName(profile: OrganisationMember, groupTypeId: number): string {
-    console.log("Profile:", profile, "Group Type ID:", groupTypeId);
     const group = profile.organisation_member_group
       .find((ga: OrganisationMemberGroup) => ga.organisation_group?.organisation_group_type_id == groupTypeId);
 
