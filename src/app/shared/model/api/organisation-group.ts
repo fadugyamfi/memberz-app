@@ -5,16 +5,16 @@ import { OrganisationGroupType } from './organisation-group-type';
 export class OrganisationGroup extends AppModel {
 
   
-  public organisation_group_type_id: number;
-  public name: string;
-  private orgGroupType: OrganisationGroupType;
-  public organisation_group_leaders: any[];
+  public organisation_group_type_id!: number;
+  public name!: string;
+  private orgGroupType!: OrganisationGroupType | null;
+  public organisation_group_leaders!: any[];
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
-  get organisation_group_type(): OrganisationGroupType {
+  get organisation_group_type(): OrganisationGroupType | null {
     return this.orgGroupType;
   }
 

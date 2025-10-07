@@ -5,10 +5,10 @@ import { Currency } from './currency';
 export class SmsCredit extends AppModel {
 
   
-  public credit_amount: number;
-  public cost: number;
-  public unit_price: number;
-  public _currency: Currency;
+  public credit_amount!: number;
+  public cost!: number;
+  public unit_price!: number;
+  public _currency!: Currency | null;
 
   constructor(data: object) {
     super(data);

@@ -7,18 +7,18 @@ import { Currency } from './currency';
 export class OrganisationInvoice extends AppModel {
 
   
-  public invoice_no: string;
-  public total_due: number;
-  public currency_id: number;
-  public due_date: string;
-  public paid: boolean;
-  public organisation_id: number;
-  public notes: string;
-  public _currency: Currency;
-  public _transaction_type: TransactionType;
-  public _organisation_invoice_items: OrganisationInvoiceItem[];
+  public invoice_no!: string;
+  public total_due!: number;
+  public currency_id!: number;
+  public due_date!: string;
+  public paid!: boolean;
+  public organisation_id!: number;
+  public notes!: string;
+  public _currency!: Currency | null;
+  public _transaction_type!: TransactionType | null;
+  public _organisation_invoice_items!: OrganisationInvoiceItem[] | null;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
@@ -26,7 +26,7 @@ export class OrganisationInvoice extends AppModel {
     this._organisation_invoice_items = value ? value.map(item => new OrganisationInvoiceItem(item)) : null;
   }
 
-  get organisation_invoice_items(): OrganisationInvoiceItem[] {
+  get organisation_invoice_items(): OrganisationInvoiceItem[] | null {
     return this._organisation_invoice_items;
   }
 
@@ -34,7 +34,7 @@ export class OrganisationInvoice extends AppModel {
     this._transaction_type = value ? new TransactionType(value) : null;
   }
 
-  get transaction_type(): TransactionType {
+  get transaction_type(): TransactionType | null {
     return this._transaction_type;
   }
 
@@ -42,7 +42,7 @@ export class OrganisationInvoice extends AppModel {
     this._currency = value ? new Currency(value) : null;
   }
 
-  get currency(): Currency {
+  get currency(): Currency | null {
     return this._currency;
   }
 }

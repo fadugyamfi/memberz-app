@@ -6,19 +6,19 @@ import { OrganisationMember } from './organisation-member';
 export class OrganisationMemberAnniversary extends AppModel {
 
   
-  public organisation_member_id: number;
-  public organisation_anniversary_id: number;
-  public orgAnniv: OrganisationAnniversary;
-  public orgMem: OrganisationMember;
-  public value: number;
-  public note: string;
-  public active: boolean;
+  public organisation_member_id!: number;
+  public organisation_anniversary_id!: number;
+  public orgAnniv!: OrganisationAnniversary | null;
+  public orgMem!: OrganisationMember | null;
+  public value!: number;
+  public note!: string;
+  public active!: boolean;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
-  get organisation_anniversary(): OrganisationAnniversary {
+  get organisation_anniversary(): OrganisationAnniversary | null {
     return this.orgAnniv;
   }
 
@@ -26,7 +26,7 @@ export class OrganisationMemberAnniversary extends AppModel {
     this.orgAnniv = value ? new OrganisationAnniversary(value) : null;
   }
 
-  get organisation_member(): OrganisationMember {
+  get organisation_member(): OrganisationMember | null {
     return this.orgMem;
   }
 

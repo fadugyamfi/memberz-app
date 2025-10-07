@@ -4,10 +4,10 @@ import { AppModel } from './app.model';
 export class Bank extends AppModel {
 
   
-  public name: string;
-  public short_code: string;
+  public name!: string;
+  public short_code!: string;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 }

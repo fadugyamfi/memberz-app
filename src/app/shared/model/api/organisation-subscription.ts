@@ -8,15 +8,15 @@ export class OrganisationSubscription extends AppModel {
 
   
   /* eslint-disable @typescript-eslint/naming-convention, no-underscore-dangle, id-blacklist, id-match */
-  public organisation_id: number;
-  public start_dt: string;
-  public end_dt: string;
-  public _subscription_type: SubscriptionType | null;
-  public subscription_type_id: number;
-  public _organisation_invoice: any;
-  public organisation_invoice_id: number;
+  public organisation_id!: number;
+  public start_dt!: string;
+  public end_dt!: string;
+  public _subscription_type!: SubscriptionType | null;
+  public subscription_type_id!: number;
+  public _organisation_invoice!: OrganisationInvoice | null;
+  public organisation_invoice_id!: number;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
@@ -84,7 +84,7 @@ export class OrganisationSubscription extends AppModel {
     this._organisation_invoice = value ? new OrganisationInvoice(value) : null;
   }
 
-  get organisation_invoice(): OrganisationInvoice {
+  get organisation_invoice(): OrganisationInvoice | null {
     return this._organisation_invoice;
   }
 

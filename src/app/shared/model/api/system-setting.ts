@@ -4,13 +4,13 @@ import { AppModel } from './app.model';
 export class SystemSetting extends AppModel {
 
   
-  public setting_type_id: number;
-  public name: string;
-  public type: string;
+  public setting_type_id!: number;
+  public name!: string;
+  public type!: string;
   public value: any;
-  public description: string;
+  public description!: string;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 }

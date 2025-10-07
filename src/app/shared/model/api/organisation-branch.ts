@@ -6,16 +6,16 @@ import { Tag } from './tag';
 
 export class OrganisationBranch extends AppModel {
 
-  public organisation_id: number;
-  public organisation_branch_id: number;
-  public member_id: number;
-  public _organisation: Organisation | null;
-  public _organisation_branch: Organisation | null;
-  public _primary_contact: Member | null;
-  public _secondary_contact: Member | null;
-  public _tags: Tag[] | null;
+  public organisation_id!: number;
+  public organisation_branch_id!: number;
+  public member_id!: number;
+  public _organisation!: Organisation | null;
+  public _organisation_branch!: Organisation | null;
+  public _primary_contact!: Member | null;
+  public _secondary_contact!: Member | null;
+  public _tags!: Tag[] | null;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

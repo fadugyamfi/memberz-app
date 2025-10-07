@@ -5,10 +5,10 @@ import { OrganisationGroup } from './organisation-group';
 export class OrganisationGroupType extends AppModel {
 
   
-  public name: string;
+  public name!: string;
   public orgGroups ?: OrganisationGroup[];
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

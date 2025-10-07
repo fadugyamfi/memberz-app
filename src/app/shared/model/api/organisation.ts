@@ -7,25 +7,25 @@ import { OrganisationType } from './organisation-type';
 
 export class Organisation extends AppModel {
   
-  public uuid: string;
-  public name: string;
-  public email: string;
-  public phone: string;
-  public logo: string;
-  private _activeSubscription: OrganisationSubscription | null;
-  private _organisationType: OrganisationType | null;
-  private _memberAccount: MemberAccount | null;
-  private _membership: OrganisationMember | null;
-  public country_id: number;
-  public currency_id: number;
-  public slug: string;
-  public address: string;
-  public city: string;
-  public state: string;
-  public website: string;
-  public phone_intl: string;
+  public uuid!: string;
+  public name!: string;
+  public email!: string;
+  public phone!: string;
+  public logo!: string;
+  private _activeSubscription!: OrganisationSubscription | null;
+  private _organisationType!: OrganisationType | null;
+  private _memberAccount!: MemberAccount | null;
+  private _membership!: OrganisationMember | null;
+  public country_id!: number;
+  public currency_id!: number;
+  public slug!: string;
+  public address!: string;
+  public city!: string;
+  public state!: string;
+  public website!: string;
+  public phone_intl!: string;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

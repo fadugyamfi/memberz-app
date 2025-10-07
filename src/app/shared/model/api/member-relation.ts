@@ -5,19 +5,19 @@ import { MemberRelationType } from './member-relation-type';
 export class MemberRelation extends AppModel {
 
   
-  public member_id: number;
-  public name: string;
-  public gender: string;
-  public dob: string;
-  public relation_member_id: number;
-  public relative_organisation_member_id: number;
-  public is_alive: boolean;
-  public member_relation_type_id: number;
-  public active: boolean;
-  public relative;
-  public member_relation_type: MemberRelationType;
+  public member_id!: number;
+  public name!: string;
+  public gender!: string;
+  public dob!: string;
+  public relation_member_id!: number;
+  public relative_organisation_member_id!: number;
+  public is_alive!: boolean;
+  public member_relation_type_id!: number;
+  public active!: boolean;
+  public relative!: any;
+  public member_relation_type!: MemberRelationType;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

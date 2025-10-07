@@ -7,18 +7,18 @@ import { OrganisationMember } from './organisation-member';
 export class OrganisationAccount extends AppModel {
 
   
-  public organisation_id: number;
-  public member_account_id: number;
-  public organisation_role_id: number;
-  public active: number;
-  public deleted: number;
-  public notifications: number;
-  public weekly_updates: number;
-  public _organisation_role: OrganisationRole | null;
-  public _member_account: MemberAccount | null;
-  public _membership: OrganisationMember | null;
+  public organisation_id!: number;
+  public member_account_id!: number;
+  public organisation_role_id!: number;
+  public active!: number;
+  public deleted!: number;
+  public notifications!: number;
+  public weekly_updates!: number;
+  public _organisation_role!: OrganisationRole | null;
+  public _member_account!: MemberAccount | null;
+  public _membership!: OrganisationMember | null;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

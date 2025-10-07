@@ -9,17 +9,17 @@ import { OrganisationMemberCategory } from './organisation-member-category';
 export class OrganisationEventAttendee extends AppModel {
 
   
-  public _member: Member;
-  public _organisation_event: OrganisationEvent;
-  public _organisation_session: OrganisationEventSession;
-  public member_id: number;
-  public organisation_event_session_id: number;
-  public interested: boolean;
-  public attended: boolean;
-  public _category: OrganisationMemberCategory;
-  public _session: OrganisationEventSession;
+  public _member!: Member | null;
+  public _organisation_event!: OrganisationEvent | null;
+  public _organisation_session!: OrganisationEventSession | null;
+  public member_id!: number;
+  public organisation_event_session_id!: number;
+  public interested!: boolean;
+  public attended!: boolean;
+  public _category!: OrganisationMemberCategory | null;
+  public _session!: OrganisationEventSession | null;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

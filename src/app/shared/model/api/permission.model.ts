@@ -2,7 +2,7 @@ import { AppModel } from './app.model';
 
 export class Permission extends AppModel {
 
-    public name;
+    public name!: string;
     public selected = false;
 
     constructor(data = {}) {

@@ -4,13 +4,13 @@ import { AppModel } from './app.model';
 export class PaymentPlatform extends AppModel {
 
   
-  public name: string;
-  public description: string;
-  public method_name: string;
-  public _config_keys: string[];
-  public instructions: string;
+  public name!: string;
+  public description!: string;
+  public method_name!: string;
+  public _config_keys!: string[];
+  public instructions!: string;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

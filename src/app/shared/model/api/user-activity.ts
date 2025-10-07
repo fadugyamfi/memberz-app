@@ -5,9 +5,9 @@ import moment from 'moment';
 export class UserActivity extends AppModel {
 
 
-  public log_name: string;
-  public description: string;
-  public _causer: MemberAccount
+  public log_name!: string;
+  public description!: string;
+  public _causer!: MemberAccount;
 
   constructor(data: object) {
     super(data);

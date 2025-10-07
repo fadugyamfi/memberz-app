@@ -6,8 +6,7 @@ export class OrganisationType extends AppModel {
   
   // public name: any;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
-    console.log(data);
   }
 }

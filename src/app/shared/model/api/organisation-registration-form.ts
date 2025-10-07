@@ -6,19 +6,19 @@ import { AppModel } from './app.model';
 
 export class OrganisationRegistrationForm extends AppModel {
 
-  
-  public uuid: string;
-  public slug: string;
-  public name: string;
-  public description: string;
-  public _expiration_dt: string;
-  public excluded_standard_fields: any;
-  public _custom_fields: string;
-  public organisation_id: number;
-  public organisation_member_category_id: number;
-  public decoded_custom_fields;
 
-  constructor(data) {
+  public uuid!: string;
+  public slug!: string;
+  public name!: string;
+  public description!: string;
+  public _expiration_dt!: string;
+  public excluded_standard_fields!: any;
+  public _custom_fields!: string;
+  public organisation_id!: number;
+  public organisation_member_category_id!: number;
+  public decoded_custom_fields!: any;
+
+  constructor(data: object) {
     super(data);
   }
 
@@ -46,7 +46,7 @@ export class OrganisationRegistrationForm extends AppModel {
     return moment().isAfter( moment(this.expiration_dt) );
   }
 
-  private excludesField(fieldName) {
+  private excludesField(fieldName: string) {
     return this.excluded_standard_fields?.split(',').includes(fieldName);
   }
 
