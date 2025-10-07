@@ -50,8 +50,9 @@ export class MemberService extends APIService<Member> {
       limit
     };
 
-    return this.get(`${this.url}/${memberId}/organisations`, params).pipe(map(res => {
-      return res['data'].map((data: object) => new Organisation(data));
-    }));
+    return this.get(`${this.url}/${memberId}/organisations`, params)
+      .pipe(map((res: any) => {
+        return res['data'].map((data: object) => new Organisation(data));
+      }));
   }
 }

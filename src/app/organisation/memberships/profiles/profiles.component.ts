@@ -24,10 +24,16 @@ import { MembershipCardComponent } from '../../../shared/components/profile-view
 import { ProfileImageComponent } from '../../../shared/components/profile-view/profile-image/profile-image.component';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
 import { ColumnSelectorModalComponent } from './column-selector-modal.component';
+import { OrganisationMemberGroup } from '../../../shared/model/api/organisation-member-group';
 
 export interface TableColumn<T> {
   field: keyof T | string | Function;
   header: string;
+}
+
+export interface TableColumnGroup {
+  header: string;
+  columns: TableColumn<any>[];
 }
 
 @Component({
@@ -63,27 +69,15 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   public showAdvanced = false;
   public selectedGroupType?: OrganisationGroupType;
   
-  public columnOptions: TableColumn<OrganisationMember>[] = [
-    { field: 'organisation_no', header: 'Membership No.' },
-    { field: 'member.name', header: 'Name' },
-    { field: 'organisation_member_category.name', header: 'Category' },
-    { field: 'member.email', header: 'Email' },
-    { field: 'member.mobile_number', header: 'Phone Number' },
-    { field: 'member.dob', header: 'Date of Birth' },
-    { field: 'member.gender', header: 'Gender' },
-    { field: 'member.marital_status', header: 'Marital Status' },
-    { field: 'member.occupation', header: 'Occupation' },
-    { field: 'member.business_name', header: 'Place of Work' },
-    { field: 'member.age', header: 'Age' },
-    { field: 'member.nationality', header: 'Nationality' },
-    { field: 'member.place_of_birth', header: 'Place of Birth' },
-    { field: 'last_attendance', header: 'Last Attended On' },
-    { field: 'last_contribution', header: 'Last Payment Date' }
-  ];
+  public columnOptions: TableColumnGroup[] = [];
 
   private defaultColumns: string[] = [
-    'organisation_no', 'member.name', 'organisation_member_category.name', 'member.mobile_number', 
-    'last_attendance', 'last_contribution'
+    'organisation_no', 
+    'member.name', 
+    'organisation_member_category.name', 
+    'member.mobile_number', 
+    'last_attendance', 
+    'last_contribution'
   ];
 
   public displayedColumns: TableColumn<OrganisationMember>[] = [];
@@ -109,18 +103,19 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.displayedColumns = [...this.columnOptions.filter(col => this.defaultColumns.includes(col.field as string))];
-
+    
     this.fetchMemberCategories();
     this.setupSearchForm();
     this.setupChangeCategoryForm();
     this.setupEvents();
     this.fetchGroupTypes();
     this.fetchAnniversaryTypes();
-
+    
     if (this.route.snapshot.data['printing']) {
       this.loadMemberships(this.printService.params);
     }
+
+    this.setInitialDisplayColumns();
   }
 
   ngAfterViewInit() {
@@ -138,6 +133,72 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get activeOrganisation() {
     return this.organisationService.getActiveOrganisation();
+  }
+
+  getOrganisationColumnsCacheKey() {
+    const organisation = this.organisationService.getActiveOrganisation();
+    return organisation ? `organisation_member_profiles_columns_${organisation.id}` : 'organisation_member_profiles_columns';
+  }
+
+  setInitialDisplayColumns() {
+    const cacheKey = this.getOrganisationColumnsCacheKey();
+
+    if (this.storage.isValid(cacheKey)) {
+      const cols = this.storage.get(cacheKey) as string[];
+      this.displayedColumns = this.buildColumnGroups()
+        .map(g => g.columns).flat()
+        .filter(col => cols.includes(col.field as string));
+    } 
+    
+    else {
+      this.columnOptions = this.buildColumnGroups();
+      this.displayedColumns = this.columnOptions
+        .map(g => g.columns)
+        .flat()
+        .filter(col => this.defaultColumns.includes(col.field as string));
+    }
+  }
+
+  buildColumnGroups() {
+    const groups: TableColumnGroup[] = [
+      {
+        header: 'Personal Info',
+        columns: [
+          { field: 'organisation_no', header: 'Membership No.' },
+          { field: 'member.name', header: 'Name' },
+          { field: 'organisation_member_category.name', header: 'Category' },
+          { field: 'member.email', header: 'Email' },
+          { field: 'member.mobile_number', header: 'Phone Number' },
+          { field: 'member.dob', header: 'Date of Birth' },
+          { field: 'member.gender', header: 'Gender' },
+          { field: 'member.marital_status', header: 'Marital Status' },
+          { field: 'member.occupation', header: 'Occupation' },
+          { field: 'member.business_name', header: 'Place of Work' },
+          { field: 'member.age', header: 'Age' },
+          { field: 'member.nationality', header: 'Nationality' },
+          { field: 'member.place_of_birth', header: 'Place of Birth' },
+          { field: 'last_attendance', header: 'Last Attended On' },
+          { field: 'last_contribution', header: 'Last Payment Date' }
+        ]
+      },
+    ];
+
+    // Add a new group for organisation groups if any group types exist
+    if (this.groupTypeService.getItems().length) {
+      const columns = this.groupTypeService.getItems().map(type => {
+        return {
+          field: `organisation_group.${type.id}.name`,
+          header: type.name
+        };
+      });
+
+      groups.push({
+        header: 'Groups',
+        columns
+      });
+    }
+
+    return groups;
   }
 
   /**
@@ -208,10 +269,17 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.members = [];
     this.clearCacheData();
 
+    options = Object.assign({}, options, { 
+      contain: [
+        'organisation_member_group.organisation_group',
+      ].join() 
+    });
+
     const sub = this.organisationMemberService.findMembers(options, page, limit).subscribe((members: OrganisationMember[]) => {
       this.members = members;
       this.storeCacheData();
       this.allSelected = false;
+      console.log("Loaded Members:", members);
     });
 
     this.subscriptions.push(sub);
@@ -299,6 +367,10 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.events.on('OrganisationMember:deleted', () => { 
       Swal.close(); 
       this.storeCacheData();
+    });
+
+    this.events.on('OrganisationGroupType:all:fetched', () => {
+      this.columnOptions = this.buildColumnGroups();
     });
   }
 
@@ -499,6 +571,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     modalRef.result.then((result: TableColumn<OrganisationMember>[]) => {
       if (Array.isArray(result) && result.length) {
         this.displayedColumns = [...result];
+        this.storage.set(this.getOrganisationColumnsCacheKey(), this.displayedColumns.map(c => c.field), 30, 'days');
       }
     }).catch(() => {});
   }
@@ -543,4 +616,11 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  getAssignedGroupName(profile: OrganisationMember, groupTypeId: number): string {
+    console.log("Profile:", profile, "Group Type ID:", groupTypeId);
+    const group = profile.organisation_member_group
+      .find((ga: OrganisationMemberGroup) => ga.organisation_group?.organisation_group_type_id == groupTypeId);
+
+    return group?.organisation_group?.name || 'N/A';
+  }
 }

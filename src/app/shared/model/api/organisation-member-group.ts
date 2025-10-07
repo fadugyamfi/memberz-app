@@ -6,16 +6,16 @@ import { OrganisationMember } from './organisation-member';
 export class OrganisationMemberGroup extends AppModel {
 
   
-  public organisation_group_id: number;
-  public organisation_member_id: number;
-  private orgGroup: OrganisationGroup;
-  private orgMember: OrganisationMember;
+  public organisation_group_id!: number;
+  public organisation_member_id!: number;
+  private orgGroup!: OrganisationGroup | null;
+  private orgMember!: OrganisationMember | null;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
-  get organisation_group(): OrganisationGroup {
+  get organisation_group(): OrganisationGroup | null {
     return this.orgGroup;
   }
 
@@ -23,7 +23,7 @@ export class OrganisationMemberGroup extends AppModel {
     this.orgGroup = value ? new OrganisationGroup(value) : null;
   }
 
-  get organisation_member(): OrganisationMember {
+  get organisation_member(): OrganisationMember | null {
     return this.orgMember;
   }
 

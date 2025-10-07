@@ -53,13 +53,13 @@ export class OrganisationService extends APIService<Organisation> {
 
   refreshActiveOrganisation() {
     const slug = this.getActiveOrganisation()?.slug;
-    this.getById(slug).subscribe((org: Organisation) => this.setActiveOrganisation(org));
+    this.getById(slug as string).subscribe((org: Organisation) => this.setActiveOrganisation(org));
   }
 
   getBySlug(slug: string, params = {}): Observable<Organisation> {
     const url = `/organisations/${slug}`;
 
-    return this.get(url, params).pipe(map(res => new this.model(res['data'])));
+    return this.get(url, params).pipe(map((res: any) => new this.model(res['data'])));
   }
 
   getAllSlugs(params = {}): Observable<string[]> {
@@ -70,11 +70,11 @@ export class OrganisationService extends APIService<Organisation> {
     const url = "/organisations/slugs";
 
     return this.get(url, params).pipe(
-      tap((response) => {
+      tap((response: any) => {
         const slugs = response['data'];
         this.storage.set('org_slugs', slugs, 1, 'hours');
       }),
-      map((response) => {
+      map((response: any) => {
         return response['data'];
       }));
   }

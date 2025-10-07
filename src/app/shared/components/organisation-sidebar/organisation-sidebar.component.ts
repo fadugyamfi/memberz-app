@@ -24,10 +24,10 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class OrganisationSidebarComponent implements OnInit {
 
-  public menuItems: Menu[];
+  public menuItems!: Menu[];
   public url: any;
   public fileurl: any;
-  public organisation: Organisation;
+  public organisation!: Organisation | null;
 
   constructor(
     public router: Router,
@@ -45,7 +45,7 @@ export class OrganisationSidebarComponent implements OnInit {
     this.organisation = this.organisationService.getActiveOrganisation();
   }
 
-  setActiveNavElement(menuItems) {
+  setActiveNavElement(menuItems: Menu[]) {
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         menuItems.filter(items => {
@@ -70,7 +70,7 @@ export class OrganisationSidebarComponent implements OnInit {
   }
 
   // Active Nave state
-  setNavActive(item) {
+  setNavActive(item: Menu) {
     this.menuItems.filter(menuItem => {
       // eslint-disable-next-line eqeqeq
       if (menuItem != item) {
@@ -91,7 +91,7 @@ export class OrganisationSidebarComponent implements OnInit {
   }
 
   // Click Toggle menu
-  toggletNavActive(item) {
+  toggletNavActive(item: Menu) {
     if (!item.active) {
       this.menuItems.forEach(a => {
         if (this.menuItems.includes(item)) {
@@ -99,7 +99,7 @@ export class OrganisationSidebarComponent implements OnInit {
         }
         if (!a.children) { return false; }
         a.children.forEach(b => {
-          if (a.children.includes(item)) {
+          if (a.children?.includes(item)) {
             b.active = false;
           }
         });
@@ -121,11 +121,15 @@ export class OrganisationSidebarComponent implements OnInit {
 
   switchOrganisation() {
     this.organisationService.clearActiveOrganisation();
-    this.storage.clearAll(['auth', 'user']);
+    this.storage.clearAllExcept(['auth', 'user']);
     this.router.navigate(['/portal/home']);
   }
 
-  onCroppedImageSaved(image) {
+  onCroppedImageSaved(image: string) {
+    if( !this.organisation ) {
+      return;
+    }
+    
     this.organisation = Object.assign(this.organisation, {
       logo: image,
       image_base64: image
