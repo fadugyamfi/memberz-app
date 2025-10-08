@@ -5,10 +5,10 @@ import { OrganisationMember } from './organisation-member';
 export class OrganisationMemberImport extends AppModel {
 
   
-  public organisation_id: number;
-  public _organisation_member: OrganisationMember;
+  public organisation_id!: number;
+  public _organisation_member!: OrganisationMember | null;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
@@ -16,7 +16,7 @@ export class OrganisationMemberImport extends AppModel {
     this._organisation_member = value ? new OrganisationMember(value) : null
   }
 
-  get organisation_member(): OrganisationMember {
+  get organisation_member(): OrganisationMember | null {
     return this._organisation_member;
   }
 }

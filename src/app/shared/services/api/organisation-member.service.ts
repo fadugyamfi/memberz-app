@@ -28,7 +28,7 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
     this.model_name = 'OrganisationMember';
   }
 
-  setEditing(value) {
+  setEditing(value: boolean) {
     this.editing = value;
   }
 
@@ -42,10 +42,10 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
     return this.search(params);
   }
 
-  getProfile(id: number) {
+  getProfile(id: number | string): Observable<OrganisationMember> {
     const params = {};
 
-    return this.getById(id, params);
+    return this.getById(id as string, params);
   }
 
   approveRegistration(membership: OrganisationMember) {
@@ -65,16 +65,16 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
   statistics() {
     const organisation = this.organisationService.getActiveOrganisation();
 
-    return this.get(`/organisation_members/statistics`).pipe(map(response => {
-      return response['data'].map(result => {
+    return this.get(`/organisation_members/statistics`).pipe(map((response: any) => {
+      return response['data'].map((result: any) => {
         return { value: result.total, name: result.category_name };
       });
     }));
   }
 
   unapproved(options = {}) {
-    return this.get(`${this.url}/unapproved`, options).pipe(map(response => {
-      return response['data'].map(result => new OrganisationMember(result));
+    return this.get(`${this.url}/unapproved`, options).pipe(map((response: any) => {
+      return response['data'].map((result: any) => new OrganisationMember(result));
     }));
   }
 
@@ -87,8 +87,9 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
   }
 
   publicDirectory(orgSlug: string, options = {}, headers = {}) {
-    return this.get(`/organisations/${orgSlug}/organisation_members`, options, headers).pipe(map(response => {
-      return response['data'].map(result => new OrganisationMember(result));
-    }))
+    return this.get(`/organisations/${orgSlug}/organisation_members`, options, headers)
+      .pipe(map((response: any) => {
+        return response['data'].map((result: any) => new OrganisationMember(result));
+      }))
   }
 }

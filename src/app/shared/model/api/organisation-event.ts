@@ -6,19 +6,19 @@ import { OrganisationCalendar } from './organisation-calendar';
 export class OrganisationEvent extends AppModel {
 
   
-  public organisation_id: number;
-  public event_name: string;
-  public short_description: string;
-  public long_description: string;
+  public organisation_id!: number;
+  public event_name!: string;
+  public short_description!: string;
+  public long_description!: string;
   public start_dt: any;
   public end_dt: any;
-  public _organisation_calendar;
-  public all_day: boolean;
+  public _organisation_calendar!: OrganisationCalendar | null;
+  public all_day!: boolean;
   public sessions: any;
-  public session_count: number;
-  public attendee_count: number;
+  public session_count!: number;
+  public attendee_count!: number;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
@@ -26,7 +26,7 @@ export class OrganisationEvent extends AppModel {
     this._organisation_calendar = value ? new OrganisationCalendar(value) : null;
   }
 
-  get organisation_calendar(): OrganisationCalendar {
+  get organisation_calendar(): OrganisationCalendar | null {
     return this._organisation_calendar;
   }
 

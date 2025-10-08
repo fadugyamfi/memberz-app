@@ -6,14 +6,14 @@ import { OrganisationInvoice } from './organisation-invoice';
 export class SmsAccountTopup extends AppModel {
 
   
-  public invoice_description: string;
-  public organisation_invoice_id: number;
-  public credit_amount: number;
-  public is_bonus: number;
-  public credited: boolean;
-  public cost: number;
-  public _currency: Currency;
-  public _organisation_invoice: OrganisationInvoice
+  public invoice_description!: string;
+  public organisation_invoice_id!: number;
+  public credit_amount!: number;
+  public is_bonus!: number;
+  public credited!: boolean;
+  public cost!: number;
+  public _currency!: Currency | null;
+  public _organisation_invoice!: OrganisationInvoice | null;
 
   constructor(data: object) {
     super(data);
@@ -31,7 +31,7 @@ export class SmsAccountTopup extends AppModel {
     return this._organisation_invoice;
   }
 
-  set organisation_invoice(value) {
+  set organisation_invoice(value: object) {
     this._organisation_invoice = value ? new OrganisationInvoice(value) : null;
   }
 }

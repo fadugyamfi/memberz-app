@@ -4,6 +4,7 @@ import { Contribution } from './contribution';
 import { Member } from './member';
 import { OrganisationEventAttendee } from './organisation-event-attendee';
 import { OrganisationMemberCategory } from './organisation-member-category';
+import { OrganisationMemberGroup } from './organisation-member-group';
 import { OrganisationRegistrationForm } from './organisation-registration-form';
 
 export class OrganisationMember extends AppModel {
@@ -19,6 +20,7 @@ export class OrganisationMember extends AppModel {
   public member_id!: number;
   public _organisation_member_category!: OrganisationMemberCategory | null;
   public _organisation_registration_form!: OrganisationRegistrationForm | null;
+  public _organisation_member_group!: OrganisationMemberGroup[];
   public event_attendee?: OrganisationEventAttendee | null;
   public last_attendance?: OrganisationEventAttendee | null;
   public last_contribution!: Contribution;
@@ -77,5 +79,13 @@ export class OrganisationMember extends AppModel {
 
   get organisation_registration_form() {
     return this._organisation_registration_form;
+  }
+
+  set organisation_member_group(value) {
+    this._organisation_member_group = Array.isArray(value) ? value.map(g => new OrganisationMemberGroup(g)) : [];
+  }
+
+  get organisation_member_group(): OrganisationMemberGroup[] {
+    return this._organisation_member_group;
   }
 }

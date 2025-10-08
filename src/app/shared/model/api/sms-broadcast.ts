@@ -13,9 +13,9 @@ export class SmsBroadcast extends AppModel {
   public sent_offset = 0;
   public sent_pages = 0;
   public sent_count = 0;
-  public _scheduler: OrganisationAccount;
-  public organisation_member_category_id: number;
-  public module_sms_broadcast_list_id: number;
+  public _scheduler!: OrganisationAccount | null;
+  public organisation_member_category_id!: number;
+  public module_sms_broadcast_list_id!: number;
 
   constructor(data: object) {
     super(data);
@@ -29,11 +29,11 @@ export class SmsBroadcast extends AppModel {
         : 'Everyone';
   }
 
-  set scheduled_by(value) {
+  set scheduled_by(value: object) {
     this._scheduler = value ? new OrganisationAccount(value) : null;
   }
 
-  get scheduler(): OrganisationAccount {
+  get scheduler(): OrganisationAccount | null {
     return this._scheduler;
   }
 }

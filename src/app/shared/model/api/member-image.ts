@@ -5,7 +5,7 @@ export class MemberImage extends AppModel {
 
   
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 }

@@ -199,6 +199,12 @@
                         {{ profile.member[col.field.split('.')[1]] | translate | titlecase }}
                       </td>
                     }
+
+                    @if( col.field.includes('organisation_group.') ) {
+                      <td>
+                        {{ getAssignedGroupName(profile, col.field.split('.')[1]) | titlecase }}
+                      </td>
+                    }
                   }
                 }
 

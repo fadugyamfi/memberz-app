@@ -16,3 +16,51 @@ table, figure {
     width: 46% !important;
   }
 }
+
+.table-responsive th:first-child,
+.table-responsive td:first-child {
+  position: sticky;
+  left: 0;
+  background-color: #f2f2f2; /* Example background */
+  z-index: 2; /* Higher z-index for the first column */
+}
+
+.table-responsive th:nth-child(2),
+.table-responsive td:nth-child(2) {
+  position: sticky;
+  left: 28px; /* Adjust based on the width of the first column */
+  background-color: #f2f2f2; /* Example background */
+  z-index: 2; /* Higher z-index for the first column */
+}
+
+
+.table-responsive td:nth-child(3) {
+  position: sticky;
+  left: 56px; /* Adjust based on the width of the first two columns */
+  background-color: #f2f2f2; /* Example background */
+  z-index: 2; /* Higher z-index for the first column */
+}
+
+.table-responsive th:nth-child(3),
+.table-responsive td:nth-child(4) {
+  position: sticky;
+  left: 156px; /* Adjust based on the width of the first three columns */
+  background-color: #f2f2f2; /* Example background */
+  z-index: 2; /* Higher z-index for the first column */
+}
+
+.table-responsive th:last-child,
+.table-responsive td:last-child {
+  position: sticky;
+  right: 0;
+  background-color: #f2f2f2; /* Example background */
+  z-index: 1; /* Slightly lower z-index for the last column */
+}
+
+/* Optional: Style for table cells */
+.table-responsive th,
+.table-responsive td {
+  padding: 8px;
+  // border: 1px solid #ddd;
+  white-space: nowrap; /* Prevent text wrapping in cells */
+}

@@ -8,18 +8,18 @@ import moment from 'moment';
 export class Contribution extends AppModel {
 
   
-  public organisation_member_id: number;
-  public amount: number;
-  public week: number;
-  public month: number;
-  public year: number;
-  public _organisation_member: OrganisationMember;
-  public _contribution_receipt: ContributionReceipt;
-  public _contribution_type: ContributionType;
-  public currency_code: string;
-  public currency_id: number;
+  public organisation_member_id!: number;
+  public amount!: number;
+  public week!: number;
+  public month!: number;
+  public year!: number;
+  public _organisation_member!: OrganisationMember ;
+  public _contribution_receipt!: ContributionReceipt;
+  public _contribution_type!: ContributionType;
+  public currency_code!: string;
+  public currency_id!: number;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

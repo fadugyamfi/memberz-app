@@ -5,14 +5,14 @@ import { Member } from './member';
 export class SmsAccountMessage extends AppModel {
 
   
-  private _member: Member;
-  public message: string;
-  public to: string;
-  public sent: number;
-  public sent_at: string;
-  private _sent_status: string;
+  private _member!: Member | null;
+  public message!: string;
+  public to!: string;
+  public sent!: number;
+  public sent_at!: string;
+  private _sent_status!: string;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
@@ -20,7 +20,7 @@ export class SmsAccountMessage extends AppModel {
     this._member = value ? new Member(value) : null;
   }
 
-  get member(): Member {
+  get member(): Member | null {
     return this._member;
   }
 

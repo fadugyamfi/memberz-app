@@ -38,7 +38,7 @@ export class StorageService {
   public set(key: string, value: any, duration: any = 1, unit = 'days') {
     const data = {
       created: moment().valueOf(),
-      data: typeof value === 'object' ? JSON.stringify(value) : value.toString(),
+      data: value,
       expires: moment().add(duration, unit).valueOf()
     };
 
@@ -53,27 +53,29 @@ export class StorageService {
    *
    * @param key Key of item to return
    */
-  public get(key) {
+  public get(key: string) {
     let result = null;
 
     this.storeKey(key);
 
     try {
-      result = JSON.parse(this.engine.getItem(key));
+      result = JSON.parse(this.engine.getItem(key) as string);
 
-      if (result && this.isResultExpired(result)) {
-        this.engine.removeItem(key);
+      if( !result ) {
         return null;
       }
+
+      if (this.isResultExpired(result)) {
+        this.engine.removeItem(key);
+      }
+
+      if( typeof result.data == 'string' && (result.data.startsWith('{') || result.data.startsWith('[')) ) {
+        result.data = JSON.parse(result.data);
+      }
+
+      return result.data;
     } catch (e) {
       return null;
-    }
-
-    try {
-      return JSON.parse(result.data);
-    } catch (e) {
-      // this.engine.removeItem(key);
-      return result && result.data;
     }
   }
 
@@ -100,7 +102,7 @@ export class StorageService {
   public isValid(key: string) {
     if (this.has(key)) {
       try {
-        const result = JSON.parse(this.engine.getItem(key));
+        const result = JSON.parse(this.engine.getItem(key) as string);
         return this.isResultExpired(result) === false;
       } catch (e) {}
     }
@@ -113,7 +115,7 @@ export class StorageService {
    *
    * @param result
    */
-  private isResultExpired(result) {
+  private isResultExpired(result: any) {
     return result && moment(result.expires).isBefore(moment(), 'minute');
   }
 
@@ -127,12 +129,26 @@ export class StorageService {
     }
   }
 
+  public untrack(key: string) {
+    const index = this.keys.indexOf(key);
+    if (index !== -1) {
+      this.keys.splice(index, 1);
+    }
+  }
+
+  /**
+   * Removes all data from storage currently being tracked
+   */
+  public clearAll() {
+    this.keys.forEach(key => this.remove(key));
+  }
+
   /**
    * Removes all data from storage except the items specified
    *
    * @param exceptions Array of keys to exclude
    */
-  public clearAll(exceptions: string[]) {
+  public clearAllExcept(exceptions: string[]) {
     this.keys
       .filter(key => exceptions.indexOf(key) === -1)
       .forEach(key => this.remove(key));

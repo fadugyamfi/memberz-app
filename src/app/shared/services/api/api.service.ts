@@ -6,7 +6,6 @@ import { EventsService } from '../events.service';
 import { AppModel } from '../../model/api/app.model';
 import { environment } from '../../../../environments/environment';
 import { StorageService } from '../storage.service';
-import { AuthService } from './auth.service';
 
 export interface PagingMeta {
   from: number;
@@ -27,8 +26,8 @@ export class APIService<T extends AppModel> {
   protected BASE_URL = '';
   public _url: string;
   public model: any;
-  public _model_name: string;
-  public httpOptions;
+  public _model_name!: string;
+  public httpOptions: any;
 
   private _requesting = false;
   public uploadedPercentage = 0;
@@ -37,7 +36,7 @@ export class APIService<T extends AppModel> {
     total: 1
   };
 
-  public selectedModel: T|null;
+  public selectedModel!: T | null;
   public results: T[];
   public fetching = false;
   public creating = false;
@@ -49,10 +48,8 @@ export class APIService<T extends AppModel> {
 
   public batchRequests = [];
 
-  public cache = {};
+  public cache: any = {};
   public cacheKey = '';
-
-  public authService: AuthService;
 
   constructor(
     protected http: HttpClient,
@@ -64,7 +61,8 @@ export class APIService<T extends AppModel> {
     this.model_name = 'AppModel';
 
     this.httpOptions = {
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+      params: {}
     };
 
     this.setApiUrl();
@@ -119,7 +117,7 @@ export class APIService<T extends AppModel> {
     return this._requesting;
   }
 
-  setHttpHeaders(paramHeaders) {
+  setHttpHeaders(paramHeaders: any|null = null) {
     let hd: any = Object.assign({ 'Content-Type': 'application/json' }, this.getUserAuthorization());
 
     if (this.storage.has('auth')) {
@@ -160,8 +158,7 @@ export class APIService<T extends AppModel> {
     }));
   }
 
-
-  public processMeta(response) {
+  public processMeta(response: any) {
     if (response.meta) {
       this.pagingMeta = response.meta;
       setTimeout(() => this.events.trigger(`${this.model_name}:paging`, this.pagingMeta), 100);
@@ -220,7 +217,7 @@ export class APIService<T extends AppModel> {
    * @param url URL to query
    * @param params Query Parameters
    */
-  public delete(url, params: object|null = null, paramHeaders: object|null = null): Observable<object> {
+  public delete(url: string, params: object|null = null, paramHeaders: object|null = null): Observable<object> {
     const fullUrl = this.BASE_URL + url;
     this.setHttpHeaders(paramHeaders);
     this.httpOptions.params = params;
@@ -241,7 +238,7 @@ export class APIService<T extends AppModel> {
     return this.selectedModel;
   }
 
-  public setSelectedModel(model) {
+  public setSelectedModel(model: any) {
     this.selectedModel = model;
     this.events.trigger(`${this.model_name}:selected`, model);
   }
@@ -311,7 +308,7 @@ export class APIService<T extends AppModel> {
   /**
    * Returns an observable array of AppModel objects
    */
-  getAll(params = {}, headers = {}): Observable<T[]> {
+  getAll(params: any = {}, headers: any = {}): Observable<T[]> {
     if (params['cacheResults']) {
       const results = this.fetchCachedData(true);
 
@@ -323,13 +320,16 @@ export class APIService<T extends AppModel> {
 
     this.results = [];
 
-    return this.get(this.url, params, headers).pipe(map((res) => {
+    return this.get(this.url, params, headers).pipe(map((res: any) => {
 
       if (params['cacheResults']) {
         this.updateCache(res['data'], params['cacheToLocal']);
       }
 
-      this.results = res['data'].map(data => new this.model(data));
+      this.results = res['data'].map((data: object) => new this.model(data));
+      
+      this.events.trigger(`${this.model_name}:all:fetched`, this.results);
+
       return [...this.results];
     }));
   }
@@ -339,8 +339,8 @@ export class APIService<T extends AppModel> {
    * @param id ID of record
    * @param params Query parameters to pass in for additional filtering
    */
-  getById(id, params: object|null = null): Observable<T> {
-    return this.get(`${this.url}/${id}`, params).pipe(map(res => new this.model(res['data'])));
+  getById(id: string | number, params: object|null = null): Observable<T> {
+    return this.get(`${this.url}/${id}`, params).pipe(map((res: any) => new this.model(res['data'])));
   }
 
   /**
@@ -352,7 +352,7 @@ export class APIService<T extends AppModel> {
     this.creating = this.saving = true;
 
     return this.post(`${this.url}`, model, qparams).pipe(
-      map((response) => new this.model(response['data'])))
+      map((response: any) => new this.model(response['data'])))
       .subscribe({
         // eslint-disable-next-line @typescript-eslint/no-shadow
         next: (model) => {
@@ -386,7 +386,7 @@ export class APIService<T extends AppModel> {
     this.updating = this.saving = true;
 
     return this.put(`${this.url}/${model.id}`, model, qparams).pipe(
-      map((response) => new this.model(response['data'])))
+      map((response: any) => new this.model(response['data'])))
       .subscribe({
         // eslint-disable-next-line @typescript-eslint/no-shadow
         next: (model) => {
@@ -461,13 +461,15 @@ export class APIService<T extends AppModel> {
   /**
    * Requests a count of records in the endpoint that meet a specified criteria
    */
-  count(params) {
+  count(params: object|null = null): Observable<object> {
     return this.get(`${this.url}/count`, params);
   }
 
-  search(params): Observable<T[]> {
-    return this.get(`${this.url}/search`, params).pipe(map((res) => {
-      return this.results = res['data'].map(data => new this.model(data));
+  search(params: any): Observable<T[]> {
+    return this.get(`${this.url}/search`, params).pipe(map((res: any) => {
+      this.results = res['data'].map((data: object) => new this.model(data));
+      console.log("Search Results:", this.results);
+      return this.results;
     }));
   }
 
@@ -477,7 +479,7 @@ export class APIService<T extends AppModel> {
    * @param model AppModel
    * @param qparams Query parameters
    */
-  createWithUpload(model: AppModel, qparams: any = null, url: string|null = null) {
+  createWithUpload(model: AppModel | any, qparams: any = null, url: string|null = null) {
     const hd: any = Object.assign({}, this.getUserAuthorization());
 
     const headers = new HttpHeaders(hd);
@@ -499,7 +501,7 @@ export class APIService<T extends AppModel> {
     })
       .subscribe({
         next: (event) => {
-          this.handleUploadProgress(event, (res) => {
+          this.handleUploadProgress(event, (res: any) => {
             const createdModel = new this.model(res['data']);
             this.prependItems ? this.prependItem(createdModel) : this.addItem(createdModel);
 
@@ -521,7 +523,7 @@ export class APIService<T extends AppModel> {
    * @param model Model to work on
    * @param qparams Query params
    */
-  updateWithUpload(model: AppModel, qparams: any = null, url: string|null = null) {
+  updateWithUpload(model: AppModel | any, qparams: any = null, url: string|null = null) {
     const hd: any = Object.assign({}, this.getUserAuthorization());
 
     const headers = new HttpHeaders(hd);
@@ -543,7 +545,7 @@ export class APIService<T extends AppModel> {
     })
       .subscribe({
         next: (event) => {
-          this.handleUploadProgress(event, (res) => {
+          this.handleUploadProgress(event, (res: any) => {
             const updatedModel = new this.model(res['data']);
             this.updateItem(updatedModel);
             this.clearCache();
@@ -590,7 +592,7 @@ export class APIService<T extends AppModel> {
     };
   }
 
-  removeEmpty(obj) {
+  removeEmpty(obj: any) {
     try {
       if (obj) {
         const o = JSON.parse(JSON.stringify(obj)); // Clone source oect.
@@ -621,7 +623,7 @@ export class APIService<T extends AppModel> {
    *
    * @param error object
    */
-  triggerError(error) {
+  triggerError(error: any) {
     let message = error.error && error.error.message ? error.error.message : null;
 
     if (message && Array.isArray(message)) {
@@ -639,7 +641,7 @@ export class APIService<T extends AppModel> {
    * @param qparams Query parameters
    */
   batch(requests: Array<object>, qparams: object|null = null) {
-    return this.post('/batch', requests, qparams).pipe(map(res => {
+    return this.post('/batch', requests, qparams).pipe(map((res: any) => {
       const responses: Array<any> = [];
 
       Object.values(res['responses']).forEach((resp: any) => {
@@ -742,11 +744,11 @@ export class APIService<T extends AppModel> {
    * @param data Data to process
    * @param action Method calling processing
    */
-  processBatchResponses(data, action) {
+  processBatchResponses(data: any, action: string) {
 
-    data.forEach(response => {
+    data.forEach((response: any) => {
       if (Array.isArray(response)) {
-        response.forEach(model => this.events.trigger(`${this.model_name}:${action}`, model));
+        response.forEach((model: any) => this.events.trigger(`${this.model_name}:${action}`, model));
       } else if (response instanceof AppModel) {
         this.events.trigger(`${this.model_name}:${action}`, response);
       } else if (response.status && response.status === 'success') {
@@ -761,7 +763,7 @@ export class APIService<T extends AppModel> {
     });
   }
 
-  findInCache(params) {
+  findInCache(params: any = {}): Array<any> {
     const results: Array<any> = [];
 
     if (!this.cache) {

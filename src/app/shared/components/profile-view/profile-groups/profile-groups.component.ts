@@ -21,9 +21,9 @@ export class ProfileGroupsComponent implements OnInit, OnDestroy {
 
   readonly assignmentModal = viewChild<any>('assignmentModal');
 
-  public mbsp: OrganisationMember;
-  public assignmentForm: UntypedFormGroup;
-  public selectedGroupType;
+  public mbsp!: OrganisationMember;
+  public assignmentForm!: UntypedFormGroup;
+  public selectedGroupType: OrganisationGroupType | undefined;
 
   constructor(
     public memberGroupService: OrganisationMemberGroupService,
@@ -81,15 +81,15 @@ export class ProfileGroupsComponent implements OnInit, OnDestroy {
   }
 
   setupEvents() {
-    this.events.on('OrganisationMemberGroup:created', (memberGroup) => {
+    this.events.on('OrganisationMemberGroup:created', () => {
       this.modalService.dismissAll();
     });
 
-    this.events.on('OrganisationMemberGroup:updated', (memberGroup) => {
+    this.events.on('OrganisationMemberGroup:updated', () => {
       this.modalService.dismissAll();
     });
 
-    this.events.on('OrganisationMemberGroup:deleted', (memberGroup) => {
+    this.events.on('OrganisationMemberGroup:deleted', () => {
       Swal.close();
     });
   }
@@ -110,12 +110,12 @@ export class ProfileGroupsComponent implements OnInit, OnDestroy {
 
   editAssignment(memberGroup: OrganisationMemberGroup) {
     this.assignmentForm.patchValue({
-      organisation_group_type_id: memberGroup.organisation_group.organisation_group_type_id,
+      organisation_group_type_id: memberGroup.organisation_group?.organisation_group_type_id,
       organisation_group_id: memberGroup.organisation_group_id,
       organisation_member_id: memberGroup.organisation_member_id,
       id: memberGroup.id
     });
-    this.setSelectedGroupType(memberGroup.organisation_group.organisation_group_type_id);
+    this.setSelectedGroupType(memberGroup.organisation_group?.organisation_group_type_id || 0);
     this.showEditor({ reset: false });
   }
 
@@ -142,12 +142,12 @@ export class ProfileGroupsComponent implements OnInit, OnDestroy {
     this.selectedGroupType = this.orgGroupTypes.getItems().find(groupType => groupType.id === groupTypeId);
   }
 
-  onSelectGroupType(event) {
-    this.setSelectedGroupType( parseInt(event.target.value, 10) );
+  onSelectGroupType(event: Event) {
+    this.setSelectedGroupType( parseInt((event.target as HTMLSelectElement).value, 10) );
     console.log(this.assignmentForm.value);
   }
 
-  onSubmit(event) {
+  onSubmit(event: Event) {
     event.preventDefault();
 
     if ( !this.assignmentForm.valid ) {

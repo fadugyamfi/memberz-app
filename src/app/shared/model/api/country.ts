@@ -5,10 +5,10 @@ export class Country extends AppModel {
 
   
   // public name: string;
-  public capital: string;
-  public active: number;
+  public capital!: string;
+  public active!: number;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 }

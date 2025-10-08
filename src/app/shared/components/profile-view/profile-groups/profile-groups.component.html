@@ -33,7 +33,6 @@
         </tr>
       </thead>
       <tbody>
-        <!--  -->
         @for (memberGroup of getMemberGroups(); track memberGroup; let row = $index) {
           <tr>
             <td class="text-end">{{ memberGroupService.pagingMeta.from + row }}.</td>

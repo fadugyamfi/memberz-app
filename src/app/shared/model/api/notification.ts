@@ -4,26 +4,26 @@ import moment from 'moment';
 export class Notification extends AppModel {
 
   
-  public read_at;
-  public data: object;
-  public sent: number;
-  public _type: string;
-  public organisation_id: number;
+  public read_at: any;
+  public data!: object;
+  public sent!: number;
+  public _type!: string;
+  public organisation_id!: number;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 
   get title() {
-    return this.data['title'] || '';
+    return (this.data as any)['title'] || '';
   }
 
   get message() {
-    return this.data['message'] || '';
+    return (this.data as any)['message'] || '';
   }
 
   get action() {
-    return this.data['action'] || '';
+    return (this.data as any)['action'] || '';
   }
 
   timeAgo() {
@@ -31,7 +31,7 @@ export class Notification extends AppModel {
   }
 
   get user() {
-    return this.data['user'] || {};
+    return (this.data as any)['user'] || {};
   }
 
   set type(value) {

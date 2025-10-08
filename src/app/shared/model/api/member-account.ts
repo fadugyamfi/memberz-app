@@ -5,17 +5,17 @@ import { Member } from './member';
 export class MemberAccount extends AppModel {
 
   
-  public _member: Member|null;
-  public username: string;
-  public deleted: boolean;
-  public active: boolean;
-  public timezone: string;
+  public _member!: Member | null;
+  public username!: string;
+  public deleted!: boolean;
+  public active!: boolean;
+  public timezone!: string;
 
-  public member_id: number;
-  public organisation_account: any[];
-  public email_2fa: number;
+  public member_id!: number;
+  public organisation_account!: any[];
+  public email_2fa!: number;
 
-  constructor(data) {
+  constructor(data: object) {
     super(data);
   }
 

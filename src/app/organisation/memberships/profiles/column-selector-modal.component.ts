@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { NgFor, NgIf } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TableColumn } from './profiles.component';
+import { TableColumn, TableColumnGroup } from './profiles.component';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
@@ -28,14 +28,25 @@ import { TranslateModule } from '@ngx-translate/core';
       </small>
     </div>
     <div class="list-group column-selector-list">
-      <label *ngFor="let col of availableColumns; trackBy: trackByField" class="list-group-item d-flex justify-content-between align-items-center py-2">
-        <span>{{ col.header }}</span>
-        <input type="checkbox" class="form-check-input m-0" [checked]="isSelected(col)" (change)="toggle(col)" />
-      </label>
+      @for (group of availableColumns; track group.header) {
+        <div class="list-group-item-heading">
+          <strong>{{ group.header }}</strong>
+        </div>
+
+        @for (col of group.columns; track col.header) {
+          <label class="list-group-item d-flex justify-content-between align-items-center py-2">
+            <span>{{ col.header }}</span>
+            <input type="checkbox" class="form-check-input m-0" [checked]="isSelected(col)" (change)="toggle(col)" />
+          </label>
+        }
+      }
     </div>
-    <div *ngIf="selected.length === 0" class="alert alert-warning mt-3 mb-0 py-2">
-        {{ 'No columns selected. Please choose at least one.' | translate }}
-    </div>
+
+    @if (selected.length === 0) {
+      <div class="alert alert-warning mt-3 mb-0 py-2">
+          {{ 'No columns selected. Please choose at least one.' | translate }}
+      </div>
+    }
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss('cancel')">
@@ -50,12 +61,24 @@ import { TranslateModule } from '@ngx-translate/core';
     .column-selector-list { max-height: 50vh; overflow-y: auto; }
     .column-selector-list label { cursor: pointer; }
     .form-check-input { --bs-border-color: #cdcdcd; }
+    .list-group {
+      .list-group-item-heading {
+        margin-top: 10px;
+        padding-top: 0.4rem;
+        padding-bottom: 0.4rem;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        color: #3f4449ff;
+        font-weight: normal;
+      }
+    }
+
   `],
-  imports: [NgFor, NgIf, FormsModule, TranslateModule]
+  imports: [FormsModule, TranslateModule]
 })
 export class ColumnSelectorModalComponent<T = any> {
   /** All possible columns */
-  @Input() availableColumns: TableColumn<T>[] = [];
+  @Input() availableColumns: TableColumnGroup[] = [];
   /** Currently selected columns */
   @Input() selectedColumns: TableColumn<T>[] = [];
 
@@ -87,7 +110,7 @@ export class ColumnSelectorModalComponent<T = any> {
   }
 
   selectAll() {
-    this.selected = [...this.availableColumns];
+    this.selected = [...this.availableColumns.map(g => g.columns).flat()];
   }
 
   deselectAll() {
