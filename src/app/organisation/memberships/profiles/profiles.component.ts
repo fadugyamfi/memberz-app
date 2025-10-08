@@ -25,6 +25,8 @@ import { ProfileImageComponent } from '../../../shared/components/profile-view/p
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
 import { ColumnSelectorModalComponent } from './column-selector-modal.component';
 import { OrganisationMemberGroup } from '../../../shared/model/api/organisation-member-group';
+import { ChangeCategoryModalComponent } from './change-category-modal.component';
+import { SearchMembersModalComponent } from './search-members-modal.component';
 
 export interface TableColumn<T> {
   field: keyof T | string | Function;
@@ -49,13 +51,12 @@ export interface TableColumnGroup {
 })
 export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
-  readonly searchModal = viewChild<any>('searchModal');
-  readonly changeCategoryModal = viewChild<any>('changeCategoryModal');
+  // removed inline searchModal template
+  // removed inline changeCategoryModal template
 
   public members: OrganisationMember[] = [];
   public categories: OrganisationMemberCategory[] = [];
   public searchForm: UntypedFormGroup = new UntypedFormGroup({});
-  public changeCategoryForm: UntypedFormGroup = new UntypedFormGroup({});
   public allSelected = false;
   public showCards = false;
 
@@ -106,7 +107,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     
     this.fetchMemberCategories();
     this.setupSearchForm();
-    this.setupChangeCategoryForm();
+  // change category form now handled in ChangeCategoryModalComponent
     this.setupEvents();
     this.fetchGroupTypes();
     this.fetchAnniversaryTypes();
@@ -388,7 +389,17 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
    * Shows the search modal
    */
   showSearchModal() {
-    this.modalService.open(this.searchModal(), { size: 'lg' });
+    const modalRef = this.modalService.open(SearchMembersModalComponent, { size: 'lg' });
+    const instance: any = modalRef.componentInstance;
+    instance.form = this.searchForm;
+    instance.categories = this.categories;
+    instance.selectedGroupType = this.selectedGroupType;
+    instance.showAdvanced = this.showAdvanced;
+    modalRef.result.then((values: any) => {
+      if (values) {
+        this.loadMemberships(this.searchForm.value);
+      }
+    }).catch(() => {});
   }
 
   /**
@@ -488,40 +499,17 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  setupChangeCategoryForm() {
-    this.changeCategoryForm = new UntypedFormGroup({
-      organisation_member_category_id: new UntypedFormControl('', [Validators.required])
-    });
-  }
-
-  onChangeCategory(e: Event) {
-    e.preventDefault();
-
-    Swal.fire({
-      title: this.translate.instant('Confirm Category Change'),
-      text: this.translate.instant('This action will change the membership category of the selected members. Are you sure you want to continue?'),
-      icon: 'warning',
-      confirmButtonText: 'Yes',
-      showCancelButton: true,
-      cancelButtonColor: '#d33',
-      cancelButtonText: 'No'
-    }).then((action) => {
-      if (action.value) {
-        const data = this.changeCategoryForm.value;
-        const selected = this.getSelectedMembers().map(profile => Object.assign(profile, data));
-
-        this.organisationMemberService.batchUpdate(selected, { contain: ['member', 'organisation_member_category'].join() });
-        this.changeCategoryForm.reset();
-        this.modalService.dismissAll();
-      }
-    });
-  }
-
   /**
-   * Shows the change category modal
+   * Opens the change category modal component
    */
   showChangeCategoryModal() {
-    this.modalService.open(this.changeCategoryModal(), {});
+    const selectedMembers = this.getSelectedMembers();
+    if (!selectedMembers.length) { return; }
+    const modalRef = this.modalService.open(ChangeCategoryModalComponent, { size: 'md' });
+    const instance: any = modalRef.componentInstance;
+    instance.categories = this.categories;
+    instance.selectedMembers = selectedMembers;
+    modalRef.result.then(() => {}).catch(() => {});
   }
 
   toggleAdvanced() {
@@ -565,8 +553,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
    * Opens modal to allow user select which columns to display
    */
   openColumnSelector() {
-    console.log("opening column selector", this.displayedColumns);
-    console.log("opening column selector options", this.columnOptions);
     const modalRef = this.modalService.open(ColumnSelectorModalComponent, { size: 'md' });
     const instance: any = modalRef.componentInstance;
     instance.availableColumns = this.columnOptions;
