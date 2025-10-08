@@ -19,7 +19,7 @@ export class OrganisationPublicPageGuard  {
   ): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 
     return this.organisationService.getAllSlugs().pipe(map((slugs) => {
-      let canActivate = slugs.includes(route.paramMap.get('org_slug'));
+      let canActivate = slugs.includes(route.paramMap.get('org_slug') as string);
 
       if( !canActivate ) {
         this.router.navigate(['/auth/login']);

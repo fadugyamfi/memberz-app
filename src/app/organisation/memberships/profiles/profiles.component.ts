@@ -114,6 +114,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.route.snapshot.data['printing']) {
       this.loadMemberships(this.printService.params);
     }
+
+    this.setInitialDisplayColumns();
   }
 
   ngAfterViewInit() {
@@ -140,6 +142,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   setInitialDisplayColumns() {
     const cacheKey = this.getOrganisationColumnsCacheKey();
+    this.columnOptions = this.buildColumnGroups();
 
     if (this.storage.isValid(cacheKey)) {
       const cols = this.storage.get(cacheKey) as string[];
@@ -150,8 +153,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.storage.untrack(cacheKey);
     } 
     
-    else {
-      this.columnOptions = this.buildColumnGroups();
+    else {      
       this.displayedColumns = this.columnOptions
         .map(g => g.columns)
         .flat()
@@ -563,6 +565,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
    * Opens modal to allow user select which columns to display
    */
   openColumnSelector() {
+    console.log("opening column selector", this.displayedColumns);
+    console.log("opening column selector options", this.columnOptions);
     const modalRef = this.modalService.open(ColumnSelectorModalComponent, { size: 'md' });
     const instance: any = modalRef.componentInstance;
     instance.availableColumns = this.columnOptions;
