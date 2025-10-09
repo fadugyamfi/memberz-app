@@ -1,236 +1,265 @@
-<div class="card">
-  <div class="card-header">
-    <div class="row">
-      <div class="col-md-6 mb-2 d-flex d-sm-block justify-content-between">
-        @if( !showCards ) {
-          <div ngbDropdown class="d-inline-block m-r-15" placement="bottom-left">
-            <button class="btn btn-sm btn-outline-primary" id="withSelectedMenu" ngbDropdownToggle
-              [disabled]="!itemSelected()">
-              {{ "With Selected" | translate }}
-            </button>
 
-            <div class="dropdown-menu" ngbDropdownMenu aria-labelledby="withSelectedMenu">
-              <button class="dropdown-item" (click)="showChangeCategoryModal()">
-                <i class="fa fa-fw fa-repeat"></i>
-                {{ "Change Category" | translate }}
+<section>
+  <!-- @if( !showCards && getSelectedMembers().length > 0 ) {
+    <div class="position-fixed bottom-0 mb-4 w-100 m-auto" style="z-index: 1030;">
+      <div class="row">
+        <div class="col-10 offset-1 col-lg-8 offset-md-2 col-xl-6">
+          <div class="alert alert-primary p-3 dark rounded" role="alert">
+            <div class="row d-flex align-items-center">
+              <span class="col-12 col-md-6 mb-2 mb-md-0">
+                <i class="fa fa-info-circle me-2"></i>
+                {{ `${getSelectedMembers().length} Profiles Selected For Bulk Actions` | translate }}
+              </span>
+        
+              <span class="col-12 col-md-6 text-md-end">
+                <div ngbDropdown class="d-inline-block m-r-15" placement="top-left">
+                  <button class="btn btn-sm btn-light" id="withSelectedMenu" ngbDropdownToggle
+                    [disabled]="!itemSelected()">
+                    {{ "With Selected" | translate }}
+                  </button>
+      
+                  <div class="dropdown-menu" ngbDropdownMenu aria-labelledby="withSelectedMenu">
+                    <button class="dropdown-item" (click)="showChangeCategoryModal()">
+                      <i class="fa fa-fw fa-repeat"></i>
+                      {{ "Change Category" | translate }}
+                    </button>
+                    <span><hr class="dropdown-divider"></span>
+                    <button class="dropdown-item" (click)="showAssignGroupsModal()">
+                      <i class="fa fa-fw fa-users"></i>
+                      {{ "Assign Group(s)" | translate }}
+                    </button>
+                    <span><hr class="dropdown-divider"></span>
+                    <button class="dropdown-item text-danger" (click)="deleteSelected()">
+                      <i class="fa fa-fw fa-trash-o"></i> {{ "Delete" | translate }}
+                    </button>
+                  </div>
+                </div>
+              </span>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+  } -->
+  
+  <div class="card">
+    <div class="card-header">
+      <div class="row">
+        <div class="col-md-6 mb-2 d-flex d-sm-block justify-content-between">
+ 
+          <div class="btn-group">
+            <button class="btn btn-sm btn-outline-info" [ngClass]="{ active: !showCards }" (click)="showCardsView(false)">
+              <i class="fa fa-list"></i>
+              <span class="d-lg-inline d-sm-none ms-1">{{ 'List' | translate }}</span>
+            </button>
+            <button class="btn btn-sm btn-outline-success" [ngClass]="{ active: showCards }" (click)="showCardsView(true)">
+              <i class="fa fa-th-large"></i>
+              <span class="d-lg-inline d-sm-none ms-1">{{ 'Cards' | translate }}</span>
+            </button>
+          </div>
+        </div>
+  
+        <div class="col-md-6 mb-2 d-flex d-md-block justify-content-between text-md-end">
+          <button class="btn btn-primary btn-sm m-r-10" (click)="showSearchModal()"
+            title="{{ 'Find Members' | translate }}">
+            <i class="fa fa-search"></i>
+            <span class="d-none d-xl-inline ms-1">{{ "Find Members" | translate }}</span>
+          </button>
+  
+          <div ngbDropdown class="d-inline-block m-r-10" placement="bottom">
+            @if( !showCards ) {
+              <button class="btn btn-outline-primary btn-sm" id="exportDropdown" ngbDropdownToggle aria-haspopup="true"
+                aria-expanded="false" title="{{ 'Export' | translate }}">
+                <i class="fa fa-file-excel-o"></i>
+                <span class="d-none d-xl-inline ms-1">{{ 'Export' | translate }}</span>
               </button>
-              <span class="dropdown-divider"></span>
-              <button class="dropdown-item text-danger" (click)="deleteSelected()">
-                <i class="fa fa-fw fa-trash-o"></i> {{ "Delete" | translate }}
+            }
+  
+            <div ngbDropdownMenu aria-labelledby="exportDropdown">
+              <button class="dropdown-item" (click)="exportToExcel()">
+                <i class="fa fa-file-text-o me-1"></i> <span>{{ 'Export Page' | translate }}</span>
+              </button>
+              <button class="dropdown-item" (click)="exportToExcel('all')">
+                <i class="fa fa-files-o me-1"></i> <span>{{ 'Export All Pages' | translate }}</span>
               </button>
             </div>
           </div>
-        }
-
-        <div class="btn-group">
-          <button class="btn btn-sm btn-outline-info" [ngClass]="{ active: !showCards }" (click)="showCards = false">
-            <i class="fa fa-list"></i>
-            <span class="d-lg-inline d-sm-none ms-1">{{ 'List' | translate }}</span>
+  
+          <button class="btn btn-sm btn-outline-dark" ngPrintContent printSectionId="content" [useExistingCss]="true"
+            printTitle="Memberships" printDelay="500" title="{{ 'Print' | translate }}" [disabled]="!dataAvailable()">
+            <i class="fa fa-print"></i>
+            <span class="d-none d-xl-inline ms-1">{{ 'Print' | translate }}</span>
           </button>
-          <button class="btn btn-sm btn-outline-success" [ngClass]="{ active: showCards }" (click)="showCards = true">
-            <i class="fa fa-th-large"></i>
-            <span class="d-lg-inline d-sm-none ms-1">{{ 'Cards' | translate }}</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="col-md-6 mb-2 d-flex d-md-block justify-content-between text-md-end">
-        <button class="btn btn-primary btn-sm m-r-10" (click)="showSearchModal()"
-          title="{{ 'Find Members' | translate }}">
-          <i class="fa fa-search"></i>
-          <span class="d-none d-xl-inline ms-1">{{ "Find Members" | translate }}</span>
-        </button>
-
-        <div ngbDropdown class="d-inline-block m-r-10" placement="bottom">
+  
           @if( !showCards ) {
-            <button class="btn btn-outline-primary btn-sm" id="exportDropdown" ngbDropdownToggle aria-haspopup="true"
-              aria-expanded="false" title="{{ 'Export' | translate }}">
-              <i class="fa fa-file-excel-o"></i>
-              <span class="d-none d-xl-inline ms-1">{{ 'Export' | translate }}</span>
+            <button class="btn btn-sm btn-outline-secondary ms-2" (click)="openColumnSelector()"
+              title="{{ 'Columns' | translate }}">
+              <i class="fa fa-columns"></i>
+              <span class="d-none d-xl-inline ms-1">{{ 'Columns' | translate }}</span>
             </button>
           }
-
-          <div ngbDropdownMenu aria-labelledby="exportDropdown">
-            <button class="dropdown-item" (click)="exportToExcel()">
-              <i class="fa fa-file-text-o me-1"></i> <span>{{ 'Export Page' | translate }}</span>
-            </button>
-            <button class="dropdown-item" (click)="exportToExcel('all')">
-              <i class="fa fa-files-o me-1"></i> <span>{{ 'Export All Pages' | translate }}</span>
-            </button>
-          </div>
         </div>
-
-        <button class="btn btn-sm btn-outline-dark" ngPrintContent printSectionId="content" [useExistingCss]="true"
-          printTitle="Memberships" printDelay="500" title="{{ 'Print' | translate }}" [disabled]="!dataAvailable()">
-          <i class="fa fa-print"></i>
-          <span class="d-none d-xl-inline ms-1">{{ 'Print' | translate }}</span>
-        </button>
-
-        @if( !showCards ) {
-          <button class="btn btn-sm btn-outline-secondary ms-2" (click)="openColumnSelector()"
-            title="{{ 'Columns' | translate }}">
-            <i class="fa fa-columns"></i>
-            <span class="d-none d-xl-inline ms-1">{{ 'Columns' | translate }}</span>
-          </button>
-        }
       </div>
     </div>
-  </div>
-
-  @if (emptyDataset() && !organisationMemberService.requesting) {
-    <div class="m-t-30 m-b-30 text-center">
-      <img src="/assets/images/icons/circle-search.svg" height="180" class="m-b-30" />
-      <h4 class="fw-bold">{{ "No Search Results Found" | translate }}</h4>
-      <h6>{{ "Please search for members to display results here" | translate }}</h6>
-    </div>
-  }
-
-  @if (organisationMemberService.requesting) {
-    <div class="loader-box m-auto">
-      <span class="rotate dashed colored"></span>
-    </div>
-  }
-
-  <div id="content">
-    @if (dataAvailable() && showCards) {
-      <div>
-        <div class="card-body">
-          <div class="row">
-            <div class="col-lg-10 offset-lg-1 col-12 offset-0">
-              <div class="row">
-                @for (profile of members; track profile; let i = $index) {
-                  <div class="col-12 col-sm-6">
-                    <app-membership-card [membership]="members[i]"></app-membership-card>
-                  </div>
-                }
+  
+    @if (emptyDataset() && !organisationMemberService.requesting) {
+      <div class="m-t-30 m-b-30 text-center">
+        <img src="/assets/images/icons/circle-search.svg" height="180" class="m-b-30" />
+        <h4 class="fw-bold">{{ "No Search Results Found" | translate }}</h4>
+        <h6>{{ "Please search for members to display results here" | translate }}</h6>
+      </div>
+    }
+  
+    @if (organisationMemberService.requesting) {
+      <div class="loader-box m-auto">
+        <span class="rotate dashed colored"></span>
+      </div>
+    }
+  
+    <div id="content">
+      @if (dataAvailable() && showCards) {
+        <div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-lg-10 offset-lg-1 col-12 offset-0">
+                <div class="row">
+                  @for (profile of members; track profile; let i = $index) {
+                    <div class="col-12 col-sm-6">
+                      <app-membership-card [membership]="members[i]"></app-membership-card>
+                    </div>
+                  }
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    }
-
-    @if (dataAvailable() && !showCards) {
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover table-striped">
-          <thead>
-            <tr>
-              <th class="text-center d-print-none">
-                <input type="checkbox" class="checkbox" [checked]="allSelected" (change)="toggleAllSelected()" />
-              </th>
-              @for(col of displayedColumns; track col) {
-                @if( col.field === 'organisation_no' ) {
-                  <th colspan="2" class="text-nowrap">
-                    {{ col.header | translate }}
-                  </th>
-                } @else {
-                  <th class="text-nowrap">{{ col.header | translate }}</th>
-                }
-              }
-              <th class="text-center d-print-none">
-                {{ "Actions" | translate }}
-              </th>
-            </tr>
-          </thead>
-
-          <tbody>
-            @for (profile of members; track profile; let row = $index) {
+      }
+  
+      @if (dataAvailable() && !showCards) {
+        <div class="table-responsive" [class.fixed-columns]="screenWidth > 768">
+          <table class="table table-bordered table-hover table-striped">
+            <thead>
               <tr>
-                <td class="text-center d-print-none">
-                  <input type="checkbox" class="checkbox" [checked]="profile.selected"
-                    (change)="toggleSelected(profile)" />
-                </td>
-
+                <th class="text-center d-print-none">
+                  <input type="checkbox" class="checkbox form-check-input" [checked]="allSelected" (change)="toggleAllSelected()" />
+                </th>
                 @for(col of displayedColumns; track col) {
                   @if( col.field === 'organisation_no' ) {
-                    <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
-                    <td>{{ profile.organisation_no }}</td>
-                  } @else if (col.field === 'member.name') {
-                    <td class="d-flex align-items-center">
-                      <app-profile-image [membership]="profile" [size]="32" [thumbnail]="true"
-                        class="me-2"></app-profile-image>
-                      <a href="javascript:void(0)" (click)="viewProfile(profile)">
-                        <span>{{ profile.member?.lastThenFirstName() }}</span>
-                      </a>
-                    </td>
-                  } @else if( col.field === 'organisation_member_category.name' ) {
-                    <td>
-                      {{ profile.organisation_member_category?.name }}
-                    </td>
-                  } @else if( col.field === 'member.email' ) {
-                    <td>
-                      <a href="mailto:{{ profile.member?.email }}">{{ profile.member?.email }}</a>
-                    </td>
-                  } @else if( col.field === 'member.mobile_number' ) {
-                    <td>
-                      <a href="tel:{{ profile.member?.mobile_number }}">{{ profile.member?.mobile_number }}</a>
-                    </td>
-                  } @else if( col.field === 'member.dob' ) {
-                    <td>
-                      {{ profile.member?.dob | date : 'mediumDate' }}
-                    </td>
-                  } @else if( col.field === 'member.age' ) {
-                    <td>
-                      {{ profile.member?.age || 'N/A' }}
-                    </td>
-                  } @else if( col.field === 'last_attendance' ) {
-                    <td>
-                      {{ profile.last_attendance?.created | date : 'mediumDate' }}
-                    </td>
-                  } @else if( col.field === 'last_contribution' ) {
-                    @if( activeOrganisation?.active_subscription?.canAccessFinance() ) {
-                      @if (profile.last_contribution) {
-                        <td>
-                          <span ngbTooltip="{{ profile.last_contribution?.amount | currency: 'GHS ' }}">
-                            {{ profile.last_contribution?.created | date: 'mediumDate' }}
-                          </span>
-                        </td>
+                    <th colspan="2" class="text-nowrap">
+                      {{ col.header | translate }}
+                    </th>
+                  } @else {
+                    <th class="text-nowrap">{{ col.header | translate }}</th>
+                  }
+                }
+                <th class="text-center d-print-none">
+                  {{ "Actions" | translate }}
+                </th>
+              </tr>
+            </thead>
+  
+            <tbody>
+              @for (profile of members; track profile; let row = $index) {
+                <tr>
+                  <td class="text-center d-print-none">
+                    <input type="checkbox" class="checkbox form-check-input" [checked]="profile.selected"
+                      (change)="toggleSelected(profile)" />
+                  </td>
+  
+                  @for(col of displayedColumns; track col) {
+                    @if( col.field === 'organisation_no' ) {
+                      <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
+                      <td>{{ profile.organisation_no }}</td>
+                    } @else if (col.field === 'member.name') {
+                      <td class="d-flex align-items-center">
+                        <app-profile-image [membership]="profile" [size]="32" [thumbnail]="true"
+                          class="me-2"></app-profile-image>
+                        <a href="javascript:void(0)" (click)="viewProfile(profile)">
+                          <span>{{ profile.member?.lastThenFirstName() }}</span>
+                        </a>
+                      </td>
+                    } @else if( col.field === 'organisation_member_category.name' ) {
+                      <td>
+                        {{ profile.organisation_member_category?.name }}
+                      </td>
+                    } @else if( col.field === 'member.email' ) {
+                      <td>
+                        <a href="mailto:{{ profile.member?.email }}">{{ profile.member?.email }}</a>
+                      </td>
+                    } @else if( col.field === 'member.mobile_number' ) {
+                      <td>
+                        <a href="tel:{{ profile.member?.mobile_number }}">{{ profile.member?.mobile_number }}</a>
+                      </td>
+                    } @else if( col.field === 'member.dob' ) {
+                      <td>
+                        {{ profile.member?.dob | date : 'mediumDate' }}
+                      </td>
+                    } @else if( col.field === 'member.age' ) {
+                      <td>
+                        {{ profile.member?.age || 'N/A' }}
+                      </td>
+                    } @else if( col.field === 'last_attendance' ) {
+                      <td>
+                        {{ profile.last_attendance?.created | date : 'mediumDate' }}
+                      </td>
+                    } @else if( col.field === 'last_contribution' ) {
+                      @if( activeOrganisation?.active_subscription?.canAccessFinance() ) {
+                        @if (profile.last_contribution) {
+                          <td>
+                            <span ngbTooltip="{{ profile.last_contribution?.amount | currency: 'GHS ' }}">
+                              {{ profile.last_contribution?.created | date: 'mediumDate' }}
+                            </span>
+                          </td>
+                        } @else {
+                          <td>N/A</td>
+                        }
                       } @else {
                         <td>N/A</td>
                       }
-                    } @else {
-                      <td>N/A</td>
+                    }
+  
+                    @else {
+                      @if( col.field.includes('member.') ) {
+                        <td>
+                          {{ profile.member[col.field.split('.')[1]] | translate | titlecase }}
+                        </td>
+                      }
+  
+                      @if( col.field.includes('organisation_group.') ) {
+                        <td>
+                          {{ getAssignedGroupName(profile, col.field.split('.')[1]) | titlecase }}
+                        </td>
+                      }
                     }
                   }
-
-                  @else {
-                    @if( col.field.includes('member.') ) {
-                      <td>
-                        {{ profile.member[col.field.split('.')[1]] | translate | titlecase }}
-                      </td>
-                    }
-
-                    @if( col.field.includes('organisation_group.') ) {
-                      <td>
-                        {{ getAssignedGroupName(profile, col.field.split('.')[1]) | titlecase }}
-                      </td>
-                    }
-                  }
-                }
-
-                <!-- Actions -->
-                <td class="text-center d-print-none text-nowrap">
-                  <button class="btn btn-xs px-2 py-1 btn-secondary m-r-15" (click)="viewProfile(profile)">
-                    <i class="fa fa-user"></i> {{'View' | translate}}
-                  </button>
-                  <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
-                    <i class="fa fa-pencil"></i>
-                  </button>
-                  <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteProfile(profile)">
-                    <i class="fa fa-trash-o"></i>
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
+  
+                  <!-- Actions -->
+                  <td class="text-center d-print-none text-nowrap">
+                    <button class="btn btn-xs px-2 py-1 btn-secondary m-r-15" (click)="viewProfile(profile)">
+                      <i class="fa fa-user"></i> {{'View' | translate}}
+                    </button>
+                    <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
+                      <i class="fa fa-pencil"></i>
+                    </button>
+                    <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteProfile(profile)">
+                      <i class="fa fa-trash-o"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  
+  
+    <div class="card-footer">
+      <app-pagination [service]="organisationMemberService" (paginate)="onPaginate($event)"></app-pagination>
+    </div>
   </div>
+</section>
 
 
-  <div class="card-footer">
-    <app-pagination [service]="organisationMemberService" (paginate)="onPaginate($event)"></app-pagination>
-  </div>
-</div>
 

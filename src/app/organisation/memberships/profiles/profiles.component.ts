@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, viewChild } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, viewChild, HostListener } from '@angular/core';
 import { OrganisationMemberService } from '../../../shared/services/api/organisation-member.service';
 import { OrganisationMember } from '../../../shared/model/api/organisation-member';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,6 +27,7 @@ import { ColumnSelectorModalComponent } from './column-selector-modal.component'
 import { OrganisationMemberGroup } from '../../../shared/model/api/organisation-member-group';
 import { ChangeCategoryModalComponent } from './change-category-modal.component';
 import { SearchMembersModalComponent } from './search-members-modal.component';
+import { AssignGroupsModalComponent } from './assign-groups-modal.component';
 
 export interface TableColumn<T> {
   field: keyof T | string | Function;
@@ -58,7 +59,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   public categories: OrganisationMemberCategory[] = [];
   public searchForm: UntypedFormGroup = new UntypedFormGroup({});
   public allSelected = false;
-  public showCards = false;
 
   public cacheDataKey = 'searched_members';
   public cachePagingKey = 'searched_members_paging';
@@ -83,6 +83,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public displayedColumns: TableColumn<OrganisationMember>[] = [];
 
+  public screenWidth = window.innerWidth;
+
   constructor(
     public organisationMemberService: OrganisationMemberService,
     public categoryService: OrganisationMemberCategoryService,
@@ -101,6 +103,11 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {
     dropdownConfig.placement = 'bottom';
     dropdownConfig.autoClose = true;
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event: Event) {
+    this.screenWidth = (event.target as Window).innerWidth;
   }
 
   ngOnInit() {
@@ -240,6 +247,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   loadDataFromCache() {
     this.members = this.storage.get(this.cacheDataKey).map((data: any) => new OrganisationMember(data));
+    this.organisationMemberService.results = this.members;
     this.organisationMemberService.pagination.next(this.storage.get(this.cachePagingKey));
     this.searchForm.patchValue(this.storage.get(this.cacheOptionsKey));
     this.showAdvanced = this.storage.get(this.cacheAdvancedToggleKey);
@@ -385,6 +393,14 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.events.off('OrganisationMember:deleted');
   }
 
+  get showCards(): boolean {
+    return this.organisationMemberService.showCards;
+  }
+
+  showCardsView(state: boolean) {
+    this.organisationMemberService.showCards = state;
+  }
+
   /**
    * Shows the search modal
    */
@@ -508,6 +524,18 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     const modalRef = this.modalService.open(ChangeCategoryModalComponent, { size: 'md' });
     const instance: any = modalRef.componentInstance;
     instance.categories = this.categories;
+    instance.selectedMembers = selectedMembers;
+    modalRef.result.then(() => {}).catch(() => {});
+  }
+
+  /**
+   * Opens the assign groups modal component
+   */
+  showAssignGroupsModal() {
+    const selectedMembers = this.getSelectedMembers();
+    if (!selectedMembers.length) { return; }
+    const modalRef = this.modalService.open(AssignGroupsModalComponent, { size: 'md' });
+    const instance: any = modalRef.componentInstance;
     instance.selectedMembers = selectedMembers;
     modalRef.result.then(() => {}).catch(() => {});
   }

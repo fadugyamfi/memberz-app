@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
 export class OrganisationMemberService extends APIService<OrganisationMember> {
 
   public editing = false;
+  public showCards = false;
 
   constructor(
     protected http: HttpClient,

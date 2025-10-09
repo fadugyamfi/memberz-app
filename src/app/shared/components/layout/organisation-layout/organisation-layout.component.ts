@@ -19,6 +19,9 @@ import { BreadcrumbComponent } from '../../breadcrumb/breadcrumb.component';
 import { FooterComponent } from '../../footer/footer.component';
 import { TawkChatComponent } from '../../../../components/tawk-chat/tawk-chat.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { BulkActionsBarComponent } from './bulk-actions-bar.component';
+import { OrganisationMemberCategoryService } from '../../../services/api/organisation-member-category.service';
+import { OrganisationMemberCategory } from '../../../model/api/organisation-member-category';
 
 @Component({
     selector: 'app-organisation-layout',
@@ -30,16 +33,17 @@ import { TranslateModule } from '@ngx-translate/core';
             // params: { timing: 3}
             }))])
     ],
-    imports: [NgClass, HeaderComponent, OrganisationSidebarComponent, RightSidebarComponent, BreadcrumbComponent, RouterOutlet, FooterComponent, ProfileViewComponent, TawkChatComponent, TranslateModule]
+    imports: [NgClass, HeaderComponent, OrganisationSidebarComponent, RightSidebarComponent, BreadcrumbComponent, RouterOutlet, FooterComponent, ProfileViewComponent, TawkChatComponent, TranslateModule, BulkActionsBarComponent]
 })
 export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterViewInit {
 
   readonly profileView = viewChild<ProfileViewComponent>("profileView");
 
-  public right_side_bar: boolean;
-  public flyoutOpen = false;
-  public membership: OrganisationMember;
+  public right_side_bar: boolean = false;
+  public flyoutOpen: boolean = false;
+  public membership!: OrganisationMember;
   public _environment = environment;
+  public categories: OrganisationMemberCategory[] = [];
 
   constructor(
     public navServices: NavService,
@@ -47,7 +51,8 @@ export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterView
     public toastrService: ToastrService,
     public events: EventsService,
     public router: Router,
-    public membershipService: OrganisationMemberService
+    public membershipService: OrganisationMemberService,
+    private categoryService: OrganisationMemberCategoryService
   ) { }
 
 
@@ -58,7 +63,7 @@ export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterView
   }
 
   @HostListener('document:click', ['$event'])
-  clickedOutside(event) {
+  clickedOutside(event: Event) {
     // click outside Area perform following action
     // document.getElementById('outer-container').onclick = (e) => {
     //   e.stopPropagation();
@@ -75,16 +80,16 @@ export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterView
     // };
   }
 
-  public getRouterOutletState(outlet) {
+  public getRouterOutletState(outlet: RouterOutlet) {
     return outlet.isActivated ? outlet.activatedRoute : '';
   }
 
-  public rightSidebar($event) {
+  public rightSidebar($event: boolean) {
     this.right_side_bar = $event;
   }
 
   ngOnInit() {
-    this.events.on('toast', (toast) => {
+    this.events.on('toast', (toast: { type: string; msg: string; title: string }) => {
       switch (toast.type) {
         case 'error':
           this.toastrService.error(toast.msg, toast.title);
