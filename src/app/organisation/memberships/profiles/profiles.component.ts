@@ -402,6 +402,10 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.setInitialDisplayColumns();
     });
 
+    this.events.on('OrganisationAnniversary:all:fetched', () => {
+      this.setInitialDisplayColumns();
+    });
+
     this.events.on('OrganisationMember:selections:cleared', () => {
       this.allSelected = false;
     });
