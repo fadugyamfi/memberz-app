@@ -7,6 +7,7 @@ import { OrganisationMemberCategory } from '../../../shared/model/api/organisati
 import { OrganisationGroupType } from '../../../shared/model/api/organisation-group-type';
 import { OrganisationGroupTypeService } from '../../../shared/services/api/organisation-group-type.service';
 import { OrganisationAnniversaryService } from '../../../shared/services/api/organisation-anniversary.service';
+import { OrganisationMemberCategoryService } from '../../../shared/services/api/organisation-member-category.service';
 
 @Component({
   selector: 'app-search-members-modal',
@@ -248,14 +249,14 @@ import { OrganisationAnniversaryService } from '../../../shared/services/api/org
 })
 export class SearchMembersModalComponent {
   @Input() form!: UntypedFormGroup;
-  @Input() categories: OrganisationMemberCategory[] = [];
   @Input() selectedGroupType?: OrganisationGroupType;
   @Input() showAdvanced = false;
 
   constructor(
     public activeModal: NgbActiveModal,
     public groupTypeService: OrganisationGroupTypeService,
-    public anniversaryService: OrganisationAnniversaryService
+    public anniversaryService: OrganisationAnniversaryService,
+    public organisationMemberCategoryService: OrganisationMemberCategoryService
   ) {}
 
   onSubmit(e: Event) {
@@ -265,5 +266,9 @@ export class SearchMembersModalComponent {
 
   toggleAdvanced() {
     this.showAdvanced = !this.showAdvanced;
+  }
+
+  get categories() {
+    return this.organisationMemberCategoryService.getItems(); 
   }
 }

@@ -15,6 +15,7 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
 
   public editing = false;
   public showCards = false;
+  public sortedAlpha = false;
 
   constructor(
     protected http: HttpClient,
@@ -37,7 +38,7 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
     const params = Object.assign(options, {
       page,
       limit,
-      sort: 'last_name:asc'
+      sort: this.sortedAlpha ? 'last_name:asc' : 'latest'
     });
 
     return this.search(params);
@@ -92,5 +93,11 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
       .pipe(map((response: any) => {
         return response['data'].map((result: any) => new OrganisationMember(result));
       }))
+  }
+
+  clearSelections() {
+    this.getItems().filter((member) => member.selected).forEach(member => {
+      member.selected = false;
+    });
   }
 }

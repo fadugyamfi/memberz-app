@@ -382,6 +382,20 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.events.on('OrganisationGroupType:all:fetched', () => {
       this.setInitialDisplayColumns();
     });
+
+    this.events.on('OrganisationMember:selections:cleared', () => {
+      this.allSelected = false;
+    });
+  }
+
+  sortAlpha() {
+    this.organisationMemberService.sortedAlpha = true;
+    this.loadMemberships(this.searchForm.value);
+  }
+
+  sortRecent() {
+    this.organisationMemberService.sortedAlpha = false;
+    this.loadMemberships(this.searchForm.value);
   }
 
   /**
@@ -395,6 +409,10 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get showCards(): boolean {
     return this.organisationMemberService.showCards;
+  }
+
+  get sortedAlpha(): boolean {
+    return this.organisationMemberService.sortedAlpha;
   }
 
   showCardsView(state: boolean) {

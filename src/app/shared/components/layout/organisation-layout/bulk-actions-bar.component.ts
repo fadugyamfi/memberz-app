@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from "@angular/core";
+import { Component, EventEmitter, Input, OnDestroy, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { NgbDropdownModule, NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { TranslateModule } from "@ngx-translate/core";
@@ -11,6 +11,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { OrganisationMemberService } from "../../../services/api/organisation-member.service";
 import { Subscription } from "rxjs";
 import { OrganisationMemberCategoryService } from "../../../services/api/organisation-member-category.service";
+import { EventsService } from "../../../services/events.service";
 
 @Component({
   selector: "app-bulk-actions-bar",
@@ -78,6 +79,14 @@ import { OrganisationMemberCategoryService } from "../../../services/api/organis
                       {{ "Delete" | translate }}
                     </button>
                   </div>
+
+                  <button
+                    class="btn btn-sm ms-3 px-1"
+                    (click)="clearSelections()"
+                    [disabled]="selectedMembers.length === 0"
+                  >
+                    <i class="fa fa-fw fa-times text-white"></i>
+                  </button>
                 </div>
               </span>
             </div>
@@ -93,11 +102,14 @@ export class BulkActionsBarComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription[] = [];
   private categories: OrganisationMemberCategory[] = [];
 
+  public cleared = new EventEmitter<void>();
+
   constructor(
     private modalService: NgbModal,
     private translate: TranslateService,
     private organisationMemberService: OrganisationMemberService,
-    private categoryService: OrganisationMemberCategoryService
+    private categoryService: OrganisationMemberCategoryService,
+    private events: EventsService
   ) {}
 
   ngOnInit() {
@@ -197,5 +209,11 @@ export class BulkActionsBarComponent implements OnInit, OnDestroy {
         this.organisationMemberService.batchDelete(this.selectedMembers);
       }
     });
+  }
+
+  clearSelections() {
+    this.organisationMemberService.clearSelections();
+    this.cleared.emit();
+    this.events.trigger('OrganisationMember:selections:cleared', {});
   }
 }

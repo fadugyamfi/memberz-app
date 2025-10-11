@@ -1,53 +1,19 @@
 
 <section>
-  <!-- @if( !showCards && getSelectedMembers().length > 0 ) {
-    <div class="position-fixed bottom-0 mb-4 w-100 m-auto" style="z-index: 1030;">
-      <div class="row">
-        <div class="col-10 offset-1 col-lg-8 offset-md-2 col-xl-6">
-          <div class="alert alert-primary p-3 dark rounded" role="alert">
-            <div class="row d-flex align-items-center">
-              <span class="col-12 col-md-6 mb-2 mb-md-0">
-                <i class="fa fa-info-circle me-2"></i>
-                {{ `${getSelectedMembers().length} Profiles Selected For Bulk Actions` | translate }}
-              </span>
-        
-              <span class="col-12 col-md-6 text-md-end">
-                <div ngbDropdown class="d-inline-block m-r-15" placement="top-left">
-                  <button class="btn btn-sm btn-light" id="withSelectedMenu" ngbDropdownToggle
-                    [disabled]="!itemSelected()">
-                    {{ "With Selected" | translate }}
-                  </button>
-      
-                  <div class="dropdown-menu" ngbDropdownMenu aria-labelledby="withSelectedMenu">
-                    <button class="dropdown-item" (click)="showChangeCategoryModal()">
-                      <i class="fa fa-fw fa-repeat"></i>
-                      {{ "Change Category" | translate }}
-                    </button>
-                    <span><hr class="dropdown-divider"></span>
-                    <button class="dropdown-item" (click)="showAssignGroupsModal()">
-                      <i class="fa fa-fw fa-users"></i>
-                      {{ "Assign Group(s)" | translate }}
-                    </button>
-                    <span><hr class="dropdown-divider"></span>
-                    <button class="dropdown-item text-danger" (click)="deleteSelected()">
-                      <i class="fa fa-fw fa-trash-o"></i> {{ "Delete" | translate }}
-                    </button>
-                  </div>
-                </div>
-              </span>
-            </div>
-            
-          </div>
-        </div>
-      </div>
-    </div>
-  } -->
-  
   <div class="card">
     <div class="card-header">
       <div class="row">
         <div class="col-md-6 mb-2 d-flex d-sm-block justify-content-between">
  
+          <div class="btn-group me-3">
+            <button class="btn btn-sm btn-outline-primary" [ngClass]="{ active: !sortedAlpha }" (click)="sortRecent()">
+              <i class="fa fa-fw fa-sort-numeric-desc"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-primary" [ngClass]="{ active: sortedAlpha }" (click)="sortAlpha()">
+              <i class="fa fa-fw fa-sort-alpha-asc"></i>
+            </button>
+          </div>
+
           <div class="btn-group">
             <button class="btn btn-sm btn-outline-info" [ngClass]="{ active: !showCards }" (click)="showCardsView(false)">
               <i class="fa fa-list"></i>
