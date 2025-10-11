@@ -36,7 +36,7 @@ import { TranslateModule } from '@ngx-translate/core';
         @for (col of group.columns; track col.header) {
           <label class="list-group-item d-flex justify-content-between align-items-center py-2">
             <span>{{ col.header }}</span>
-            <input type="checkbox" class="form-check-input m-0" [checked]="isSelected(col)" (change)="toggle(col)" />
+            <input type="checkbox" class="form-check-input m-0" [disabled]="col.selectable === false" [checked]="isSelected(col)" (change)="toggle(col)" />
           </label>
         }
       }
@@ -98,6 +98,10 @@ export class ColumnSelectorModalComponent<T = any> {
   }
 
   isSelected(col: TableColumn<T>) {
+    if( col.selectable === false ) {
+      return true;
+    }
+
     return this.selected.some(c => c.header === col.header && c.field === col.field);
   }
 
@@ -105,6 +109,7 @@ export class ColumnSelectorModalComponent<T = any> {
     if (this.isSelected(col)) {
       this.selected = this.selected.filter(c => !(c.header === col.header && c.field === c.field));
     } else {
+      // add to selection at the original position in the available columns
       this.selected.push(col);
     }
   }

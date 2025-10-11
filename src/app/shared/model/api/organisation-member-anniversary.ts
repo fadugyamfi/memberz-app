@@ -10,7 +10,7 @@ export class OrganisationMemberAnniversary extends AppModel {
   public organisation_anniversary_id!: number;
   public orgAnniv!: OrganisationAnniversary | null;
   public orgMem!: OrganisationMember | null;
-  public value!: number;
+  public value!: string;
   public note!: string;
   public active!: boolean;
 

@@ -194,7 +194,13 @@
   
                       @if( col.field.includes('organisation_group.') ) {
                         <td>
-                          {{ getAssignedGroupName(profile, col.field.split('.')[1]) | titlecase }}
+                          {{ getAssignedGroupName(profile, col.field.split('.')[1]) }}
+                        </td>
+                      }
+
+                      @if( col.field.includes('organisation_anniversary.') ) {
+                        <td>
+                          {{ getAssignedAnniversaryDate(profile, col.field.split('.')[1]) | date : 'mediumDate' }}
                         </td>
                       }
                     }

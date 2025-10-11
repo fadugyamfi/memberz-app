@@ -28,10 +28,13 @@ import { OrganisationMemberGroup } from '../../../shared/model/api/organisation-
 import { ChangeCategoryModalComponent } from './change-category-modal.component';
 import { SearchMembersModalComponent } from './search-members-modal.component';
 import { AssignGroupsModalComponent } from './assign-groups-modal.component';
+import { OrganisationAnniversary } from '../../../shared/model/api/organisation-anniversary';
+import { OrganisationMemberAnniversary } from '../../../shared/model/api/organisation-member-anniversary';
 
 export interface TableColumn<T> {
   field: keyof T | string | Function;
   header: string;
+  selectable?: boolean;
 }
 
 export interface TableColumnGroup {
@@ -174,8 +177,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         header: 'Personal Info',
         columns: [
-          { field: 'organisation_no', header: 'Membership No.' },
-          { field: 'member.name', header: 'Name' },
+          { field: 'organisation_no', header: 'Membership No.', selectable: false },
+          { field: 'member.name', header: 'Name', selectable: false },
           { field: 'organisation_member_category.name', header: 'Category' },
           { field: 'member.email', header: 'Email' },
           { field: 'member.mobile_number', header: 'Phone Number' },
@@ -204,6 +207,21 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
       groups.push({
         header: 'Groups',
+        columns
+      });
+    }
+
+    // Add a new group for organisation anniversaries if any anniversary types exist
+    if (this.anniversaryService.getItems().length) {
+      const columns = this.anniversaryService.getItems().map(type => {
+        return {
+          field: `organisation_anniversary.${type.id}.name`,
+          header: type.name
+        };
+      });
+
+      groups.push({
+        header: 'Anniversaries',
         columns
       });
     }
@@ -283,6 +301,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     options = Object.assign({}, options, { 
       contain: [
         'organisation_member_group.organisation_group',
+        'organisation_member_anniversary.organisation_anniversary',
       ].join() 
     });
 
@@ -656,5 +675,13 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       .find((ga: OrganisationMemberGroup) => ga.organisation_group?.organisation_group_type_id == groupTypeId);
 
     return group?.organisation_group?.name || 'N/A';
+  }
+
+  getAssignedAnniversaryDate(profile: OrganisationMember, anniversaryId: number): string | null {
+    const anniversary = profile.organisation_member_anniversary?.find(
+      (aa: OrganisationMemberAnniversary) => aa.organisation_anniversary_id == anniversaryId
+    );
+
+    return anniversary?.value || null;
   }
 }
