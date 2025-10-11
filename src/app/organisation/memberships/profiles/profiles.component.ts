@@ -426,7 +426,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     const modalRef = this.modalService.open(SearchMembersModalComponent, { size: 'lg' });
     const instance: any = modalRef.componentInstance;
     instance.form = this.searchForm;
-    instance.categories = this.categories;
     instance.selectedGroupType = this.selectedGroupType;
     instance.showAdvanced = this.showAdvanced;
     modalRef.result.then((values: any) => {
