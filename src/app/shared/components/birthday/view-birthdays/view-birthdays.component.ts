@@ -33,9 +33,9 @@ export class ViewBirthdaysComponent implements OnInit {
   readonly pickerDirective = viewChild(DaterangepickerDirective);
 
   public subscriptions: Subscription[] = [];
-  public selectForm: UntypedFormGroup;
-  public birthdays$;
-  public memberships: OrganisationMember[];
+  public selectForm!: UntypedFormGroup;
+  public birthdays$!: Observable<any>;
+  public memberships!: OrganisationMember[];
 
   public ranges: any = {
     'Today': [dayjs(), dayjs()],
@@ -77,8 +77,8 @@ export class ViewBirthdaysComponent implements OnInit {
 
     return this.birthdays$ = this.organisationMemberService.birthdays(searchParams)
       .pipe(
-        map(response => {
-          return response['data'].map(data => new OrganisationMember(data));
+        map((response: any) => {
+          return response['data'].map((data: object) => new OrganisationMember(data));
         }),
         tap((memberships) => {
           this.memberships = memberships;
@@ -114,7 +114,7 @@ export class ViewBirthdaysComponent implements OnInit {
     this.fetchBirthdays(this.selectForm.value, event.page, event.limit);
   }
 
-  datesUpdated(dates) {
+  datesUpdated(dates: any) {
     console.log(dates);
   }
 
@@ -122,15 +122,15 @@ export class ViewBirthdaysComponent implements OnInit {
     this.pickerDirective()?.open();
   }
 
-  formatMembersDataForExport(members) {
+  formatMembersDataForExport(members: OrganisationMember[]) {
     return members.map((m) => {
       return {
         membership_no: m.organisation_no,
-        name: m.member.lastThenFirstName(),
-        membership_category: m.organisation_member_category.name,
-        phone_number: m.member.mobile_number,
-        dob: m.member.dob,
-        age: m.member.age
+        name: m.member?.lastThenFirstName(),
+        membership_category: m.organisation_member_category?.name,
+        phone_number: m.member?.mobile_number,
+        dob: m.member?.dob,
+        age: m.member?.age
       }
     });
   }
@@ -154,11 +154,15 @@ export class ViewBirthdaysComponent implements OnInit {
     );
     Swal.showLoading();
 
-    const sub = this.organisationMemberService.birthdays(this.selectForm.value).subscribe(
-      (members) => {
-        this.excelService.generateExcel(this.formatMembersDataForExport(members), 'birthdays');
-      }
-    );
+    const sub = this.organisationMemberService.birthdays(this.selectForm.value)
+      .pipe(map((response: any) => {
+        return response['data'].map((data: object) => new OrganisationMember(data));
+      }))
+      .subscribe(
+        (members: OrganisationMember[]) => {
+          return this.excelService.generateExcel(this.formatMembersDataForExport(members), 'birthdays');
+        }
+      );
 
     this.subscriptions.push(sub);
 

@@ -65,13 +65,13 @@
                 <td>
                   <a href="javascript:void(0)" viewProfile [membership]="membership" class="d-flex align-items-center">
                     <app-profile-image [membership]="membership.member" [size]="32" [thumbnail]="true" class="me-2"></app-profile-image>
-                    {{ membership.member.firstThenLastName() }}
+                    {{ membership.member?.firstThenLastName() }}
                   </a>
                 </td>
-                <td>{{ membership.category.name }}</td>
-                <td class="text-center" [noWrap]="true">{{ membership.member.dob | date: 'MMM d' }}</td>
-                <td class="text-center" [noWrap]="true">{{ membership.member.age }}</td>
-                <td class="text-center" [noWrap]="true">{{ membership.member.mobile_number }}</td>
+                <td>{{ membership.category?.name }}</td>
+                <td class="text-center" [noWrap]="true">{{ membership.member?.dob | date: 'MMM d' }}</td>
+                <td class="text-center" [noWrap]="true">{{ membership.member?.age }}</td>
+                <td class="text-center" [noWrap]="true">{{ membership.member?.mobile_number }}</td>
                 <!-- <td class="text-center">
                 <button class="btn btn-sm btn-outline-primary">Send SMS</button>
               </td> -->

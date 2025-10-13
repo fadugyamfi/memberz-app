@@ -24,6 +24,7 @@ export class Member extends AppModel {
   public residential_district!: string;
   public residential_zip_code!: string;
   public marital_status!: string;
+  public age!: number;
 
   constructor(data: object) {
     super(data);
