@@ -12,26 +12,33 @@ import { OrganisationMemberCategoryService } from '../../../services/api/organis
 import { OrganisationMemberService } from '../../../services/api/organisation-member.service';
 import { OrganisationService } from '../../../services/api/organisation.service';
 import { EventsService } from '../../../services/events.service';
+import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 
 @Component({
     selector: 'app-profile-editor',
     templateUrl: './profile-editor.component.html',
     styleUrls: ['./profile-editor.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, TranslateModule, NgxIntlTelInputModule]
 })
 export class ProfileEditorComponent implements OnInit, OnDestroy {
 
-  public categories: OrganisationMemberCategory[];
-  public profileForm: UntypedFormGroup;
-  public membershipForm: UntypedFormGroup;
+  public categories!: OrganisationMemberCategory[];
+  public profileForm!: UntypedFormGroup;
+  public membershipForm!: UntypedFormGroup;
 
-  public mbshp: OrganisationMember;
+  public mbshp!: OrganisationMember;
   public subscriptions: Subscription[] = [];
   public editorTitle = 'Add New Member Profile';
   public editorIcon = 'fa-user-plus';
 
-  public readonly saved = output();
+  separateDialCode = true;
+  SearchCountryField = SearchCountryField;
+  CountryISO = CountryISO;
+  PhoneNumberFormat = PhoneNumberFormat;
+  preferredCountries: CountryISO[] = [CountryISO.Ghana, CountryISO.Nigeria, CountryISO.Togo];
+
+  public readonly saved = output<OrganisationMember>();
 
   constructor(
     public categoryService: OrganisationMemberCategoryService,
@@ -70,7 +77,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     if (value) {
       this.membershipForm.patchValue(this.membership);
       this.membershipForm.controls.organisation_no.enable();
-      this.profileForm.patchValue(this.membership.member);
+      this.profileForm.patchValue(this.membership.member as Member);
     }
   }
 
@@ -100,7 +107,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
 
     this.membershipForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(activeOrganisation.id),
+      organisation_id: new UntypedFormControl(activeOrganisation?.id),
       member_id: new UntypedFormControl(),
       organisation_no: new UntypedFormControl({ value: '', disabled: true }),
       organisation_member_category_id: new UntypedFormControl('', [Validators.required]),
@@ -142,6 +149,10 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     const membership = new OrganisationMember(this.membershipForm.value);
     const params = { contain: ['member.profile_photo', 'organisation_member_category'].join() };
 
+    if( profile.mobile_number && typeof profile.mobile_number === 'object' ) {
+      profile.mobile_number = (profile.mobile_number as any).e164Number;
+    }
+
     if (membership.id) {
       Swal.fire(
         this.$t.instant('Saving Changes'),
@@ -166,20 +177,20 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
   }
 
   setupEvents() {
-    this.events.on('Member:created', (member) => {
+    this.events.on('Member:created', (member: Member) => {
       this.membershipForm.patchValue({ member_id: member.id });
       const membership = new OrganisationMember(this.membershipForm.value);
       const params = { contain: ['member.profile_photo', 'organisation_member_category'].join() };
       this.membershipService.create(membership, params);
     });
 
-    this.events.on('OrganisationMember:created', (membership) => {
+    this.events.on('OrganisationMember:created', (membership: OrganisationMember) => {
       Swal.close();
       this.membershipService.setEditing(false);
       this.membershipService.setSelectedModel(membership);
     });
 
-    this.events.on('OrganisationMember:updated', (membership) => {
+    this.events.on('OrganisationMember:updated', (membership: OrganisationMember) => {
       Swal.close();
       this.membershipService.setEditing(false);
       this.membershipService.setSelectedModel(membership);

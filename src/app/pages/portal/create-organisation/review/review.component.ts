@@ -4,19 +4,19 @@ import { OrganisationService } from '../../../../shared/services/api/organisatio
 import { SubscriptionType } from '../../../../shared/model/api/subscription-type';
 import { SubscriptionTypeService } from '../../../../shared/services/api/subscription-type.service';
 import { FormsModule } from '@angular/forms';
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TitleCasePipe } from '@angular/common';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-review-step',
     templateUrl: './review.component.html',
     styleUrls: ['./review.component.scss'],
-    imports: [FormsModule, NgxIntlTelInputModule, TitleCasePipe]
+    imports: [FormsModule, TitleCasePipe, TranslateModule]
 })
 export class ReviewComponent implements OnInit {
 
-  private _organisation: Organisation;
-  public subscriptionType: SubscriptionType;
+  private _organisation!: Organisation;
+  public subscriptionType!: SubscriptionType;
   public policyAccepted = false;
 
   readonly reviewCompleted = output();

@@ -1,25 +1,24 @@
 import { Component, OnInit } from '@angular/core';
-import { MemberAccount } from 'src/app/shared/model/api/member-account';
-import { AuthService } from 'src/app/shared/services/api/auth.service';
-import { MemberAccountService } from 'src/app/shared/services/api/member-account.service';
-import { EventsService } from 'src/app/shared/services/events.service';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { MomentTimezonePickerModule } from 'moment-timezone-picker';
 import { FormsModule } from '@angular/forms';
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { TranslateModule } from '@ngx-translate/core';
+import { MemberAccount } from '../../../../shared/model/api/member-account';
+import { AuthService } from '../../../../shared/services/api/auth.service';
+import { EventsService } from '../../../../shared/services/events.service';
+import { MemberAccountService } from '../../../../shared/services/api/member-account.service';
 
 @Component({
     selector: 'app-timezone-edit',
     templateUrl: './timezone-edit.component.html',
     styleUrls: ['./timezone-edit.component.scss'],
-    imports: [MomentTimezonePickerModule, FormsModule, NgxIntlTelInputModule, TranslateModule]
+    imports: [MomentTimezonePickerModule, FormsModule, TranslateModule]
 })
 export class TimezoneEditComponent implements OnInit {
 
   public timeZone: any;
-  private memberAccount: MemberAccount;
+  private memberAccount!: MemberAccount;
   private subscriptions: Subscription[] = [];
 
   constructor(

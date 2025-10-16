@@ -30,6 +30,7 @@ import { SearchMembersModalComponent } from './search-members-modal.component';
 import { AssignGroupsModalComponent } from './assign-groups-modal.component';
 import { OrganisationAnniversary } from '../../../shared/model/api/organisation-anniversary';
 import { OrganisationMemberAnniversary } from '../../../shared/model/api/organisation-member-anniversary';
+import { ViewProfileDirective } from '../../../shared/directives/view-profile.directive';
 
 export interface TableColumn<T> {
   field: keyof T | string | Function;
@@ -50,7 +51,8 @@ export interface TableColumnGroup {
     imports: [
       NgbDropdownModule, NgClass, PrintContentDirective, MembershipCardComponent, 
       ProfileImageComponent, NgbTooltipModule, PaginationComponent, FormsModule, 
-      ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule, TitleCasePipe
+      ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule, TitleCasePipe,
+      ViewProfileDirective
     ]
 })
 export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {

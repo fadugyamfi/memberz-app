@@ -4,7 +4,6 @@ import { AuthService } from "../../shared/services/api/auth.service";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { ToastrService } from "ngx-toastr";
 import { EventsService } from "../../shared/services/events.service";
-import { NgxIntlTelInputModule } from "ngx-intl-tel-input";
 
 import { TawkChatComponent } from "../../components/tawk-chat/tawk-chat.component";
 import { TranslateModule } from "@ngx-translate/core";
@@ -20,7 +19,6 @@ type FormErrors = { [u in UserFields]: string };
         RouterLink,
         FormsModule,
         ReactiveFormsModule,
-        NgxIntlTelInputModule,
         TawkChatComponent,
         TranslateModule
     ]
@@ -30,7 +28,7 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
   private token = "";
   private email = '';
   public passwordMismatch: boolean = false;
-  public resetPasswordForm: UntypedFormGroup;
+  public resetPasswordForm!: UntypedFormGroup;
   public formErrors: FormErrors = {
     email: "",
     password: "",
@@ -56,7 +54,7 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
       this.email = params['email'];
     });
 
-    this.events.on("toast", (toast) => {
+    this.events.on("toast", (toast: { type: any; msg: string | undefined; title: string | undefined; }) => {
       switch (toast.type) {
         case "error":
           this.toastrService.error(toast.msg, toast.title);

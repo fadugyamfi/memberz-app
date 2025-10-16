@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ElementRef, OnDestroy, output, viewChild } from '@angular/core';
-import { UntypedFormGroup, UntypedFormControl, Validators, FormControl, ValidationErrors, ValidatorFn, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormControl, Validators, FormControl, ValidationErrors, ValidatorFn, FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { OrganisationTypeService } from '../../../../shared/services/api/organisation-type.service';
 import { OrganisationType } from '../../../../shared/model/api/organisation-type';
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
@@ -15,7 +15,7 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { TitleCasePipe } from '@angular/common';
 
 export class CustomValidators {
-  static validUrl: ValidatorFn = (control: FormControl): ValidationErrors | null  => {
+  static validUrl: ValidatorFn = (control: AbstractControl): ValidationErrors | null  => {
     try {
       const regex = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)/;
       let str = control.value;
@@ -41,13 +41,13 @@ export class CustomValidators {
 })
 export class OrganisationEditorComponent implements OnInit, OnDestroy {
 
-  public profileForm: UntypedFormGroup;
-  public orgTypes: OrganisationType[];
-  public countries: Country[];
-  private organisation: Organisation;
-  private modalRef: NgbModalRef;
+  public profileForm!: UntypedFormGroup;
+  public orgTypes!: OrganisationType[];
+  public countries!: Country[];
+  private organisation!: Organisation;
+  private modalRef!: NgbModalRef;
   private freePlan?: SubscriptionType | null;
-  public modalTitle: string;
+  public modalTitle!: string;
 
   separateDialCode = true;
   SearchCountryField = SearchCountryField;
@@ -102,7 +102,7 @@ export class OrganisationEditorComponent implements OnInit, OnDestroy {
     this.orgTypeService.getAll({ sort: 'name:asc' }).subscribe((types: OrganisationType[]) => {
       this.orgTypes = types;
       console.log(this.orgTypes);
-  });
+    });
   }
 
   loadCountries() {
@@ -135,7 +135,7 @@ export class OrganisationEditorComponent implements OnInit, OnDestroy {
 
     const input = this.profileForm.value;
     input.phone = input.phone_intl.e164Number;
-console.log(input);
+
     this.organisation = new Organisation(input);
     const params = { contain: ['active_subscription.subscription_type', 'organisation_type'].join() };
 

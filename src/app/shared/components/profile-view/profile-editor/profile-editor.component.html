@@ -46,7 +46,7 @@
           <div [formGroup]="profileForm">
 
             <div class="form-group row">
-              <label class="col-form-label col-sm-3">{{'Title' | translate}}</label>
+              <label class="col-form-label col-sm-3">{{'Title(s)' | translate}}</label>
 
               <div class="col-sm-3">
                 <input type="text" class="form-control" placeholder="e.g. Mr, Mrs, Ms" formControlName="title" />
@@ -58,6 +58,8 @@
 
               <div class="col-sm-3">
                 <input type="text" class="form-control" placeholder="{{'Last Name' | translate }}" formControlName="last_name" />
+                <small class="form-text text-muted mt-1">{{'Surname/Family Name' | translate}}</small>
+
                 @if (profileForm.controls.last_name.errors?.required) {
                   <div class="messages text-danger">
                     <p class="m-b-0">{{'Last Name Required' | translate}}</p>
@@ -67,6 +69,8 @@
 
               <div class="col-sm-3">
                 <input type="text" class="form-control" placeholder="{{'First Name' | translate }}" formControlName="first_name" />
+                <small class="form-text text-muted mt-1">{{'First Name' | translate}}</small>
+
                 @if (profileForm.controls.first_name.errors?.required) {
                   <div class="messages text-danger">
                     <p class="m-b-0">{{'First Name Required' | translate}}</p>
@@ -76,6 +80,7 @@
 
               <div class="col-sm-3">
                 <input type="text" class="form-control" placeholder="{{'Middle Name' | translate }}" formControlName="middle_name" />
+                <small class="form-text text-muted mt-1">{{'Middle Name' | translate}}</small>
               </div>
             </div>
 
@@ -99,8 +104,23 @@
             <div class="form-group row">
               <label class="col-form-label col-sm-3">{{'Mobile Number' | translate}}</label>
               <div class="col-sm-9">
-                <input type="tel" class="form-control" placeholder="e.g. +2332775000000"
-                  formControlName="mobile_number">
+                <!-- <input type="tel" class="form-control" placeholder="e.g. +2332775000000"
+                  formControlName="mobile_number"> -->
+                <ngx-intl-tel-input 
+                    [preferredCountries]="preferredCountries" 
+                    [enableAutoCountrySelect]="false"
+                    [enablePlaceholder]="true" 
+                    [searchCountryFlag]="true" 
+                    [searchCountryField]="[SearchCountryField.Iso2, SearchCountryField.Name]" 
+                    [selectFirstCountry]="true" 
+                    [selectedCountryISO]="CountryISO.Ghana" 
+                    [maxLength]="15"
+                    [phoneValidation]="true" 
+                    [separateDialCode]="separateDialCode"
+                    [numberFormat]="PhoneNumberFormat.National" 
+                    name="phone" 
+                    formControlName="mobile_number">
+                  </ngx-intl-tel-input>
 
                   @if (profileForm.controls.mobile_number.errors?.required) {
                     <div class="messages text-danger">
@@ -154,6 +174,7 @@
                     <option value="separated">{{'Separated' | translate}}</option>
                     <option value="divorced">{{'Divorced' | translate}}</option>
                     <option value="cohabiting">{{'Cohabiting' | translate}}</option>
+                    <option value="widowed">{{'Widowed' | translate}}</option>
                   </select>
                 </div>
               </div>

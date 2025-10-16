@@ -2,14 +2,15 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Validators, UntypedFormGroup, UntypedFormControl, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { ToastrService } from "ngx-toastr";
 import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-import { AuthService } from 'src/app/shared/services/api/auth.service';
-import { EventsService } from 'src/app/shared/services/events.service';
-import { MemberService } from 'src/app/shared/services/api/member.service';
-import { Member } from 'src/app/shared/model/api/member';
+
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 
 import { TranslateModule } from '@ngx-translate/core';
+import { Member } from '../../../../shared/model/api/member';
+import { AuthService } from '../../../../shared/services/api/auth.service';
+import { MemberService } from '../../../../shared/services/api/member.service';
+import { EventsService } from '../../../../shared/services/events.service';
 
 @Component({
     selector: 'app-user-details-edit',
@@ -19,7 +20,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class UserDetailsEditComponent implements OnInit, OnDestroy {
 
-  public profileForm: UntypedFormGroup;
+  public profileForm!: UntypedFormGroup;
 
   separateDialCode = true;
   SearchCountryField = SearchCountryField;
@@ -27,7 +28,7 @@ export class UserDetailsEditComponent implements OnInit, OnDestroy {
   PhoneNumberFormat = PhoneNumberFormat;
   preferredCountries: CountryISO[] = [CountryISO.Ghana, CountryISO.Nigeria, CountryISO.Togo];
 
-  private memberData: Member;
+  private memberData!: Member;
   private subscriptions: Subscription[] = [];
 
   constructor(
@@ -52,14 +53,17 @@ export class UserDetailsEditComponent implements OnInit, OnDestroy {
 
   initializeProfileData() {
     let data = this.authService.userStorageData();
-    this.memberData = data._member;
-    this.memberData.dob = data.member.dob?.split('T')[0];
+    this.memberData = data._member as Member;
+
+    if( data.member?.dob ) {
+      this.memberData.dob = data.member?.dob?.split('T')[0];
+    }
 
     this.profileForm.patchValue(this.memberData);
   }
 
   initiliazeToastr() {
-    this.events.on("toast", (toast) => {
+    this.events.on("toast", (toast: { type: any; msg: string | undefined; title: string | undefined; }) => {
       switch (toast.type) {
         case "error":
           this.toastrService.error(toast.msg, toast.title);

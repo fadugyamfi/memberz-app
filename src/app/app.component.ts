@@ -4,6 +4,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { OrganisationService } from './shared/services/api/organisation.service';
 import { SystemThemeService } from './shared/services/system-theme.service';
+import { setTheme } from 'ngx-bootstrap/utils';
 
 @Component({
     selector: 'app-root',
@@ -19,7 +20,9 @@ export class AppComponent implements OnInit {
     public router: Router,
     public titleService: Title,
     public organisationService: OrganisationService
-  ) {}
+  ) {
+    setTheme('bs5');
+  }
 
   ngOnInit(): void {
     this.router.events

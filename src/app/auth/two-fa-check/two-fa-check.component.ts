@@ -5,7 +5,6 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { StorageService } from '../../shared/services/storage.service';
 import Swal from 'sweetalert2';
 import { AuthService } from '../../shared/services/api/auth.service';
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 import { TawkChatComponent } from '../../components/tawk-chat/tawk-chat.component';
 
@@ -17,7 +16,7 @@ type FormErrors = { [u in Field]: string };
     selector: 'app-two-fa-check',
     templateUrl: './two-fa-check.component.html',
     styleUrls: ['./two-fa-check.component.scss'],
-    imports: [RouterLink, FormsModule, ReactiveFormsModule, NgxIntlTelInputModule, TawkChatComponent, TranslateModule]
+    imports: [RouterLink, FormsModule, ReactiveFormsModule, TawkChatComponent, TranslateModule]
 })
 export class TwoFaCheckComponent implements OnInit {
 
@@ -26,7 +25,7 @@ export class TwoFaCheckComponent implements OnInit {
     'code': ''
   };
   public errorMessage: any;
-  public email: '';
+  public email: string = '';
 
   constructor(
     public authService: AuthService,

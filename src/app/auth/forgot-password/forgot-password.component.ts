@@ -6,7 +6,6 @@ import { EventsService } from "../../shared/services/events.service";
 import { Router, RouterLink } from '@angular/router';
 import Swal from 'sweetalert2';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 import { TawkChatComponent } from '../../components/tawk-chat/tawk-chat.component';
 
@@ -17,7 +16,7 @@ type FormErrors = { [u in UserFields]: string };
     selector: 'app-forgot-password',
     templateUrl: './forgot-password.component.html',
     styleUrls: ['./forgot-password.component.scss'],
-    imports: [RouterLink, FormsModule, ReactiveFormsModule, NgxIntlTelInputModule, TawkChatComponent, TranslateModule]
+    imports: [RouterLink, FormsModule, ReactiveFormsModule, TawkChatComponent, TranslateModule]
 })
 export class ForgotPasswordComponent implements OnInit, OnDestroy {
 
@@ -41,7 +40,7 @@ export class ForgotPasswordComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.authService.requesting = false;
-    this.events.on("toast", (toast) => {
+    this.events.on("toast", (toast: { type: any; msg: string | undefined; title: string | undefined; }) => {
       switch (toast.type) {
         case "error":
           this.toastrService.error(toast.msg, toast.title);

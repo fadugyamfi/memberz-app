@@ -34,12 +34,12 @@ export class EventListComponent implements OnInit {
 
   public _environment = environment;
 
-  public orgEvents$: Observable<OrganisationEvent[]>;
-  public calendars: OrganisationCalendar[];
+  public orgEvents$!: Observable<OrganisationEvent[]>;
+  public calendars!: OrganisationCalendar[];
 
   public subscriptions: Subscription[] = [];
-  public searchForm: UntypedFormGroup;
-  public editorForm: UntypedFormGroup;
+  public searchForm!: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
 
   public defaultCalendar?: OrganisationCalendar;
 

@@ -28,13 +28,13 @@ import { CustomFieldComponent } from '../../../shared/components/forms/custom-fi
 })
 export class RegistrationFormComponent implements OnInit, OnDestroy {
 
-  public organisation: Organisation;
-  public registrationFormConfig: OrganisationRegistrationForm;
+  public organisation!: Organisation;
+  public registrationFormConfig!: OrganisationRegistrationForm;
   public subscriptions: Subscription[] = [];
 
-  public membershipForm: UntypedFormGroup;
-  public profileForm: UntypedFormGroup;
-  public accountForm: UntypedFormGroup;
+  public membershipForm!: UntypedFormGroup;
+  public profileForm!: UntypedFormGroup;
+  public accountForm!: UntypedFormGroup;
   public tenantHeaders = {};
 
   separateDialCode = true;
@@ -147,7 +147,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
     this.setupRegistrationForm();
   }
 
-  getSuccessPageRoute(membership) {
+  getSuccessPageRoute(membership: OrganisationMember) {
     return ['/', this.organisation?.slug, 'register', this.registrationFormConfig?.slug, 'success', membership.id];
   }
 
@@ -162,7 +162,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
       source: new UntypedFormControl('registration')
     });
 
-    this.registrationFormConfig?.decoded_custom_fields.forEach(field => {
+    this.registrationFormConfig?.decoded_custom_fields.forEach((field: any) => {
       const control = new UntypedFormControl('');
 
       if( field.required ) {
@@ -211,7 +211,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
       return text;
   }
 
-  onSubmit(e) {
+  onSubmit(e: Event) {
     e.preventDefault();
 
     if (this.profileForm.invalid || this.membershipForm.invalid) {
@@ -232,7 +232,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
 
     this.profileService.post(`/organisations/${this.organisation.slug}/members`, profile, {}, this.tenantHeaders)
       .subscribe({
-        next: (result) => {
+        next: (result: any) => {
           const member = new Member(result['data']);
           this.profileService.setSelectedModel(member);
           this.membershipForm.patchValue({ member_id: member.id });
@@ -257,7 +257,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
     // TODO
   }
 
-  createAccount(member) {
+  createAccount(member: Member) {
     Swal.fire( this.translate.instant('Creating Your Platform Account'), this.translate.instant('Please wait'), 'info');
     Swal.showLoading();
 
@@ -271,9 +271,9 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
 
     this.accountService.post(`/organisations/${this.organisation.slug}/member_accounts`, account, {}, this.tenantHeaders)
       .subscribe({
-        next: (response) => {
+        next: (response: any) => {
           Swal.close();
-          this.accountService.setSelectedModel( new MemberAccount(response['data']) );
+          this.accountService.setSelectedModel( new MemberAccount((response as any)['data']) );
           this.createMembership();
         },
         error: () => {
@@ -295,7 +295,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
 
     this.membershipService.post(`/organisations/${this.organisation.slug}/organisation_members`, membership, params, this.tenantHeaders)
       .subscribe({
-        next: (response) => {
+        next: (response: any) => {
           Swal.close();
 
           membership = new OrganisationMember(response['data']);

@@ -6,20 +6,19 @@ import { UntypedFormGroup, UntypedFormControl, Validators, FormsModule, Reactive
 import moment from 'moment';
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
 import { Organisation } from '../../../../shared/model/api/organisation';
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 import { UpperCasePipe } from '@angular/common';
 
 @Component({
     selector: 'app-payment-step',
     templateUrl: './payment.component.html',
     styleUrls: ['./payment.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, NgxIntlTelInputModule, UpperCasePipe]
+    imports: [FormsModule, ReactiveFormsModule, UpperCasePipe]
 })
 export class PaymentComponent implements OnInit, AfterViewInit {
 
-  public subscriptionType: SubscriptionType;
-  public paymentForm: UntypedFormGroup;
-  private _organisation: Organisation;
+  public subscriptionType!: SubscriptionType;
+  public paymentForm!: UntypedFormGroup;
+  private _organisation!: Organisation;
 
   readonly savePayment = output();
 
@@ -66,14 +65,14 @@ export class PaymentComponent implements OnInit, AfterViewInit {
     return { active: this.paymentForm.value['subscription_length'] == length };
   }
 
-  updatePlanCostAttributes(subscription_length) {
+  updatePlanCostAttributes(subscription_length: number) {
     const subType = this.subTypeService.getSelectedModel();
 
     if( !subType ) return;
 
     const remainder = subscription_length / 6;
     const discountLength = remainder >= 1 ? subscription_length - remainder : subscription_length;
-    const cost = parseFloat(subType.initial_price) * parseInt(discountLength);
+    const cost = parseFloat(subType.initial_price) * discountLength;
 
     this.paymentForm.patchValue({
       plan_cost: cost.toFixed(2),

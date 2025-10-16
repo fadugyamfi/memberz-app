@@ -10,20 +10,18 @@ import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 
-import { NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-
 @Component({
     selector: 'app-twofa-enable',
     templateUrl: './twofa-enable.component.html',
     styleUrls: ['./twofa-enable.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, NgxIntlTelInputModule, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, TranslateModule]
 })
 export class TwofaEnableComponent implements OnInit {
   readonly enableTwoFactorAuthModal = viewChild<any>('enableTwoFactorAuthModal');
 
-  public twoFactorAuthForm: UntypedFormGroup;
+  public twoFactorAuthForm!: UntypedFormGroup;
 
-  public memberAccount: MemberAccount;
+  public memberAccount!: MemberAccount;
   public subscriptions: Subscription[] = [];
 
   constructor(

@@ -19,10 +19,10 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class ProfileComponent implements OnInit {
 
-  public profileForm: UntypedFormGroup;
-  public orgTypes: OrganisationType[];
-  public countries: Country[];
-  private organisation: Organisation;
+  public profileForm!: UntypedFormGroup;
+  public orgTypes!: OrganisationType[];
+  public countries!: Country[];
+  private organisation!: Organisation;
 
   readonly saveProfile = output<Organisation>();
 
@@ -76,6 +76,7 @@ export class ProfileComponent implements OnInit {
 
   saveProfileInfo() {
     this.organisation = new Organisation(this.profileForm.value);
+    this.organisation.phone = this.profileForm.value.phone ? this.profileForm.value.phone.e164Number : '';
     this.organisationService.setSelectedModel(this.organisation);
     this.saveProfile.emit(this.organisation);
   }
