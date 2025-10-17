@@ -10,8 +10,8 @@ import { OrganisationSetting } from "../../model/api/organisation-setting";
   providedIn: "root",
 })
 export class OrganisationSettingService extends APIService<OrganisationSetting> {
-  public orgSetting: OrganisationSetting;
-  private orgSettingCacheKey: string = null;
+  public orgSettings!: OrganisationSetting[];
+  private orgSettingCacheKey: string | null = null;
 
   constructor(
     http: HttpClient,
@@ -28,7 +28,7 @@ export class OrganisationSettingService extends APIService<OrganisationSetting> 
     this.setOrgSettingCacheKey();
   }
 
-  createSetting(value, organisation_setting_type_id) {
+  createSetting(value: any, organisation_setting_type_id: number) {
     const organisation = this.orgService.getActiveOrganisation();
     const organisation_id = organisation ? organisation.id : null;
 
@@ -41,7 +41,7 @@ export class OrganisationSettingService extends APIService<OrganisationSetting> 
     this.create(postData);
   }
 
-  updateSetting(id, value, organisation_setting_type_id) {
+  updateSetting(id: any, value: any, organisation_setting_type_id: number) {
     const organisation = this.orgService.getActiveOrganisation();
     const organisation_id = organisation ? organisation.id : null;
 
@@ -63,31 +63,31 @@ export class OrganisationSettingService extends APIService<OrganisationSetting> 
 
     this.orgSettingCacheKey = `org_${organisation_id}__setting`;
 
-    const params = { organisation_id, limit: 1 };
+    const params = { organisation_id };
 
     return this.getAll(params).subscribe((orgSettings) => {
       this.cacheOrgSetting(orgSettings);
+      this.events.trigger(`${this.model_name}:loaded`, this.orgSettings);
     });
   }
 
   refreshOrgSetting(organisation_id = null) {
     this.setOrgSettingCacheKey(organisation_id);
-    this.events.trigger(`${this.model_name}:refresh`, this.orgSetting);
   }
 
   hasOrganisationAccount() {
-    return this.storage.has(this.orgSettingCacheKey);
+    return this.storage.has(this.orgSettingCacheKey as string);
   }
 
-  getOrganisationSetting() {
-    return this.storage.get(this.orgSettingCacheKey);
+  getOrganisationSettings() {
+    return this.storage.get(this.orgSettingCacheKey as string);
   }
 
-  cacheOrgSetting(orgSettings) {
-    this.orgSetting = orgSettings[0];
+  cacheOrgSetting(orgSettings: OrganisationSetting[]) {
+    this.orgSettings = orgSettings;
 
-    if (this.orgSetting) {
-      this.storage.set(this.orgSettingCacheKey, this.orgSetting, 1, "days");
+    if (this.orgSettings) {
+      this.storage.set(this.orgSettingCacheKey as string, this.orgSettings, 1, "days");
     }
   }
 }

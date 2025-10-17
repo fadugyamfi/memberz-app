@@ -1,37 +1,43 @@
 <div class="card">
   <div class="card-header b-l-primary">
-    <div class="row">
-      <div class="col-sm-6">
+    <div class="row d-flex align-items-center">
+      <div class="col-xl-6">
         <form [formGroup]="selectForm">
-          <div class="d-flex align-items-center">
-            <span class="fw-bold f-14">{{ 'Showing Birthdays For' | translate }}</span>
+          <div class="row d-flex align-items-center">
+            <span class="col-md fw-bold f-14">{{ 'Showing Birthdays For' | translate }}</span>
 
-            <app-select-month-control class="ms-3 form-control-sm" formControlName="month"></app-select-month-control>
+            <span class="col-md">
+              <app-select-month-control class="form-control-sm" formControlName="month"></app-select-month-control>
+            </span>
 
-            <app-select-membership-category-control class="ms-3 form-control-sm" formControlName="organisation_member_category_id">
-            </app-select-membership-category-control>
+            <span class="col-md">
+              <app-select-membership-category-control class="form-control-sm" formControlName="organisation_member_category_id">
+              </app-select-membership-category-control>
+            </span>
           </div>
         </form>
       </div>
       <!-- end of col -->
-      <div class="col-sm-6 text-end">
-        <div ngbDropdown class="d-inline-block m-r-10" placement="bottom">
+      <div class="col-xl-6 text-end">
+        <app-configure-automated-messages class="me-2"></app-configure-automated-messages>
+
+        <div ngbDropdown class="d-inline-block me-2" placement="bottom">
           <button class="btn btn-outline-primary" id="exportDropdown" ngbDropdownToggle>
-            <i class="fa fa-file-excel-o"></i> Export
+            <i class="fa fa-file-excel-o"></i> <span class="d-none d-md-inline ms-1">{{'Export' | translate }}</span>
           </button>
           <div ngbDropdownMenu aria-labelledby="exportDropdown">
             <button class="dropdown-item" (click)="exportToExcel()">
-              <i class="fa fa-file-text-o"></i> Export Page
+              <i class="fa fa-file-text-o"></i> {{'Export Page' | translate }}
             </button>
             <button class="dropdown-item" (click)="exportToExcel('all')">
-              <i class="fa fa-files-o"></i> Export All Pages
+              <i class="fa fa-files-o"></i> {{'Export All Pages' | translate }}
             </button>
           </div>
         </div>
 
         <button class="btn btn-outline-dark" ngxPrint printSectionId="content" [useExistingCss]="true"
           printTitle="Memberships">
-          <i class="fa fa-print"></i> Print
+          <i class="fa fa-print"></i> <span class="d-none d-md-inline ms-1">{{'Print' | translate }}</span>
         </button>
       </div>
     </div>
@@ -43,7 +49,7 @@
     @if (birthdays.length == 0) {
       <app-no-data-available [message]="'No Birthdays Found'"></app-no-data-available>
     }
-    <section id="content">
+    <section class="table-responsive" id="content">
       @if (birthdays.length > 0) {
         <table class="table table-bordered table-hover">
           <thead>

@@ -21,12 +21,17 @@ import { ViewProfileDirective } from '../../../directives/view-profile.directive
 import { ProfileImageComponent } from '../../profile-view/profile-image/profile-image.component';
 import { PaginationComponent } from '../../pagination/pagination.component';
 import { LoadingRotateDashedComponent } from '../../forms/loading-rotate-dashed/loading-rotate-dashed.component';
+import { ConfigureAutomatedMessagesComponent } from '../configure-automated-messages/configure-automated-messages.component';
 
 @Component({
     selector: 'app-view-birthdays',
     templateUrl: './view-birthdays.component.html',
     styleUrls: ['./view-birthdays.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, SelectMonthControlComponent, SelectMembershipCategoryControlComponent, NgbDropdownModule, NgxPrintDirective, NoDataAvailableComponent, ViewProfileDirective, ProfileImageComponent, PaginationComponent, LoadingRotateDashedComponent, AsyncPipe, DatePipe, TranslateModule]
+    imports: [
+      FormsModule, ReactiveFormsModule, SelectMonthControlComponent, SelectMembershipCategoryControlComponent, 
+      NgbDropdownModule, NgxPrintDirective, NoDataAvailableComponent, ViewProfileDirective, ProfileImageComponent, 
+      PaginationComponent, LoadingRotateDashedComponent, AsyncPipe, DatePipe, TranslateModule, ConfigureAutomatedMessagesComponent
+    ]
 })
 export class ViewBirthdaysComponent implements OnInit {
 

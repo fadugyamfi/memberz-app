@@ -1,19 +1,15 @@
-<div class="card">
-  <div class="card-header b-l-info">
-    <div class="row">
-      <div class="col">
-        <h6 class="font-weight-bold">Automated Birthday Message</h6>
-      </div>
-      <!-- end of col -->
+<!-- Trigger Button -->
+<button type="button" class="btn btn-primary" (click)="show()">
+  <i class="fa fa-cog"></i> <span class="d-none d-md-inline ms-1">{{ 'Configure Automated Birthday Message' | translate }}</span>
+</button>
 
-      <div class="col-3">
-
-      </div>
-      <!-- end of col -->
-    </div>
-    <!-- end of row -->
-  </div><!-- end of card-head -->
-  <div class="card-body chart-block">
+<!-- Modal Template -->
+<ng-template #configureModal let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ 'Automated Birthday Message' | translate }}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+  <div class="modal-body">
     <form (submit)="onSend($event)" [formGroup]="messageForm">
       <div class="form-group row">
         <label class="col-sm-3 col-form-label">{{ 'Old Message' | translate }}</label>
@@ -30,18 +26,23 @@
 
           <p class="m-t-10 small m-b-0">
             <span>{{ messages }} / 3 ({{ 480 - chars }} {{ 'Left' | translate }})</span>
-            <span class="pull-right"><i class="fa fa-info-circle"></i> {{ '160 Chars Per SMS Message' | translate
-              }}</span>
+            <span class="pull-right">
+              <i class="fa fa-info-circle"></i> {{ '160 Chars Per SMS Message' | translate }}
+            </span>
           </p>
         </div>
       </div><!-- end of form-group -->
-      <div class="form-group row">
-        <div class="col-sm-3"></div>
+
+      <div class="form-group row mt-3">
+        <label class="col-sm-3 col-form-label">{{ 'Time To Send' | translate }}</label>
         <div class="col-sm-9">
-          <button type="submit" class="btn btn-primary">{{ 'Send' | translate }}</button>
+          <input type="time" class="form-control" formControlName="timeToSendInput"/>
         </div>
       </div>
     </form>
-  </div><!-- end of card-body -->
-</div>
-<!-- end of card -->
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="onSend($event)">{{ 'Save Changes' | translate }}</button>
+    <button type="button" class="btn btn-outline-secondary" (click)="modal.close('Close click')">{{ 'Close' | translate }}</button>
+  </div>
+</ng-template>
