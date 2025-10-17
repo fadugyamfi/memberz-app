@@ -53,10 +53,10 @@
             <thead>
               <tr class="fw-semibold">
                 <td width="50%">{{ 'Name' | translate }}</td>
-                <td width="15%" class="text-start">{{ 'Subscription' | translate }}</td>
-                <td width="15%">{{ 'Status' | translate }}</td>
+                <td width="15%" class="text-center">{{ 'Subscription' | translate }}</td>
+                <td width="15%" class="text-center">{{ 'Status' | translate }}</td>
                 <!-- <td width="15%">{{ 'Expires' | translate }}</td> -->
-                <td>{{ 'Actions' | translate}}</td>
+                <td class="text-center">{{ 'Actions' | translate}}</td>
               </tr>
             </thead>
           </table>
@@ -66,7 +66,7 @@
 
     @for (organisation of organisations; track organisation) {
       <div class="card mb-3 shadow-sm">
-        <div class="card-body p-1">
+        <div class="card-body p-3">
           @if (dataAvailable()) {
             <table class="table table-borderless">
               <thead>
@@ -78,28 +78,32 @@
                       </div>
                       <div class="flex-grow-1">
                         <div>
-                          <a href="javascript:void(0)" class="fw-bold text-dark">{{ organisation.name }}</a>
+                          <a href="javascript:void(0)" class="f-16 fw-bold text-dark">{{ organisation.name }}</a>
                         </div>
                         <small class="text-muted f-13">{{ organisation?.organisation_type?.name }}</small>
                       </div>
                     </div>
                   </td>
-                  <td width="15%" valign="middle" class="text-start">
-                    <span class="f-14 fw-semibold text-blink">
+                  <td width="15%" valign="middle" class="text-center">
+                    <span class="f-16 fw-semibold text-blink mb-1">
                       {{ organisation?.active_subscription?.subscription_type?.description }}
                     </span>
-                    <div class="text-muted f-13">{{ (organisation.organisation_members_count || 0) | number }} Members</div>
+                    <div class="text-muted f-13">
+                      {{ (organisation.organisation_members_count || 0) | number }} {{ 'Members' | translate }}
+                    </div>
                   </td>
-                  <td width="15%" valign="middle">
-                <span class="f-14 fw-semibold" [ngClass]="{
-                  'text-danger': organisation?.active_subscription?.isExpired(),
-                  'text-success': !organisation?.active_subscription?.isExpired()
-                }">
+                  <td width="15%" valign="middle" class="text-center">
+
+                    <span class="f-13 fw-semibold badge rounded-pill mb-1" [ngClass]="{
+                        'badge-danger': organisation?.active_subscription?.isExpired(),
+                        'badge-success': !organisation?.active_subscription?.isExpired()
+                      }"
+                    >
                       {{ organisation?.active_subscription?.isExpired() ? 'Expired' : 'Active' }}
                     </span>
                     <div class="f-13">
                       @if (organisation?.active_subscription?.isExpired()) {
-                        <span class="text-danger">
+                        <span class="text-muted">
                           {{ organisation?.active_subscription?.expiresOn() }}
                         </span>
                       }
@@ -117,17 +121,17 @@
                     {{ organisation?.active_subscription?.expiresIn() }}
                   </span>
                 </td> -->
-                <td valign="middle" [noWrap]="true">
-                  <!-- <a href="#" class="fw-semibold text-primary" (click)="loadOrganisation(organisation)">
-                  <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
-                </a>
-                <span class="px-3">|</span> -->
-                <a href="javascript:void(0)" class="btn btn-sm px-2 btn-outline-info fw-semibold me-3" (click)="editorModal.show(organisation)">
-                  <i class="fa fa-fw fa-pencil"></i> {{'Edit' | translate}}
-                </a>
-                <a href="javascript:void(0)" class="btn btn-sm px-2 btn-outline-danger fw-semibold" (click)="deleteOrganisation(organisation)">
-                  <i class="fa fa-fw fa-trash-o"></i>
-                </a>
+                <td valign="middle" [noWrap]="true" class="text-center">
+                  <a href="javascript:void(0)" class="fw-semibold px-3 btn btn-outline-primary me-3" (click)="loadOrganisation(organisation)">
+                    <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
+                  </a>
+
+                  <a href="javascript:void(0)" class="px-2 btn btn-outline-primary fw-semibold border-0 me-2" (click)="editorModal.show(organisation)">
+                    <i class="fa fa-fw fa-edit"></i>
+                  </a>
+                  <a href="javascript:void(0)" class="px-2 btn btn-outline-danger fw-semibold border-0" (click)="deleteOrganisation(organisation)">
+                    <i class="fa fa-fw fa-trash-o"></i>
+                  </a>
                 <!-- <button class="btn btn-primary btn-pill btn-sm m-r-5" (click)="loadOrganisation(organisation)">
                 <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
               </button>

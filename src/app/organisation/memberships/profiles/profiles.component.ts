@@ -570,18 +570,6 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     modalRef.result.then(() => {}).catch(() => {});
   }
 
-  /**
-   * Opens the assign groups modal component
-   */
-  showAssignGroupsModal() {
-    const selectedMembers = this.getSelectedMembers();
-    if (!selectedMembers.length) { return; }
-    const modalRef = this.modalService.open(AssignGroupsModalComponent, { size: 'md' });
-    const instance: any = modalRef.componentInstance;
-    instance.selectedMembers = selectedMembers;
-    modalRef.result.then(() => {}).catch(() => {});
-  }
-
   toggleAdvanced() {
     this.showAdvanced = !this.showAdvanced;
   }

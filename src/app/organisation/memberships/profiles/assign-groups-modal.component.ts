@@ -3,6 +3,7 @@ import { CommonModule } from "@angular/common";
 import {
   UntypedFormGroup,
   UntypedFormControl,
+  UntypedFormArray,
   Validators,
   ReactiveFormsModule,
   FormsModule,
@@ -43,52 +44,88 @@ import { EventsService } from "../../../shared/services/events.service";
       </div>
 
       <div class="modal-body">
-        <div class="form-group mb-3">
-          <label class="col-12 col-form-label">{{
-            "Group Type" | translate
-          }}</label>
-          <div class="col-12">
-            <select
-              class="form-select"
-              formControlName="organisation_group_type_id"
-            >
-              <option value="">{{ "Select Group Type" | translate }}</option>
-              @for (type of groupTypeService.getItems(); track type.id) {
-              <option [value]="type.id">{{ type.name }}</option>
+        @for (groupTypeControl of groupTypeSelections.controls; track $index; let i = $index) {
+          <div class="card mb-2">
+            <div class="card-header px-3 py-2 d-flex justify-content-between align-items-center">
+              <h6 class="mb-0">{{ "Group Type " + (i + 1) | translate }}</h6>
+              @if (groupTypeSelections.controls.length > 1) {
+                <button 
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="removeGroupTypeSelection(i)"
+                >
+                  <i class="fa fa-trash"></i>
+                </button>
               }
-            </select>
-          </div>
-        </div>
+            </div>
+            <div class="card-body px-3 py-2">
 
-        @if (selectedGroupType) {
-            <div class="form-group mb-3">
-            <label class="col-12 col-form-label">
-                {{ "Select Group(s)" | translate }}
-            </label>
-            <div class="col-12">
-                <select class="form-select" formControlName="organisation_group_id">
-                @for (group of selectedGroupType.organisation_groups; track group.id) {
-                    <option [value]="group.id">{{ group.name }}</option>
-                }
-                </select>
+              <div class="form-group row" [formGroup]="groupTypeControl">
+                <div class="col">
+                  <label class="col-form-label">
+                    {{ "Group Type" | translate }}
+                  </label>
+                  <select
+                    class="form-select"
+                    formControlName="organisation_group_type_id"
+                  >
+                    <option value="">{{ "Select Group Type" | translate }}</option>
+                    @for (type of groupTypeService.getItems(); track type.id) {
+                      <option [value]="type.id">{{ type.name }}</option>
+                    }
+                  </select>
+                </div>
 
-                @if (form.get('organisation_group_id')?.touched && form.get('organisation_group_id')?.invalid) {
-                    <div class="text-danger mt-1">
+                @if (getSelectedGroupType(i)) {
+                  <div class="col">
+                    <label class="col-form-label">
+                      {{ "Select Group" | translate }}
+                    </label>
+                    <select 
+                      class="form-select" 
+                      formControlName="organisation_group_id"
+                    >
+                      @for (group of getSelectedGroupType(i)?.organisation_groups; track group.id) {
+                        <option [value]="group.id">{{ group.name }}</option>
+                      }
+                    </select>
+
+                    @if (groupTypeControl.get('organisation_group_id')?.touched && 
+                         groupTypeControl.get('organisation_group_id')?.invalid) {
+                      <div class="text-danger mt-1">
                         {{ "Please select at least one group" | translate }}
-                    </div>
+                      </div>
+                    }
+                  </div>
                 }
+              </div>
             </div>
-            </div>
-        } @if (selectedMembers?.length) {
-            <div class="alert alert-info mt-3">
-                {{ "You are assigning groups to" | translate }}
-                <strong>{{ selectedMembers.length }}</strong>
-                {{ "member(s)" | translate }}.
-            </div>
-        } @if (!selectedGroupType) {
-            <div class="alert alert-warning">
-                {{ "Please select a group type to see available groups" | translate }}
-            </div>
+          </div>
+        }
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm mb-3"
+          (click)="addGroupTypeSelection()"
+        >
+          <i class="fa fa-plus"></i> {{ "Add Another Group Type" | translate }}
+        </button>
+
+        @if (selectedMembers?.length) {
+          <div class="alert alert-info mt-3">
+            {{ "You are assigning groups to" | translate }}
+            <strong>{{ selectedMembers.length }}</strong>
+            {{ "member(s)" | translate }}.
+          </div>
+        }
+
+        @if (getTotalSelectedGroups() > 0) {
+          <div class="alert alert-success mt-3">
+            <strong>{{ getTotalSelectedGroups() }}</strong>
+            {{ "group(s) selected across" | translate }}
+            <strong>{{ getSelectedGroupTypesCount() }}</strong>
+            {{ "group type(s)" | translate }}
+          </div>
         }
       </div>
 
@@ -96,7 +133,7 @@ import { EventsService } from "../../../shared/services/events.service";
         <button
           type="submit"
           class="btn btn-primary"
-          [disabled]="form.invalid || !selectedGroupType"
+          [disabled]="form.invalid || getTotalSelectedGroups() === 0"
         >
           {{ "Assign Groups" | translate }}
         </button>
@@ -116,13 +153,12 @@ export class AssignGroupsModalComponent implements OnInit {
   @Input() selectedMembers: OrganisationMember[] = [];
 
   form: UntypedFormGroup = new UntypedFormGroup({
-    organisation_group_type_id: new UntypedFormControl("", [
-      Validators.required,
-    ]),
-    organisation_group_id: new UntypedFormControl("", [Validators.required]),
+    groupTypeSelections: new UntypedFormArray([]),
   });
 
-  selectedGroupType?: OrganisationGroupType;
+  get groupTypeSelections(): UntypedFormArray {
+    return this.form.get("groupTypeSelections") as UntypedFormArray;
+  }
 
   constructor(
     public activeModal: NgbActiveModal,
@@ -136,17 +172,60 @@ export class AssignGroupsModalComponent implements OnInit {
 
   ngOnInit() {
     this.setupEvents();
+    // Add initial group type selection
+    this.addGroupTypeSelection();
+  }
 
-    // Watch for group type changes to update available groups
-    this.form
+  addGroupTypeSelection() {
+    const groupTypeGroup = new UntypedFormGroup({
+      organisation_group_type_id: new UntypedFormControl("", [
+        Validators.required,
+      ]),
+      organisation_group_id: new UntypedFormControl("", [
+        Validators.required
+      ]),
+    });
+
+    // Watch for group type changes to reset group selection
+    groupTypeGroup
       .get("organisation_group_type_id")
       ?.valueChanges.subscribe((typeId) => {
-        this.selectedGroupType = this.groupTypeService
-          .getItems()
-          .find((type) => type.id == typeId);
-        // Reset group selection when type changes
-        this.form.get("organisation_group_ids")?.setValue('');
+        groupTypeGroup.get("organisation_group_ids")?.setValue([]);
       });
+
+    this.groupTypeSelections.push(groupTypeGroup);
+  }
+
+  removeGroupTypeSelection(index: number) {
+    if (this.groupTypeSelections.length > 1) {
+      this.groupTypeSelections.removeAt(index);
+    }
+  }
+
+  getSelectedGroupType(index: number): OrganisationGroupType | undefined {
+    const control = this.groupTypeSelections.at(index);
+    const typeId = control?.get("organisation_group_type_id")?.value;
+    if (!typeId) return undefined;
+    return this.groupTypeService
+      .getItems()
+      .find((type) => type.id == typeId);
+  }
+
+  getTotalSelectedGroups(): number {
+    let total = 0;
+    this.groupTypeSelections.controls.forEach((control) => {
+      const groupId = control.get("organisation_group_id")?.value || 0;
+      total += groupId ? 1 : 0;
+    });
+    return total;
+  }
+
+  getSelectedGroupTypesCount(): number {
+    return this.groupTypeSelections.controls.filter((control) => {
+      const typeId = control.get("organisation_group_type_id")?.value;
+      const groupId = control.get("organisation_group_id")?.value || 0;
+      return typeId && groupId;
+    }).length;
   }
 
   minLengthArray(min: number) {
@@ -171,12 +250,40 @@ export class AssignGroupsModalComponent implements OnInit {
       return;
     }
 
-    const selectedGroupId = this.form.value.organisation_group_id;
-    const groupNames =
-      this.selectedGroupType?.organisation_groups
-        ?.filter((g: OrganisationGroup) => g.id === selectedGroupId)
-        .map((g: OrganisationGroup) => g.name)
-        .join(", ") || "";
+    // Collect all selected groups with their type information
+    const allSelectedGroups: Array<{
+      typeId: number;
+      typeName: string;
+      groupId: number;
+      groupName: string;
+    }> = [];
+
+    this.groupTypeSelections.controls.forEach((control, index) => {
+      const groupType = this.getSelectedGroupType(index);
+      const groupId = control.get("organisation_group_id")?.value || 0;
+
+      if (groupType && groupId) {
+        const group = groupType.organisation_groups?.find((g: OrganisationGroup) => g.id == groupId);
+        
+        if (group) {
+          allSelectedGroups.push({
+            typeId: groupType.id!,
+            typeName: groupType.name,
+            groupId: group.id!,
+            groupName: group.name,
+          });
+        } 
+      }
+    });
+
+    if (allSelectedGroups.length === 0) {
+      return;
+    }
+
+    // Build group summary for confirmation dialog
+    const groupSummary = allSelectedGroups
+      .map((g) => `<li><strong>${g.typeName}</strong>: ${g.groupName}</li>`)
+      .join("");
 
     Swal.fire({
       title: this.translate.instant("Confirm Group Assignment"),
@@ -184,9 +291,9 @@ export class AssignGroupsModalComponent implements OnInit {
         this.translate.instant(
           "This action will assign the selected members to the following group(s):"
         ) +
-        "<br><br><strong>" +
-        groupNames +
-        "</strong><br><br>" +
+        "<br><br><ul style='text-align: left;'>" +
+        groupSummary +
+        "</ul><br>" +
         this.translate.instant("Are you sure you want to continue?"),
       icon: "warning",
       confirmButtonText: "Yes",
@@ -195,25 +302,35 @@ export class AssignGroupsModalComponent implements OnInit {
       cancelButtonText: "No",
     }).then((action) => {
       if (action.value) {
-        this.performGroupAssignment(selectedGroupId);
+        this.performGroupAssignment(allSelectedGroups);
       }
     });
   }
 
-  performGroupAssignment(groupId: number) {
-    // Create the update payload for each member
-    const organisation_id = this.organisationService.getActiveOrganisation()?.id;
+  performGroupAssignment(
+    selectedGroups: Array<{
+      typeId: number;
+      typeName: string;
+      groupId: number;
+      groupName: string;
+    }>
+  ) {
+    const organisation_id =
+      this.organisationService.getActiveOrganisation()?.id;
 
-    const updates = this.selectedMembers.map((member) => {
-      // Create new group assignments for selected groups
-      const newGroupAssignment = new OrganisationMemberGroup({
-        organisation_id: organisation_id,
-        organisation_member_id: member.id,
-        organisation_group_id: groupId,
-        organisation_group_type_id: this.selectedGroupType?.id
+    // Create group assignments for each member and each selected group
+    const updates: OrganisationMemberGroup[] = [];
+
+    this.selectedMembers.forEach((member) => {
+      selectedGroups.forEach((group) => {
+        const newGroupAssignment = new OrganisationMemberGroup({
+          organisation_id: organisation_id,
+          organisation_member_id: member.id,
+          organisation_group_id: group.groupId,
+          organisation_group_type_id: group.typeId,
+        });
+        updates.push(newGroupAssignment);
       });
-
-      return newGroupAssignment;
     });
 
     Swal.fire(
@@ -226,6 +343,9 @@ export class AssignGroupsModalComponent implements OnInit {
     this.organizationMemberGroupService.batchCreate(updates);
 
     this.form.reset();
+    // Re-add initial group type selection after reset
+    this.groupTypeSelections.clear();
+    this.addGroupTypeSelection();
     this.activeModal.close("assigned");
   }
 }

@@ -174,7 +174,7 @@ export class BulkActionsBarComponent implements OnInit, OnDestroy {
       return;
     }
     const modalRef = this.modalService.open(AssignGroupsModalComponent, {
-      size: "md",
+      size: "lg",
     });
     const instance: any = modalRef.componentInstance;
     instance.selectedMembers = this.selectedMembers;
