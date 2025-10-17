@@ -1,12 +1,12 @@
-import { Component, OnInit, Input, ElementRef, OnDestroy, output, viewChild } from '@angular/core';
-import { UntypedFormGroup, UntypedFormControl, Validators, FormControl, ValidationErrors, ValidatorFn, FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
+import { Component, OnInit, ElementRef, OnDestroy, output, viewChild } from '@angular/core';
+import { UntypedFormGroup, UntypedFormControl, Validators, ValidationErrors, ValidatorFn, FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { OrganisationTypeService } from '../../../../shared/services/api/organisation-type.service';
 import { OrganisationType } from '../../../../shared/model/api/organisation-type';
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
 import { Country } from '../../../../shared/model/api/country';
 import { CountryService } from '../../../../shared/services/api/country.service';
 import { Organisation } from '../../../../shared/model/api/organisation';
-import { NgbModal, NgbActiveModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { EventsService } from '../../../../shared/services/events.service';
 import { SubscriptionTypeService } from '../../../../shared/services/api/subscription-type.service';
 import { SubscriptionType } from '../../../../shared/model/api/subscription-type';
