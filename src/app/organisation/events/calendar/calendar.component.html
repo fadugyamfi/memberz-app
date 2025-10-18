@@ -1,1 +1,49 @@
-<p>Calendar View Coming Soon</p>
+<section class="d-flex align-items-stretch w-100">
+    <aside class="calendar-sidebar w-20 px-3 bg-white border-end">
+        <!-- Add Calendar Button -->
+        <section class="my-3 d-flex justify-content-end">
+            <a class="mb-3" href="javascript:void(0)" (click)="onAddCalendar()">
+                <i class="fa fa-plus"></i> {{ 'Add Calendar' | translate }}
+            </a>
+        </section>
+
+        <!-- List of Calendars selectable with checkboxes -->
+        <div class="mb-3">
+            <h6 class="text-muted text-uppercase f-14 mb-3">{{ 'Calendars' |  translate }}</h6>
+
+            @for (calendar of (calendars$ | async); track calendar) {
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" [id]="calendar.id" [(ngModel)]="calendar.selected"
+                        (change)="fetchCalendarEvents(calendar)" [style.backgroundColor]="calendar.color"
+                    >
+
+                    <label class="form-check-label" [for]="calendar.id">
+                        {{ calendar.name | translate }}
+                    </label>
+                </div>
+            }
+        </div>
+    </aside>
+
+    <section class="w-80 px-3">
+        <div class="card">
+            <div class="card-body">
+                <full-calendar [options]="calendarOptions"></full-calendar>
+            </div>
+        </div>
+    </section>
+</section>
+
+<!-- Add Calendar Modal Component -->
+<app-add-calendar-modal #addCalendarModal (calendarSaved)="onCalendarSaved()"></app-add-calendar-modal>
+
+<!-- Event Editor Modal Component -->
+<app-event-editor-modal #eventEditorModal (eventSaved)="onEventSaved()"></app-event-editor-modal>
+
+<!-- Event Detail Modal Component -->
+<app-event-detail-modal 
+    #eventDetailModal 
+    [event]="selectedEvent()"
+    (editEvent)="onEditEvent($event)"
+    (deleteEvent)="onDeleteEvent($event)">
+</app-event-detail-modal>

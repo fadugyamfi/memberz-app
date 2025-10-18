@@ -22,8 +22,8 @@ export class OrganisationEventService extends APIService<OrganisationEvent> {
 
   public getAttendees(event: OrganisationEvent, options = {}): Observable<OrganisationEventAttendee[]> {
     return this.get(`${this.url}/${event.id}/attendees`, options).pipe(
-      map(response => {
-        return response['data'].map(data => new OrganisationEventAttendee(data));
+      map((response: any) => {
+        return response['data'].map((data: any) => new OrganisationEventAttendee(data));
       })
     );
   }

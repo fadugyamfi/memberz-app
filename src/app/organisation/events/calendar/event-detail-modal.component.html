@@ -1,0 +1,91 @@
+<ng-template #eventDetailModal let-modal>
+    @if (event(); as evt) {
+        <div class="modal-header">
+            <h4 class="modal-title" id="modal-event-detail-title">
+                {{ evt.event_name }}
+            </h4>
+            <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()">
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <h6 class="text-muted">{{ 'Event Details' | translate }}</h6>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>{{ 'Start Date' | translate }}:</strong>
+                </div>
+                <div class="col-md-9">
+                    {{ evt.start_dt | date:'medium' }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <strong>{{ 'End Date' | translate }}:</strong>
+                </div>
+                <div class="col-md-9">
+                    {{ evt.end_dt | date:'medium' }}
+                </div>
+            </div>
+
+            @if (evt.all_day) {
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <span class="badge bg-info">{{ 'All Day Event' | translate }}</span>
+                    </div>
+                </div>
+            }
+
+            @if (evt.short_description) {
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>{{ 'Description' | translate }}:</strong>
+                        <p class="mt-2">{{ evt.short_description }}</p>
+                    </div>
+                </div>
+            }
+
+            @if (evt.long_description) {
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>{{ 'Details' | translate }}:</strong>
+                        <p class="mt-2" [innerHTML]="evt.long_description"></p>
+                    </div>
+                </div>
+            }
+
+            @if (evt.session_count && evt.session_count > 0) {
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>{{ 'Sessions' | translate }}:</strong> {{ evt.session_count }}
+                    </div>
+                </div>
+            }
+
+            @if (evt.attendee_count && evt.attendee_count > 0) {
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <strong>{{ 'Attendees' | translate }}:</strong> {{ evt.attendee_count }}
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-danger" (click)="onDelete()">
+                <i class="fa fa-trash"></i> {{ 'Delete' | translate }}
+            </button>
+            <button type="button" class="btn btn-primary" (click)="onEdit()">
+                <i class="fa fa-edit"></i> {{ 'Edit' | translate }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="closeModal()">
+                {{ 'Close' | translate }}
+            </button>
+        </div>
+    }
+</ng-template>

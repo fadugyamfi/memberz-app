@@ -1,0 +1,131 @@
+<ng-template #eventEditorModal let-modal>
+    <form (submit)="onSubmitEvent($event)" class="form form-horizontal theme-form" [formGroup]="eventForm">
+        <div class="modal-header">
+            <h4 class="modal-title" id="modal-event-editor-title">
+                {{ (isEditMode ? 'Edit Event' : 'Create New Event') | translate }}
+            </h4>
+            <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()">
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <div class="form-group row mb-3">
+                <label class="col-form-label col-sm-3">
+                    * {{ 'Event Name' | translate }}
+                </label>
+                <div class="col-sm-9">
+                    <input type="text" class="form-control" 
+                           [placeholder]="'Enter event name' | translate" 
+                           formControlName="event_name" 
+                           required />
+                    
+                    @if (eventForm.controls['event_name']?.errors?.['required'] && eventForm.controls['event_name']?.touched) {
+                        <div class="text-danger mt-1">
+                            {{ 'Event name is required' | translate }}
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-form-label col-sm-3">
+                    * {{ 'Calendar' | translate }}
+                </label>
+                <div class="col-sm-9">
+                    <select class="form-select" formControlName="organisation_calendar_id" required>
+                        <option value="">{{ 'Select Calendar' | translate }}</option>
+                        @for (calendar of (calendars$ | async); track calendar) {
+                            <option [value]="calendar.id">
+                                {{ calendar.name }}
+                            </option>
+                        }
+                    </select>
+                    
+                    @if (eventForm.controls['organisation_calendar_id']?.errors?.['required'] && eventForm.controls['organisation_calendar_id']?.touched) {
+                        <div class="text-danger mt-1">
+                            {{ 'Calendar is required' | translate }}
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-form-label col-sm-3">
+                    * {{ 'Start Date' | translate }}
+                </label>
+                <div class="col-sm-9">
+                    <input type="datetime-local" class="form-control" 
+                           formControlName="start_dt" 
+                           required />
+                    
+                    @if (eventForm.controls['start_dt']?.errors?.['required'] && eventForm.controls['start_dt']?.touched) {
+                        <div class="text-danger mt-1">
+                            {{ 'Start date is required' | translate }}
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-form-label col-sm-3">
+                    * {{ 'End Date' | translate }}
+                </label>
+                <div class="col-sm-9">
+                    <input type="datetime-local" class="form-control" 
+                           formControlName="end_dt" 
+                           required />
+                    
+                    @if (eventForm.controls['end_dt']?.errors?.['required'] && eventForm.controls['end_dt']?.touched) {
+                        <div class="text-danger mt-1">
+                            {{ 'End date is required' | translate }}
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <div class="col-sm-9 offset-sm-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" 
+                               id="all_day" 
+                               formControlName="all_day">
+                        <label class="form-check-label" for="all_day">
+                            {{ 'All Day Event' | translate }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-form-label col-sm-3">
+                    {{ 'Short Description' | translate }}
+                </label>
+                <div class="col-sm-9">
+                    <textarea class="form-control" rows="3"
+                           [placeholder]="'Enter short description' | translate" 
+                           formControlName="short_description"></textarea>
+                </div>
+            </div>
+
+            <div class="form-group row mb-3">
+                <label class="col-form-label col-sm-3">
+                    {{ 'Long Description' | translate }}
+                </label>
+                <div class="col-sm-9">
+                    <textarea class="form-control" rows="5"
+                           [placeholder]="'Enter detailed description' | translate" 
+                           formControlName="long_description"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="closeModal()">
+                {{ 'Cancel' | translate }}
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="eventForm.invalid">
+                <i class="fa fa-save"></i> {{ 'Save Event' | translate }}
+            </button>
+        </div>
+    </form>
+</ng-template>

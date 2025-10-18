@@ -1,0 +1,45 @@
+.w-20 {
+    width: 20%;
+}
+.w-80 {
+    width: 80%;
+}
+
+.calendar-sidebar {
+    min-height: 600px;
+    
+    .form-check-input:checked {
+        opacity: 1;
+    }
+}
+
+// FullCalendar customizations
+:host ::ng-deep {
+    .fc {
+        .fc-event {
+            cursor: pointer;
+            transition: opacity 0.2s;
+            
+            &:hover {
+                opacity: 0.8;
+            }
+        }
+        
+        .fc-daygrid-day {
+            cursor: pointer;
+            
+            &.fc-day-today {
+                background-color: rgba(55, 136, 216, 0.1) !important;
+            }
+        }
+        
+        .fc-button {
+            text-transform: capitalize;
+        }
+        
+        .fc-toolbar-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+    }
+}
