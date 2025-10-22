@@ -32,6 +32,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription[] = [];
   private _groupType: OrganisationGroupType;
   public groups: OrganisationGroup[] = [];
+  public isEditMode: boolean = false;
 
   public editorForm: UntypedFormGroup;
   readonly editorModal = viewChild<any>('editorModal');
@@ -60,7 +61,6 @@ export class GroupsComponent implements OnInit, OnDestroy {
     const sub = this.groupService.getAll({
       organisation_group_type_id: this.groupType?.id,
       count: ['organisationGroupMembers'].join(),
-      // contain: ['organisationGroupLeaders'].join(),
       sort: 'name:asc',
       limit,
       page
@@ -90,8 +90,13 @@ export class GroupsComponent implements OnInit, OnDestroy {
     return this._groupType;
   }
 
-  get leadersArray(): UntypedFormArray {
-    return (this.editorForm.controls.organisation_group_leaders as UntypedFormArray);
+  get groupsArray(): UntypedFormArray {
+    return (this.editorForm.controls.groups as UntypedFormArray);
+  }
+
+  getLeadersArray(groupIndex: number): UntypedFormArray {
+    const groupControl = this.groupsArray.at(groupIndex) as UntypedFormGroup;
+    return groupControl.controls.organisation_group_leaders as UntypedFormArray;
   }
 
   onPaginate(event: PageEvent) {
@@ -100,9 +105,16 @@ export class GroupsComponent implements OnInit, OnDestroy {
 
   setupEditorForm() {
     this.editorForm = new UntypedFormGroup({
+      organisation_group_type_id: new UntypedFormControl(this.groupType?.id, this.isEditMode ? [] : [Validators.required]),
+      groups: new UntypedFormArray([this.createGroupFormGroup()])
+    });
+  }
+
+  createGroupFormGroup() {
+    return new UntypedFormGroup({
       id: new UntypedFormControl(),
       organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
-      organisation_group_type_id: new UntypedFormControl(this.groupType?.id, [Validators.required]),
+      organisation_group_type_id: new UntypedFormControl(this.groupType?.id, this.isEditMode ? [Validators.required] : []),
       name: new UntypedFormControl('', Validators.required),
       organisation_group_leaders: new UntypedFormArray([this.createLeaderFormGroup()])
     });
@@ -117,41 +129,61 @@ export class GroupsComponent implements OnInit, OnDestroy {
     });
   }
 
-  addLeaderGroup() {
-    this.leadersArray.push(this.createLeaderFormGroup());
+  addGroup() {
+    this.groupsArray.push(this.createGroupFormGroup());
   }
 
-  removeLeaderGroup(index) {
-    this.leadersArray.removeAt(index);
+  removeGroup(index: number) {
+    this.groupsArray.removeAt(index);
+    
+    if (this.groupsArray.length === 0) {
+      this.addGroup();
+    }
+  }
 
-    if (this.leadersArray.length == 0) {
-      this.addLeaderGroup();
+  addLeaderGroup(groupIndex: number) {
+    const leadersArray = this.getLeadersArray(groupIndex);
+    leadersArray.push(this.createLeaderFormGroup());
+  }
+
+  removeLeaderGroup(groupIndex: number, leaderIndex: number) {
+    const leadersArray = this.getLeadersArray(groupIndex);
+    leadersArray.removeAt(leaderIndex);
+
+    if (leadersArray.length === 0) {
+      this.addLeaderGroup(groupIndex);
     }
   }
 
   /**
-   *
+   * Show editor modal for adding or editing groups
    */
   showEditorModal(group: OrganisationGroup | null = null) {
+    this.isEditMode = !!group;
     this.setupEditorForm();
 
     if (group) {
-      const groupData = Object.assign({}, group, {
-        leaders: group.organisation_group_leaders
-      });
+      // Edit mode - single group
+      const groupData = {
+        ...group,
+        organisation_group_type_id: group.organisation_group_type_id
+      };
 
-      for(let i = 1; i < group.organisation_group_leaders.length; i++) {
-        this.addLeaderGroup();
+      // Add additional leader form groups if needed
+      const leadersCount = group.organisation_group_leaders?.length || 0;
+      for (let i = 1; i < leadersCount; i++) {
+        this.addLeaderGroup(0);
       }
 
-      this.editorForm.patchValue(groupData);
+      // Patch the first (and only) group in edit mode
+      this.groupsArray.at(0).patchValue(groupData);
     }
 
     this.modalService.open(this.editorModal(), { size: 'lg' });
   }
 
   /**
-   *
+   * Handle form submission
    */
   onSubmit(e: Event) {
     e.preventDefault();
@@ -160,13 +192,24 @@ export class GroupsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const group = new OrganisationGroup(this.editorForm.value);
-
-    if (group.id) {
+    if (this.isEditMode) {
+      // Edit mode - update single group
+      const groupData = this.groupsArray.at(0).value;
+      groupData.organisation_group_type_id = groupData.organisation_group_type_id || this.editorForm.value.organisation_group_type_id;
+      const group = new OrganisationGroup(groupData);
       return this.groupService.update(group);
+    } else {
+      // Add mode - create multiple groups
+      const groupsData = this.groupsArray.value;
+      const groupTypeId = this.editorForm.value.organisation_group_type_id;
+      
+      // Create all groups
+      groupsData.forEach(groupData => {
+        groupData.organisation_group_type_id = groupTypeId;
+        const group = new OrganisationGroup(groupData);
+        this.groupService.create(group);
+      });
     }
-
-    return this.groupService.create(group);
   }
 
   /**

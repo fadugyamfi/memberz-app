@@ -2,17 +2,6 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 
-
-
-
-
-
-
-
-
-
-
-
 const routes: Routes = [
   {
     path: '',
@@ -109,6 +98,14 @@ const routes: Routes = [
           breadcrumb: 'Anniversaries'
         }
       },
+      // {
+      //   path: 'tags',
+      //   loadComponent: () => import('./anniversaries/anniversaries.component').then(m => m.AnniversariesComponent),
+      //   data: {
+      //     title: 'Membership Anniversaries',
+      //     breadcrumb: 'Anniversaries'
+      //   }
+      // },
       {
         path: 'registration-forms',
         loadComponent: () => import('./registration-forms/registration-forms.component').then(m => m.RegistrationFormsComponent),

@@ -67,71 +67,131 @@
 <ng-template #editorModal let-modal>
   <form (submit)="onSubmit($event)" class="form form-horizontal theme-form" [formGroup]="editorForm">
     <div class="modal-header">
-      <h5 class="modal-title" id="modal-basic-title">{{'Group Editor' | translate}}</h5>
-      <!-- <p>Search your membership database and find members by any of the parameters below</p> -->
+      <h5 class="modal-title" id="modal-basic-title">
+        @if (isEditMode) {
+          {{'Group Editor' | translate}}
+        } @else {
+          {{'Add Groups' | translate}}
+        }
+      </h5>
       <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-
       </button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
 
-      <div class="form-group row">
-        <label class="col-sm-2 col-form-label">{{ 'Group Type' | translate}}</label>
-        <div class="col-sm-10">
-          <select class="form-select" formControlName="organisation_group_type_id">
-            <option value="">{{ 'Select Group Type' | translate }}</option>
-            @for (groupType of groupTypeService.getItems(); track groupType) {
-              <option [value]="groupType.id">{{ groupType.name }}
-              </option>
+      <!-- Group Type Selection (shown only in add mode) -->
+      @if (!isEditMode) {
+        <div class="form-group row mb-3">
+          <label class="col-sm-2 col-form-label">{{ 'Group Type' | translate}}</label>
+          <div class="col-sm-10">
+            <select class="form-select" formControlName="organisation_group_type_id">
+              <option value="">{{ 'Select Group Type' | translate }}</option>
+              @for (groupType of groupTypeService.getItems(); track groupType) {
+                <option [value]="groupType.id">{{ groupType.name }}</option>
+              }
+            </select>
+            @if (editorForm.controls.organisation_group_type_id?.errors?.required) {
+              <div class="messages text-danger">
+                <p class="m-b-0 m-t-5">{{'Group Type Required' | translate}}</p>
+              </div>
             }
-          </select>
-
-          @if (editorForm.controls.organisation_group_type_id?.errors?.required) {
-            <div class="messages text-danger">
-              <p class="m-b-0 m-t-5">{{'Group Type Required' | translate}}</p>
-            </div>
-          }
+          </div>
         </div>
-      </div>
+      }
 
-      <div class="form-group row">
-        <label class="col-sm-2 col-form-label">{{ 'Name' | translate}}</label>
-        <div class="col-sm-10">
-          <input type="text" class="form-control" placeholder="e.g. Default" formControlName="name" />
-          @if (editorForm.controls.name?.errors?.required) {
-            <div class="messages text-danger">
-              <p class="m-b-0 m-t-5">{{'Name Required' | translate}}</p>
+      <!-- Groups Array -->
+      <div formArrayName="groups">
+        @for (groupControl of groupsArray.controls; track groupControl; let i = $index) {
+          <div class="border rounded p-3 mb-3" [formGroup]="groupControl" style="border: 2px solid #e9ecef;">
+            
+            <!-- Group Header -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="mb-0 text-primary">
+                @if (isEditMode) {
+                  {{ 'Group Details' | translate }}
+                } @else {
+                  {{ 'Group' | translate }} {{ i + 1 }}
+                }
+              </h6>
+              @if (!isEditMode && groupsArray.length > 1) {
+                <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeGroup(i)">
+                  <i class="fa fa-trash"></i>
+                </button>
+              }
             </div>
-          }
-        </div>
-      </div>
 
-      <div class="form-group row">
-        <label class="col-sm-2 col-form-label">{{ 'Leaders' | translate}}</label>
-        <div class="col-sm-9" formArrayName="organisation_group_leaders">
-          @for (leaderGroup of leadersArray.controls; track leaderGroup; let i = $index) {
-            <div class="form-group row" [formGroup]="leaderGroup">
-              <div class="col-6">
-                <app-member-control formControlName="organisation_member_id" [returnMembershipId]="true"></app-member-control>
+            <!-- Group Type (for edit mode) -->
+            @if (isEditMode) {
+              <div class="form-group row mb-3">
+                <label class="col-sm-3 col-form-label">{{ 'Group Type' | translate}}</label>
+                <div class="col-sm-9">
+                  <select class="form-select" formControlName="organisation_group_type_id">
+                    <option value="">{{ 'Select Group Type' | translate }}</option>
+                    @for (groupType of groupTypeService.getItems(); track groupType) {
+                      <option [value]="groupType.id">{{ groupType.name }}</option>
+                    }
+                  </select>
+                  @if (groupControl.controls['organisation_group_type_id']?.errors?.required) {
+                    <div class="messages text-danger">
+                      <p class="m-b-0 m-t-5">{{'Group Type Required' | translate}}</p>
+                    </div>
+                  }
+                </div>
               </div>
-              <div class="col-4">
-                <input type="text" class="form-control" formControlName="role" placeholder="{{ 'Role' | translate }}" />
+            }
+
+            <!-- Group Name -->
+            <div class="form-group row mb-3">
+              <label class="col-sm-3 col-form-label">{{ 'Name' | translate}}</label>
+              <div class="col-sm-9">
+                <input type="text" class="form-control" placeholder="e.g. Default" formControlName="name" />
+                @if (groupControl.controls['name']?.errors?.required) {
+                  <div class="messages text-danger">
+                    <p class="m-b-0 m-t-5">{{'Name Required' | translate}}</p>
+                  </div>
+                }
               </div>
-              <div class="col-2">
-                <button type="button" class="btn btn-danger btn-sm pe-3 ps-3" (click)="removeLeaderGroup(i)">
-                  <i class="fa fa-trash-o me-0"></i>
+            </div>
+
+            <!-- Group Leaders -->
+            <div class="form-group row">
+              <label class="col-sm-3 col-form-label">{{ 'Leaders' | translate}}</label>
+              <div class="col-sm-8" formArrayName="organisation_group_leaders">
+                @for (leaderGroup of getLeadersArray(i).controls; track leaderGroup; let j = $index) {
+                  <div class="form-group row mb-2" [formGroup]="leaderGroup">
+                    <div class="col-6">
+                      <app-member-control formControlName="organisation_member_id" [returnMembershipId]="true"></app-member-control>
+                    </div>
+                    <div class="col-4">
+                      <input type="text" class="form-control" formControlName="role" placeholder="{{ 'Role' | translate }}" />
+                    </div>
+                    <div class="col-2">
+                      <button type="button" class="btn btn-danger btn-sm pe-3 ps-3" (click)="removeLeaderGroup(i, j)">
+                        <i class="fa fa-trash-o me-0"></i>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="col-sm-1 text-end">
+                <button type="button" class="btn btn-primary btn-sm add-leader-btn px-3" (click)="addLeaderGroup(i)">
+                  <i class="fa fa-plus me-0"></i>
                 </button>
               </div>
             </div>
-          }
 
-        </div>
-        <div class="col-sm-1 text-end">
-          <button type="button" class="btn btn-primary btn-sm add-leader-btn px-3 me-3" (click)="addLeaderGroup()">
-            <i class="fa fa-plus me-0"></i>
+          </div>
+        }
+      </div>
+
+      <!-- Add Another Group Button (only in add mode) -->
+      @if (!isEditMode) {
+        <div class="text-center mb-3">
+          <button type="button" class="btn btn-outline-primary" (click)="addGroup()">
+            <i class="fa fa-plus"></i> {{ 'Add Another Group' | translate }}
           </button>
         </div>
-      </div>
+      }
 
     </div>
 
@@ -139,12 +199,19 @@
       @if (groupService?.saving) {
         <span class="m-r-20"><i class="fa fa-spin fa-circle-o-notch"></i>
         {{'Saving' | translate}}...
-      </span>
-    }
+        </span>
+      }
 
-    <button type="submit" class="btn btn-primary">{{'Save Changes' | translate}}</button>
-    <button type="button" class="btn btn-outline-danger"
-    (click)="modal.close('Save click')">{{'Cancel' | translate}}</button>
-  </div>
-</form>
+      <button type="submit" class="btn btn-primary">
+        @if (isEditMode) {
+          {{'Save Changes' | translate}}
+        } @else {
+          {{'Create Groups' | translate}}
+        }
+      </button>
+      <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">
+        {{'Cancel' | translate}}
+      </button>
+    </div>
+  </form>
 </ng-template>
