@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { AddCalendarModalComponent } from './add-calendar-modal.component';
 import { EventEditorModalComponent } from './event-editor-modal.component';
 import { EventDetailModalComponent } from './event-detail-modal.component';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
     selector: 'app-calendar',
@@ -27,7 +28,8 @@ import { EventDetailModalComponent } from './event-detail-modal.component';
         FormsModule, 
         AddCalendarModalComponent,
         EventEditorModalComponent,
-        EventDetailModalComponent
+        EventDetailModalComponent,
+        NgbDropdownModule
     ],
     standalone: true
 })
@@ -141,7 +143,8 @@ export class CalendarComponent implements OnInit {
         organisation_calendar_id: calendar.id,
         sort: 'latest',
         start_dt_gte: this.formatDate(dateRange.start),
-        start_dt_lte: this.formatDate(dateRange.end)
+        start_dt_lte: this.formatDate(dateRange.end),
+        contain: ['sessions'].join(',')
       };
 
       this.eventsService.getAll(params).subscribe((events: OrganisationEvent[]) => {
@@ -231,6 +234,25 @@ export class CalendarComponent implements OnInit {
     const modal = this.addCalendarModal();
     if (modal) {
       modal.open();
+    }
+  }
+
+  onEditCalendar(calendar: OrganisationCalendar): void {
+    const modal = this.addCalendarModal();
+    if (modal) {
+      modal.open(calendar);
+    }
+  }
+
+  onDeleteCalendar(calendar: OrganisationCalendar): void {
+    if (calendar.id && confirm(`Are you sure you want to delete the calendar "${calendar.name}"?`)) {
+      this.calendarService.remove(calendar);
+      // Remove from selected calendars if it was selected
+      const selected = this.selectedCalendars().filter(c => c.id !== calendar.id);
+      this.selectedCalendars.set(selected);
+      this.allEvents.delete(calendar.id);
+      this.updateCalendarEvents();
+      this.fetchCalendars();
     }
   }
 

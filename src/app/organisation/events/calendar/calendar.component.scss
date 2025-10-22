@@ -6,10 +6,67 @@
 }
 
 .calendar-sidebar {
-    min-height: 600px;
+    // min-height: 600px;
     
     .form-check-input:checked {
         opacity: 1;
+    }
+
+    .calendar-item {
+        transition: background-color 0.2s ease, box-shadow 0.2s ease;
+        position: relative;
+        
+        &:hover {
+            background-color: rgba(0, 0, 0, 0.03);
+            
+            .calendar-menu-btn {
+                opacity: 1;
+            }
+        }
+
+        .calendar-color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .calendar-menu-btn {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            line-height: 1;
+            padding: 0.25rem 0.5rem;
+            
+            &:hover {
+                background-color: rgba(0, 0, 0, 0.05);
+                border-radius: 4px;
+            }
+
+            &:focus {
+                opacity: 1;
+                box-shadow: none;
+            }
+            
+            i {
+                font-size: 14px;
+            }
+        }
+
+        // Keep menu button visible when dropdown is open
+        &:has(.dropdown.show) .calendar-menu-btn {
+            opacity: 1;
+        }
+    }
+
+    .form-check {
+        margin-bottom: 0;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        user-select: none;
+        margin-bottom: 0;
     }
 }
 

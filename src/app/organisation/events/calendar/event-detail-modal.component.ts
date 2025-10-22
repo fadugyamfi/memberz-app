@@ -28,7 +28,9 @@ export class EventDetailModalComponent implements OnInit {
   }
 
   open(event: OrganisationEvent): void {
-    this.modalRef = this.modalService.open(this.eventDetailModal(), { size: 'lg', backdrop: 'static' });
+    this.modalRef = this.modalService.open(this.eventDetailModal(), { 
+      size: 'lg', backdrop: 'static' 
+    });
   }
 
   onEdit(): void {
