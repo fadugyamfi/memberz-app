@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, RouterStateSnapshot, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../services/api/auth.service';
-import Swal from 'sweetalert2';
 import { OrganisationService } from '../services/api/organisation.service';
 
 @Injectable({
@@ -10,7 +9,6 @@ import { OrganisationService } from '../services/api/organisation.service';
 })
 export class ActiveSubscriptionGuard  {
     constructor(
-      private authService: AuthService,
       private router: Router,
       private organisationService: OrganisationService
     ) { }
@@ -21,6 +19,12 @@ export class ActiveSubscriptionGuard  {
     ): Observable<boolean> | Promise<boolean> | boolean {
 
       const organisation = this.organisationService.getActiveOrganisation();
+
+      if( !organisation || !organisation.active_subscription ) {
+        this.router.navigate(['/']);
+        return false;
+      }
+
       const activeSubscription = organisation.active_subscription;
 
       if (activeSubscription.isExpired()) {
