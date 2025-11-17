@@ -9,17 +9,21 @@ import { DatePipe } from '@angular/common';
 import { PaginationComponent } from '../../pagination/pagination.component';
 import { SmsMessengerComponent } from '../../messaging/sms-messenger/sms-messenger.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
     selector: 'app-profile-sms-messages',
     templateUrl: './profile-sms-messages.component.html',
     styleUrls: ['./profile-sms-messages.component.scss'],
-    imports: [PaginationComponent, SmsMessengerComponent, DatePipe, TranslateModule]
+    imports: [
+      PaginationComponent, SmsMessengerComponent, DatePipe, 
+      TranslateModule, NgbDropdownModule
+    ]
 })
 export class ProfileSmsMessagesComponent implements OnInit {
 
-  public mbsp: OrganisationMember;
-  public sent_status = null;
+  public mbsp!: OrganisationMember;
+  public sent_status: number | null = null;
 
   constructor(
     public messageService: SmsAccountMessageService,
@@ -58,7 +62,7 @@ export class ProfileSmsMessagesComponent implements OnInit {
       return;
     }
 
-    const params = {
+    const params: any = {
       page,
       limit,
       sort: 'latest',
@@ -81,4 +85,17 @@ export class ProfileSmsMessagesComponent implements OnInit {
     this.sent_status = status;
     this.loadMessages();
   }
+
+  getSelectedStatusText() {
+    switch (this.sent_status) {
+      case 1:
+        return 'Sent';
+      case 0:
+        return 'Pending';
+      case -1:
+        return 'Failed';
+      default:
+        return 'All';
+    }
+  } 
 }

@@ -1,18 +1,18 @@
 <div class="card">
   <div class="card-header b-l-info">
     <div class="row">
-      <div class="col">
+      <div class="col-12 col-md mb-2 mb-md-0">
         <h5 class="chart-title">{{ "Category Breakdown" | translate }}</h5>
       </div>
       <!-- end of col -->
-      <div class="col-auto">
+      <div class="col-6 col-md-auto">
         <app-select-year-control
           [(ngModel)]="yearValue"
           (selectedYearEvent)="searchByYear($event)"
         ></app-select-year-control>
       </div>
       <!-- end of col -->
-      <div class="col-3">
+      <div class="col-6 col-md-3">
         <app-select-month-control
           [(ngModel)]="monthValue"
           (selectedMonthEvent)="searchByMonth($event)"

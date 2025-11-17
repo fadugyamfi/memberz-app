@@ -1,45 +1,12 @@
 <div class="row">
-
-  <div class="col-xl-3 col-sm-6">
-    <div class="card" [ngClass]="planStatusIndicator()">
-      <div class="card-body">
-        <div class="d-flex chart-university">
-          <div class="flex-grow-1">
-            <h3 class="mb-0">
-              <app-feather-icons [icon]="'credit-card'" class="me-2"></app-feather-icons>
-              {{ organisation.active_subscription.subscription_type.description }}
-            </h3>
-
-            <div class="f-12 mt-1 d-flex justify-content-between">
-              <span [ngClass]="planStatusTextIndicator()" class="me-4">{{ organisation.active_subscription.expiresIn() }}</span>
-
-              <div class="btn-group">
-                @if (hasValidInvoice() && !subscriptionPaid()) {
-                  <button class="btn btn-air-success btn-success btn-xs px-2 py-1" (click)="paySubscription()">
-                    <i class="fa fa-credit-card"></i> {{'Pay Now' | translate}}
-                  </button>
-                }
-
-                @if (subscriptionPaid() && (subscriptionExpired() || subscriptionExpiring())) {
-                  <button class="btn btn-air-success btn-success btn-xs px-2 py-1" (click)="renewSubscription()">
-                    <i class="fa fa-recycle"></i> {{'Renew' | translate}}
-                  </button>
-                }
-
-                @if (canUpgrade()) {
-                  <button class="btn btn-secondary btn-air-secondary btn-xs px-2 py-1" (click)="upgradeSubscription()">
-                    <i class="fa fa-upload"></i> {{'Upgrade' | translate}}
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+  <div class="col-12">
+    <app-subscription-status [organisation]="organisation"></app-subscription-status>
   </div>
+</div>
 
-  <div class="col-xl-3 col-sm-6">
+<div class="row statistics-cards">
+
+  <div class="col-xl-4 col-sm-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex chart-university">
@@ -51,7 +18,8 @@
             <p>{{ 'SMS Credit Balance' | translate }}</p>
           </div>
           <div class="flex-shrink-0 small-bar">
-            <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration" [events]="chart4.events">
+            <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration"
+              [events]="chart4.events">
             </x-chartist>
           </div>
         </div>
@@ -59,7 +27,7 @@
     </div>
   </div>
 
-  <div class="col-xl-3 col-sm-6">
+  <div class="col-xl-4 col-sm-4">
     <div class="card">
       <div class="card-body">
         <div class="d-flex chart-university">
@@ -80,7 +48,8 @@
             <p>{{ 'Total Income' | translate }} {{ currentYear }}</p>
           </div>
           <div class="flex-shrink-0 small-bar">
-            <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration" [events]="chart4.events">
+            <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration"
+              [events]="chart4.events">
             </x-chartist>
           </div>
         </div>
@@ -88,7 +57,7 @@
     </div>
   </div>
 
-  <div class="col-xl-3 col-sm-6">
+  <div class="col-xl-4 col-sm-4">
     <div class="card" style="cursor: pointer;">
       <div class="card-body">
         <div class="d-flex chart-university">
@@ -99,7 +68,7 @@
                 <span class="counter" [CountTo]="response?.count" [from]="0" [duration]="2"></span>
               </h3>
             } @else {
-              <h3 class="mb-0"> 
+              <h3 class="mb-0">
                 <app-feather-icons [icon]="'edit-3'" class="me-2"></app-feather-icons>
                 <span class="counter ms-2" [CountTo]="0" [from]="0" [duration]="2"></span>
               </h3>
@@ -108,18 +77,21 @@
               <p class="mb-0">{{ 'Pending Approvals' | translate }}</p>
 
               @if( (unapprovedMemberships$ | async)?.count > 0 ) {
-                <button class="btn btn-secondary btn-air-secondary btn-xs ps-2 pe-2" (click)="navigateToPendingApprovals()">
+                <button class="btn btn-secondary btn-air-secondary btn-xs ps-2 pe-2"
+                  (click)="navigateToPendingApprovals()">
                   <i class="fa fa-list"></i> {{'View' | translate}}
                 </button>
               }
             </div>
-          <div class="flex-shrink-0 small-bar">
-            <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration" [events]="chart4.events">
-            </x-chartist>
+            <div class="flex-shrink-0 small-bar">
+              <x-chartist class="ct-small-left flot-chart-container" [configuration]="configuration"
+                [events]="chart4.events">
+              </x-chartist>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
-
 </div>
+

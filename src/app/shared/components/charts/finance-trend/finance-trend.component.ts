@@ -25,8 +25,8 @@ export class FinanceTrendComponent implements OnInit {
   readonly title = input('Income Trend');
 
   private monthObjLabels = chartData.monthObjLabels;
-  public labels = [];
-  private months = [];
+  public labels: string[] = [];
+  private months: number[] = [];
 
   // lineGraph Chart
   public lineGraphOptions = chartData.lineGraphOptions;
@@ -35,11 +35,11 @@ export class FinanceTrendComponent implements OnInit {
 
 
   public chartData: ChartDataset[] = [];
-  public currencyCodes = [];
+  public currencyCodes: string[] = [];
   public showChart = true;
-  public yearValue: number = null;
+  public yearValue: number | null = null;
 
-  public chartForm: UntypedFormGroup;
+  public chartForm!: UntypedFormGroup;
 
   constructor(
     public reportService: FinanceDashboardService,
@@ -62,11 +62,11 @@ export class FinanceTrendComponent implements OnInit {
     })
   }
 
-  fetchData(year: number, contribution_type_id: number = null) {
+  fetchData(year: number, contribution_type_id: number | null = null) {
     this.showChart = false;
 
-    this.reportService.getTrendReport(year, contribution_type_id).subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getTrendReport(year, contribution_type_id).subscribe((data: object) => {
+      this.processChartData(data as any[]);
     });
   }
 
@@ -78,9 +78,9 @@ export class FinanceTrendComponent implements OnInit {
       return this.showChart = true;
     }
 
-    let currencyCodesSet = new Set;
-    let labelsSet = new Set;
-    let monthsSets = new Set;
+    let currencyCodesSet = new Set<string>();
+    let labelsSet: Set<string> = new Set();
+    let monthsSets = new Set<number>();
 
     /** Populate trend currencies array with unique currency code */
     for (const contribution of data) {
@@ -89,7 +89,7 @@ export class FinanceTrendComponent implements OnInit {
       monthsSets.add(contribution.month);
     }
 
-    this.currencyCodes = Array.from(currencyCodesSet);
+    this.currencyCodes = Array.from(currencyCodesSet) as string[];
     this.labels = Array.from(labelsSet);
     this.months = Array.from(monthsSets);
 
@@ -120,7 +120,7 @@ export class FinanceTrendComponent implements OnInit {
       }
 
       this.chartData.push({
-        data: dataset,
+        data: dataset.map(value => parseFloat(value)),
         label: currencyCode,
         tension: 0.4
         // ...this.lineGraphColors[0]

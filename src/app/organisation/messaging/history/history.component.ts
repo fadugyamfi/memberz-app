@@ -4,7 +4,7 @@ import { SmsAccountMessageService } from '../../../shared/services/api/sms-accou
 import { SmsAccountMessage } from '../../../shared/model/api/sms-account-message';
 import { PageEvent, PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { UntypedFormGroup, UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbDropdownModule, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { SmsAccountService } from '../../../shared/services/api/sms-account.service';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
 import { SmsAccount } from '../../../shared/model/api/sms-account';
@@ -22,7 +22,11 @@ import { SmsMessengerComponent } from '../../../shared/components/messaging/sms-
     templateUrl: './history.component.html',
     styleUrls: ['./history.component.scss'],
     encapsulation: ViewEncapsulation.None,
-    imports: [NgClass, AvatarModule, ViewProfileDirective, PaginationComponent, FormsModule, ReactiveFormsModule, MemberControlComponent, SmsMessengerComponent, DatePipe, TranslateModule]
+    imports: [
+      NgClass, AvatarModule, ViewProfileDirective, PaginationComponent, FormsModule, 
+      ReactiveFormsModule, MemberControlComponent, SmsMessengerComponent, DatePipe, 
+      TranslateModule, NgbDropdownModule
+    ]
 })
 export class HistoryComponent implements OnInit {
 
@@ -31,8 +35,8 @@ export class HistoryComponent implements OnInit {
 
   public messages: SmsAccountMessage[] = [];
   public filtered = 'all';
-  public searchForm: UntypedFormGroup;
-  public orgSmsAccount: SmsAccount;
+  public searchForm!: UntypedFormGroup;
+  public orgSmsAccount!: SmsAccount;
 
   constructor(
     public events: EventsService,
@@ -66,7 +70,7 @@ export class HistoryComponent implements OnInit {
   }
 
   setupEventListeners() {
-    this.events.on('SmsAccountMessage:created', (message) => {
+    this.events.on('SmsAccountMessage:created', (message: SmsAccountMessage) => {
       this.messages.unshift(message);
     });
   }
@@ -147,7 +151,7 @@ export class HistoryComponent implements OnInit {
     this.modalService.open(this.searchModal(), { size: 'lg' });
   }
 
-  onSearch(e) {
+  onSearch() {
     this.modalService.dismissAll();
     this.loadMessageHistory();
   }
@@ -162,4 +166,10 @@ export class HistoryComponent implements OnInit {
     }
   }
 
+  getSelectedStatusText() {
+    return this.filtered === 'all' ? 'All' :
+           this.filtered === 'success' ? 'Success' :
+           this.filtered === 'pending' ? 'Pending' :
+           this.filtered === 'failed' ? 'Failed' : '';
+  } 
 }

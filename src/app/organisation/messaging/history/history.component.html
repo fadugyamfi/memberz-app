@@ -1,8 +1,9 @@
 <div class="card">
   <div class="card-header">
     <div class="row">
-      <div class="col-md-6">
-        <div class="btn-group btn-sm">
+      <div class="col-6">
+        <!-- Desktop filter buttons -->
+        <div class="btn-group btn-sm d-none d-md-flex">
           <button class="btn btn-sm btn-outline-secondary" [ngClass]="isActiveIf('all')"
           (click)="setSentStatusFilter('all')">{{'All' | translate}}</button>
           <button class="btn btn-sm btn-outline-success" [ngClass]="isActiveIf('success')"
@@ -12,16 +13,34 @@
           <button class="btn btn-sm btn-outline-danger" [ngClass]="isActiveIf('failed')"
           (click)="setSentStatusFilter('failed')">{{'Failed' | translate}}</button>
         </div>
+
+        <!-- Mobile filter dropdown -->
+        <div class="dropdown d-md-none" ngbDropdown>
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+            ngbDropdownToggle type="button" data-bs-toggle="dropdown" aria-expanded="false"
+          >
+            <i class="fa fa-filter"></i>
+            {{ getSelectedStatusText() | translate}}
+          </button>
+          <ul class="dropdown-menu" ngbDropdownMenu>
+            <li><a class="dropdown-item" (click)="setSentStatusFilter('all')">{{'All' | translate}}</a></li>
+            <li><a class="dropdown-item" (click)="setSentStatusFilter('success')">{{'Success' | translate}}</a></li>
+            <li><a class="dropdown-item" (click)="setSentStatusFilter('pending')">{{'Pending' | translate}}</a></li>
+            <li><a class="dropdown-item" (click)="setSentStatusFilter('failed')">{{'Failed' | translate}}</a></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="col-md-6 text-end">
+      <div class="col-6 text-end">
 
         <button class="btn btn-secondary btn-sm m-r-10" (click)="smsMessenger.show()">
-          <i class="fa fa-envelope"></i> {{'Send Message' | translate}}
+          <i class="fa fa-envelope"></i> 
+          <span class="d-none d-sm-inline ms-1">{{'Send Message' | translate}}</span>
         </button>
 
         <button class="btn btn-primary btn-sm" (click)="showSearchModal()">
-          <i class="fa fa-search"></i> {{'Find Messages' | translate}}
+          <i class="fa fa-search"></i>
+          <span class="d-none d-sm-inline ms-1">{{'Find Messages' | translate}}</span>
         </button>
       </div>
     </div>

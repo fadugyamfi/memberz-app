@@ -22,3 +22,10 @@
     top: -10px;
   }
 }
+
+// on mobile, reduce card-body padding to 15px
+@media (max-width: 768px) {
+  .card-body {
+    padding: 30px 15px;
+  }
+}

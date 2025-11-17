@@ -9,18 +9,19 @@ import { OrganisationService } from '../../../shared/services/api/organisation.s
 import { SmsAccountService } from '../../../shared/services/api/sms-account.service';
 import * as chartData from './../../../shared/data/dashboard/university';
 import { Configuration, ChartistModule } from 'ng-chartist';
-import { NgClass, AsyncPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { FeatherIconsComponent } from '../../../shared/components/feather-icons/feather-icons.component';
 import { CountToDirective } from '../../../shared/directives/count-to.directive';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
+import { SubscriptionStatusComponent } from '../subscription-status/subscription-status.component';
 
 @Component({
     selector: 'app-general-statistics',
     templateUrl: './general-statistics.component.html',
     styleUrls: ['./general-statistics.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgClass, FeatherIconsComponent, CountToDirective, ChartistModule, AsyncPipe, TranslateModule]
+    imports: [FeatherIconsComponent, CountToDirective, ChartistModule, AsyncPipe, TranslateModule, SubscriptionStatusComponent]
 })
 export class GeneralStatisticsComponent implements OnInit {
 
@@ -66,68 +67,6 @@ export class GeneralStatisticsComponent implements OnInit {
 
   fetchContributionSummary() {
     this.contributionSummary$ = this.contributionService.getSummary({ year: this.currentYear });
-  }
-
-  planStatusIndicator() {
-    const showBorder =
-       this.organisation?.active_subscription?.isExpired() ||
-       this.organisation?.active_subscription?.isExpiring() ||
-      ! this.organisation?.active_subscription?.invoicePaid();
-
-    return {
-      'border-start': showBorder,
-      'border-5': showBorder,
-      'border-danger':  this.organisation?.active_subscription?.isExpired(),
-      'border-warning':  this.organisation?.active_subscription?.isExpiring() || ! this.organisation?.active_subscription?.invoicePaid()
-    }
-  }
-
-  planStatusTextIndicator() {
-    return {
-      'text-danger':  this.organisation?.active_subscription?.isExpired(),
-      'text-warning':  this.organisation?.active_subscription?.isExpiring() || ! this.organisation?.active_subscription?.invoicePaid()
-    }
-  }
-
-  subscriptionExpired() {
-    return this.organisation?.active_subscription?.isExpired();
-  }
-
-  subscriptionExpiring() {
-    return this.organisation?.active_subscription?.isExpiring();
-  }
-
-  subscriptionPaid() {
-    return this.organisation?.active_subscription?.invoicePaid();
-  }
-
-  hasValidInvoice() {
-    return this.organisation?.active_subscription?.organisation_invoice != null;
-  }
-
-  canUpgrade() {
-    if (!this.organisation) {
-      return false;
-    }
-
-    const subscription_type =  this.organisation.active_subscription?.subscription_type;
-    if ( !subscription_type ) {
-      return false;
-    }
-
-    return this.subscriptionPaid() && ['free', 'free2', 'sms_pro'].indexOf(subscription_type.name) > -1;
-  }
-
-  renewSubscription() {
-    this.router.navigate(['/organisation/settings/subscription-renewal']);
-  }
-
-  upgradeSubscription() {
-    this.router.navigate(['/organisation/settings/subscription-upgrade']);
-  }
-
-  paySubscription() {
-    this.router.navigate(['/organisation/settings/invoice-payment',  this.organisation?.active_subscription?.organisation_invoice.id]);
   }
 
   navigateToPendingApprovals() {

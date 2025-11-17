@@ -5,35 +5,39 @@
 }
 
 <div class="row">
-  <div class="col-sm-8">
+  <div class="col-8">
     @if (membership()?.pendingApproval()) {
       <button class="btn btn-success btn-sm m-r-10"
         (click)="membershipService.approveRegistration(membership())">
-        <i class="fa fa-check"></i> {{'Approve' | translate}}
+        <i class="fa fa-check"></i>
+        <span class="d-none d-lg-inline">{{'Approve' | translate}}</span>
       </button>
     }
 
     @if (membership()?.pendingApproval()) {
       <button class="btn btn-danger btn-sm m-r-10"
         (click)="membershipService.rejectRegistration(membership())">
-        <i class="fa fa-thumbs-down"></i> {{'Reject' | translate}}
+        <i class="fa fa-thumbs-down"></i> 
+        <span class="d-none d-lg-inline">{{'Reject' | translate}}</span>
       </button>
     }
 
     @if (membership()?.approved) {
       <button class="btn btn-primary btn-sm m-r-10" (click)="editProfile()">
-        <i class="fa fa-pencil"></i> {{'Edit Profile' | translate}}
+        <i class="fa fa-pencil"></i> 
+        <span class="d-none d-lg-inline">{{'Edit Profile' | translate}}</span>
       </button>
     }
 
     @if (membership()?.approved) {
       <button class="btn btn-outline-primary btn-sm" (click)="viewMembershipCard()">
-        <i class="fa fa-credit-card-alt"></i> {{'View Card' | translate}}
+        <i class="fa fa-credit-card-alt"></i> 
+        <span class="d-none d-lg-inline">{{'View Card' | translate}}</span>
       </button>
     }
   </div>
 
-  <div class="col-sm-4 text-end">
+  <div class="col-4 text-end">
     <app-make-admin [membership]="membership()"></app-make-admin>
   </div>
 </div>

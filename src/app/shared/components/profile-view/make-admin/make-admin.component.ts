@@ -6,7 +6,7 @@ import { OrganisationService } from '../../../services/api/organisation.service'
 import { Subscription, Observable } from 'rxjs';
 import { OrganisationRoleService } from '../../../services/api/organisation-role.service';
 import { OrganisationRole } from '../../../model/api/organisation-role';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 import { UntypedFormGroup, UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { OrganisationAccount } from '../../../model/api/organisation-account';
 import { OrganisationAccountService } from '../../../services/api/organisation-account.service';
@@ -19,17 +19,17 @@ import { AsyncPipe } from '@angular/common';
     selector: 'app-make-admin',
     templateUrl: './make-admin.component.html',
     styleUrls: ['./make-admin.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, AsyncPipe, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, AsyncPipe, TranslateModule, NgbTooltip]
 })
 export class MakeAdminComponent implements OnInit, OnDestroy {
 
   readonly makeAdminModal = viewChild<any>('makeAdminModal');
 
-  public mbshp: OrganisationMember;
-  public userAccount: MemberAccount | null;
+  public mbshp!: OrganisationMember;
+  public userAccount!: MemberAccount | null;
   public subscriptions: Subscription[] = [];
-  public roles$: Observable<OrganisationRole[]>;
-  public makeAdminForm: UntypedFormGroup;
+  public roles$!: Observable<OrganisationRole[]>;
+  public makeAdminForm!: UntypedFormGroup;
 
   constructor(
     public accountService: MemberAccountService,
@@ -67,12 +67,16 @@ export class MakeAdminComponent implements OnInit, OnDestroy {
 
   hasAdminAccount() {
     const organisation = this.organisationService.getActiveOrganisation();
-    return this.userAccount && this.userAccount.isOrganisationAdmin(organisation.id);
+    return organisation && this.userAccount && this.userAccount.isOrganisationAdmin(organisation.id);
+  }
+
+  hasValidEmail() {
+    return this.membership?.member?.email && this.membership.member.email.length > 0;
   }
 
   getOrganisationAccount() {
     const organisation = this.organisationService.getActiveOrganisation();
-    return this.userAccount ? this.userAccount.getOrganisationAccount(organisation.id) : null;
+    return organisation && this.userAccount ? this.userAccount.getOrganisationAccount(organisation.id) : null;
   }
 
   setupForm() {
@@ -81,7 +85,7 @@ export class MakeAdminComponent implements OnInit, OnDestroy {
     this.makeAdminForm = new UntypedFormGroup({
       member_id: new UntypedFormControl(this.membership ? this.membership.member_id : null, Validators.required),
       email: new UntypedFormControl(this.membership ? this.membership.member?.email : null, Validators.required),
-      organisation_id: new UntypedFormControl(organisation.id, Validators.required),
+      organisation_id: new UntypedFormControl(organisation?.id, Validators.required),
       member_account_id: new UntypedFormControl(this.userAccount ? this.userAccount.id : null),
       organisation_role_id: new UntypedFormControl('', Validators.required),
     });

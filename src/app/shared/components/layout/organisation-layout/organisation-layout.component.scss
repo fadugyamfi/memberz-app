@@ -34,4 +34,21 @@
     width: 60%;
     display: flex;
   }
+
+  // open to 100% on small screens
+  @media (max-width: 768px) {
+    &.open {
+      width: 100%;
+    }
+
+    // reduce padding on small screens
+    padding: 15px 10px;
+  }
+
+  // open to 85% on medium screens
+  @media (min-width: 769px) and (max-width: 1024px) {
+    &.open {
+      width: 85%;
+    }
+  }
 }

@@ -28,7 +28,7 @@ export class FinanceDashboardService extends APIService<MemberAccount> {
     return this.get(`${this.url}/totals_by_category`, params);
   }
 
-  getTrendReport(year = null, contribution_type_id = null) {
+  getTrendReport(year: number | null = null, contribution_type_id: number | null = null) {
     const params = { year, contribution_type_id };
     return this.get(`${this.url}/trend_report`, params);
   }

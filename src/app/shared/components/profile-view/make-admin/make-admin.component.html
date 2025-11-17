@@ -1,7 +1,17 @@
 @if (!hasAdminAccount()) {
-  <button class="btn btn-sm btn-secondary" (click)="showAssignmentModal()">
-    <i class="fa fa-fw fa-user-secret"></i> {{'Make Admin' | translate}}
+  <button class="btn btn-sm btn-secondary" (click)="showAssignmentModal()" [disabled]="!hasValidEmail()">
+    <i class="fa fa-fw fa-user-secret"></i> 
+    <span class="d-none d-lg-inline">{{'Make Admin' | translate}}</span>
   </button>
+
+  @if (!hasValidEmail()) {
+    <!-- Question icon in circle with tooltip to show that a valid email is required -->
+    <i
+      class="fa fa-fw fa-question-circle text-danger ms-2"
+      ngbTooltip="{{'A valid email is required on the member profile before making them an admin' | translate}}"
+      placement="top"
+    ></i>
+  }
 }
 
 @if (hasAdminAccount()) {
