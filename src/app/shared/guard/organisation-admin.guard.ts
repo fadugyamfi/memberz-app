@@ -17,7 +17,14 @@ export class OrganisationAdminGuard  {
 
   canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean> | Promise<boolean> | boolean {
     // Guard for organisation is selected and active
-    const user = JSON.parse(localStorage.getItem('user'));
+    const userData = localStorage.getItem('user');
+    
+    if( !userData ) {
+      this.router.navigate(['/auth/login']);
+      return true;
+    }
+
+    const user = JSON.parse(userData);
     const organisation = this.organisationService.getActiveOrganisation();
 
     if (!user) {

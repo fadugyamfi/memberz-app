@@ -16,9 +16,9 @@ import { TranslateService } from '@ngx-translate/core';
   providedIn: 'root',
 })
 export class AuthService extends APIService<MemberAccount> {
-  public userData: MemberAccount;
-  public _sessionId: MemberAccount;
-  public currentLang: string;
+  public userData!: MemberAccount;
+  public _sessionId!: MemberAccount;
+  public currentLang!: string;
   public DAYS_TO_REMEMBER_USER = 30;
 
   constructor(
@@ -61,7 +61,7 @@ export class AuthService extends APIService<MemberAccount> {
     this.storage.set('remember_me', remember_me);
 
     return this.post(`${this.url}/login`, params).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         if (res['status'] == '2fa') {
           this.router.navigate(['/auth/2fa']);
         } else {
@@ -100,7 +100,7 @@ export class AuthService extends APIService<MemberAccount> {
     });
   }
 
-  public performLogin(res, DURATION, remember_me) {
+  public performLogin(res: any, DURATION: number, remember_me: boolean) {
     this.storage.remove('loginUser');
     this.storage.remove('remember_me');
     this.storage.set('auth', res, DURATION, 'day');

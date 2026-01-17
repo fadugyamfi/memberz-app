@@ -37,16 +37,16 @@ export class IncomeEditorComponent implements OnInit, OnDestroy {
 
   readonly editorModal = viewChild<any>('editorModal');
 
-  public editorForm: UntypedFormGroup;
-  public periods: UntypedFormArray;
+  public editorForm!: UntypedFormGroup;
+  public periods!: UntypedFormArray;
   private subscriptions: Subscription[] = [];
   public selectedContributionType?: ContributionType | null;
   public selectedContribution?: Contribution | null;
   public selectedPaymentType?: ContributionPaymentType;
   public years: any;
-  public receiptSettings: ContributionReceiptSetting;
-  private modal: NgbModalRef;
-  public periodTotals = {};
+  public receiptSettings!: ContributionReceiptSetting;
+  private modal!: NgbModalRef;
+  public periodTotals: any = {};
 
   constructor(
     public contributionService: ContributionService,
@@ -152,14 +152,14 @@ export class IncomeEditorComponent implements OnInit, OnDestroy {
     this.periods.removeAt(index);
   }
 
-  calculatePeriodTotals(formValues) {
+  calculatePeriodTotals(formValues: any) {
     this.periodTotals = {};
 
     if( formValues.periods.length == 0 ) {
       return;
     }
 
-    formValues.periods.forEach(element => {
+    formValues.periods.forEach((element: any) => {
       const currency = this.currencyService.getItems().find(currency => currency.id == element.currency_id);
 
       if( !currency ) {
@@ -186,7 +186,7 @@ export class IncomeEditorComponent implements OnInit, OnDestroy {
 
     this.selectedContribution = contribution;
 
-    this.modal = this.modalService.open(this.editorModal(), { size: 'xl' });
+    this.modal = this.modalService.open(this.editorModal(), { size: 'lg' });
   }
 
   hide() {
@@ -267,7 +267,7 @@ export class IncomeEditorComponent implements OnInit, OnDestroy {
     }
 
     const formValues = this.editorForm.value;
-    const contributions: Contribution[] = formValues.periods.map(period => {
+    const contributions: Contribution[] = formValues.periods.map((period: any) => {
       return new Contribution({
         id: formValues.id,
         organisation_id: this.orgService.getActiveOrganisation()?.id,

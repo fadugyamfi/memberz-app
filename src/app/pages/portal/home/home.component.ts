@@ -27,7 +27,7 @@ import { OrganisationEditorComponent } from './organisation-editor/organisation-
 })
 export class HomeComponent implements OnInit, OnDestroy {
 
-  public organisations: Organisation[];
+  public organisations!: Organisation[];
 
   constructor(
     public authService: AuthService,
@@ -46,7 +46,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.setupEvents();
     const activeOrganisation = this.organisationService.getActiveOrganisation();
     if ( activeOrganisation ) {
-      this.loadOrganisation(activeOrganisation);
+      try {
+        this.loadOrganisation(activeOrganisation);
+      } catch (error) {
+        console.error('Error loading active organisation', error);
+        this.fetchUserOrganisations();
+      }
     } else {
       this.fetchUserOrganisations();
     }
@@ -57,12 +62,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   setupEvents() {
-    this.events.on('Organisation:created', (organisation) => {
+    this.events.on('Organisation:created', (organisation: Organisation) => {
       Swal.close();
       this.organisations.push(organisation);
     });
 
-    this.events.on('Organisation:updated', (organisation) => {
+    this.events.on('Organisation:updated', (organisation: Organisation) => {
       Swal.close();
 
       this.organisations.forEach((org, index) => {
@@ -72,7 +77,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       });
     });
 
-    this.events.on('Organisation:deleted', (organisation) => {
+    this.events.on('Organisation:deleted', (organisation: Organisation) => {
       Swal.close();
 
       this.organisations.forEach((org, index) => {
@@ -96,33 +101,49 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   fetchUserOrganisations(page = 1, limit = 15) {
-    this.organisations = null;
+    this.organisations = [];
     const user = this.authService.userData;
     this.memberAccountService.organisations(user.id, page, limit).subscribe(organisations => this.organisations = organisations);
   }
 
-  loadOrganisation(org: Organisation) {
+  loadOrganisation(org: Organisation): void {
     Swal.fire(`Switching To ${org.name}`, '', 'info');
     Swal.showLoading();
 
     this.events.trigger('switching_organisation');
-    this.organisationService.setActiveOrganisation(org);
-    this.smsAccountService.refreshAccount();
     const user = this.authService.userData;
 
+    if( !user ) {
+      Swal.fire(
+        this.translate.instant('Invalid Access'),
+        this.translate.instant('No authenticated user found to access this organisation\'s data'),
+        'error'
+      ).then(() => {
+        this.authService.clearAndRedirect();
+      });
+
+      Swal.hideLoading();
+      return;
+    }
+    
     this.orgAccountService.fetchAdminAccount(org.id, user.id).subscribe({
       next: () => {
+        this.organisationService.setActiveOrganisation(org);
+        this.smsAccountService.refreshAccount();
         this.router.navigate(['/organisation/dashboard']).then(() => {
           setTimeout(() => Swal.close(), 500);
         });
       },
-      error: () => {
+      error: (err) => {
+        console.error('Error fetching admin account for organisation', err);
         Swal.fire(
           this.translate.instant('Invalid Access'),
           this.translate.instant('Could not retrieve a valid account to access this organisation\'s data'),
           'error'
         );
         Swal.hideLoading();
+
+        throw err;
       }
     })
   }
@@ -155,7 +176,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.fetchUserOrganisations(event.page, event.limit);
   }
 
-  revertExperience(e) {
+  revertExperience(e: Event): void {
     e.preventDefault();
 
     Swal.fire({

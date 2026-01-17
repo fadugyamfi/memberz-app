@@ -21,6 +21,12 @@ export class FinanceFeaturesGuard  {
     ): Observable<boolean> | Promise<boolean> | boolean {
 
       const organisation = this.organisationService.getActiveOrganisation();
+      
+      if( !organisation || !organisation.active_subscription ) {
+        this.router.navigate(['/']);
+        return false;
+      }
+
       const activeSubscription = organisation.active_subscription;
 
       if (!activeSubscription.canAccessFinance()) {

@@ -11,7 +11,7 @@ import { concat, map, tap } from 'rxjs';
 })
 export class OrganisationAccountService extends APIService<OrganisationAccount> {
 
-  public activeAccount: OrganisationAccount;
+  public activeAccount!: OrganisationAccount;
 
   constructor(http: HttpClient, protected events: EventsService, protected storage: StorageService) {
     super(http, events, storage);
@@ -25,7 +25,7 @@ export class OrganisationAccountService extends APIService<OrganisationAccount> 
 
   fetchAdminAccount(organisation_id: number, member_account_id: number, params = null, headers = null) {
     return this.get(`/organisation_accounts/${organisation_id}/${member_account_id}`, params, headers).pipe(
-      map(response => new OrganisationAccount(response['data'])),
+      map((response: any) => new OrganisationAccount(response['data'])),
       tap((account: OrganisationAccount) => this.setActiveAccount(account))
     );
   }
