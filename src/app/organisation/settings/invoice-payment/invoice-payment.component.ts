@@ -108,7 +108,8 @@ export class InvoicePaymentComponent implements OnInit {
       email: this.authService.getLoggedInUser()?.username,
       channels: ['card', 'bank', 'ussd', 'qr', 'mobile_money'],
       currency: this.invoice.currency.currency_code || 'GHS'
-    })
+    });
+    console.log('Paystack Options:', this.options);
   }
 
   cancelPayment() {
