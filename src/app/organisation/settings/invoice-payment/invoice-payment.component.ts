@@ -23,11 +23,11 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 })
 export class InvoicePaymentComponent implements OnInit {
 
-  public subscriptionForm: UntypedFormGroup;
-  public activeSubscription: OrganisationSubscription;
+  public subscriptionForm!: UntypedFormGroup;
+  public activeSubscription?: OrganisationSubscription;
   public subs: Subscription[] = [];
-  private invoice_id: number;
-  private invoice: OrganisationInvoice;
+  private invoice_id!: number;
+  private invoice!: OrganisationInvoice;
   reference = '';
   title = '';
 
@@ -59,7 +59,10 @@ export class InvoicePaymentComponent implements OnInit {
 
   setupForm() {
     const organisation = this.organisationService.getActiveOrganisation();
-    this.activeSubscription = organisation.active_subscription;
+    
+    if( organisation && organisation.active_subscription ) {
+      this.activeSubscription = organisation?.active_subscription;
+    }
 
     this.subscriptionForm = new UntypedFormGroup({
       transaction_type_name: new UntypedFormControl(),
@@ -86,12 +89,13 @@ export class InvoicePaymentComponent implements OnInit {
   }
 
   fetchInvoice() {
-    this.invoice_id = +this.route.snapshot.paramMap.get('id');
+    const id = this.route?.snapshot?.paramMap?.get('id');
+    this.invoice_id = id ? +id : 0;
 
     this.invoiceService.getById(this.invoice_id).subscribe((invoice: OrganisationInvoice) => {
       this.invoice = invoice;
       this.subscriptionForm.patchValue({
-        transaction_type_name: invoice.transaction_type.name,
+        transaction_type_name: invoice.transaction_type?.name,
         invoice_no: invoice.invoice_no,
         total_due: invoice.total_due.toFixed(2)
       });
@@ -104,12 +108,13 @@ export class InvoicePaymentComponent implements OnInit {
   setPaystackOptions() {
     this.options = Object.assign(this.options, {
       ref: this.invoice.invoice_no,
-      amount: this.invoice.total_due * 100,
+      // amount must be an integer. Math.ceil rounds the figure to handle floating point errors
+      amount: Math.ceil(this.invoice.total_due * 100), 
       email: this.authService.getLoggedInUser()?.username,
       channels: ['card', 'bank', 'ussd', 'qr', 'mobile_money'],
-      currency: this.invoice.currency.currency_code || 'GHS'
+      currency: this.invoice.currency?.currency_code || 'GHS'
     });
-    console.log('Paystack Options:', this.options);
+    console.log('Payment Options:', this.options);
   }
 
   cancelPayment() {
@@ -155,11 +160,13 @@ export class InvoicePaymentComponent implements OnInit {
   }
 
   handleRedirect() {
-    if( ['Subscription Upgrade', 'Subscription Renewal', 'Subscription Purchase'].includes(this.invoice.transaction_type?.name) ) {
+    const transactionType = this.invoice.transaction_type?.name || '';
+
+    if( ['Subscription Upgrade', 'Subscription Renewal', 'Subscription Purchase'].includes(transactionType) ) {
       return this.redirectToSubscriptions();
     }
 
-    if( this.invoice.transaction_type.name == 'SMS Credit Topup' ) {
+    if( transactionType == 'SMS Credit Topup' ) {
       return this.redirectToSmsDashboard();
     }
   }
