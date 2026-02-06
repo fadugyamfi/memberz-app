@@ -30,6 +30,7 @@ export class InvoicePaymentComponent implements OnInit {
   private invoice!: OrganisationInvoice;
   reference = '';
   title = '';
+  readyToPay = false;
 
   options: PaystackOptions = {
     amount: 50000,
@@ -59,7 +60,7 @@ export class InvoicePaymentComponent implements OnInit {
 
   setupForm() {
     const organisation = this.organisationService.getActiveOrganisation();
-    
+
     if( organisation && organisation.active_subscription ) {
       this.activeSubscription = organisation?.active_subscription;
     }
@@ -101,7 +102,14 @@ export class InvoicePaymentComponent implements OnInit {
       });
 
       this.reference = invoice.invoice_no;
-      this.setPaystackOptions();
+
+      try {
+        this.setPaystackOptions();
+        this.readyToPay = true;
+      } catch (error) {
+        console.error('Error setting payment options:', error);
+        this.readyToPay = false;
+      }
     });
   }
 

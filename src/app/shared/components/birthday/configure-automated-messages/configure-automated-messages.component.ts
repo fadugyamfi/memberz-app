@@ -5,7 +5,7 @@ import { UntypedFormGroup, UntypedFormControl, Validators, FormsModule, Reactive
 import { OrganisationSetting } from "../../../model/api/organisation-setting";
 import { OrganisationSettingService } from "../../../services/api/organisation-setting.services";
 import { TranslateModule } from "@ngx-translate/core";
-import { NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import { NgbDropdownModule, NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 
 @Component({
     selector: "app-configure-automated-messages",
@@ -15,6 +15,7 @@ import { NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
         FormsModule,
         ReactiveFormsModule,
         TranslateModule,
+      NgbDropdownModule,
     ]
 })
 export class ConfigureAutomatedMessagesComponent implements OnInit {
@@ -26,9 +27,11 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
   public birthdayMessageSendTimeSetting: OrganisationSetting | null | undefined = null;
   public birthdayMessageTypeId = 13;
   public birthdayMessageTimeToSendTypeId = 14;
+  public autoBirthdayMessagingTypeId = 12;
   public chars = 0;
   public messages = 0;
   public modalRef!: NgbModalRef;
+  public autoBirthdayMessagingSetting: OrganisationSetting | null | undefined = null;
 
   constructor(
     public organisationSettingService: OrganisationSettingService,
@@ -64,14 +67,48 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
   setupMessageForm() {
     this.birthdayMessageSetting = this.orgSettings.find(setting => setting.organisation_setting_type_id === this.birthdayMessageTypeId);
     this.birthdayMessageSendTimeSetting = this.orgSettings.find(setting => setting.organisation_setting_type_id === this.birthdayMessageTimeToSendTypeId);
+    this.autoBirthdayMessagingSetting = this.orgSettings.find(setting => setting.organisation_setting_type_id === this.autoBirthdayMessagingTypeId);
 
     this.messageForm = new UntypedFormGroup({
       message: new UntypedFormControl("", Validators.required),
       oldMessage: new UntypedFormControl(
         this.birthdayMessageSetting ? this.birthdayMessageSetting.value : ""
       ),
-      timeToSendInput: new UntypedFormControl(this.birthdayMessageSendTimeSetting?.value || "06:00")
+      timeToSendInput: new UntypedFormControl(this.birthdayMessageSendTimeSetting?.value || "06:00"),
+      autoBirthdayMessaging: new UntypedFormControl(this.autoBirthdayMessagingSetting?.value || false)
     });
+  }
+
+  get autoMessagingLabel(): string {
+    return this.isAutoMessagingEnabled() ? "Disable Messaging" : "Enable Messaging";
+  }
+
+  toggleAutoMessaging() {
+    const newValue = !this.isAutoMessagingEnabled();
+
+    Swal.fire({
+      title: "Updating Configuration",
+      text: "Updating automated birthday messaging setting.",
+      icon: "info",
+    });
+    Swal.showLoading();
+
+    if (!this.autoBirthdayMessagingSetting) {
+      this.organisationSettingService.createSetting(
+        newValue,
+        this.autoBirthdayMessagingTypeId
+      );
+      return;
+    }
+
+    this.organisationSettingService.updateSetting(
+      this.autoBirthdayMessagingSetting?.id,
+      newValue,
+      this.autoBirthdayMessagingTypeId
+    );
+
+    this.autoBirthdayMessagingSetting.value = newValue;
+    this.messageForm?.patchValue({ autoBirthdayMessaging: newValue }, { emitEvent: false });
   }
 
   onSend(e: Event) {
@@ -144,5 +181,10 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     const target = e.target || e.currentTarget;
     this.chars = (target as HTMLInputElement).value.length;
     this.messages = Math.ceil(this.chars / 160);
+  }
+
+  private isAutoMessagingEnabled(): boolean {
+    const value = this.autoBirthdayMessagingSetting?.value;
+    return value === true || value === "true" || value === 1 || value === "1";
   }
 }

@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  @if (emptyDataset()) {
+  @if (emptyDataset() && !memberAccountService.requesting) {
     <div class="card">
       <div class="card-body">
         <div class="m-t-30 m-b-30 text-center">
@@ -45,125 +45,124 @@
     </div>
   }
 
-  <section>
-    <div class="card mb-3">
-      <div class="card-body p-2">
-        @if (dataAvailable()) {
-          <table class="table table-borderless">
-            <thead>
-              <tr class="fw-semibold">
-                <td width="50%">{{ 'Name' | translate }}</td>
-                <td width="15%" class="text-center">{{ 'Subscription' | translate }}</td>
-                <td width="15%" class="text-center">{{ 'Status' | translate }}</td>
-                <!-- <td width="15%">{{ 'Expires' | translate }}</td> -->
-                <td class="text-center">{{ 'Actions' | translate}}</td>
-              </tr>
-            </thead>
-          </table>
-        }
-      </div>
-    </div>
-
-    @for (organisation of organisations; track organisation) {
-      <div class="card mb-3 shadow-sm">
-        <div class="card-body p-3">
-          @if (dataAvailable()) {
+  @if (dataAvailable() && !memberAccountService.requesting) {
+    <section>
+      <div class="card mb-3">
+        <div class="card-body p-2">
             <table class="table table-borderless">
               <thead>
-                <tr>
-                  <td width="50%" (click)="loadOrganisation(organisation)" class="name-cell" style="cursor: pointer;">
-                    <div class="d-flex align-items-center">
-                      <div class="flex-shrink-0 p-r-20">
-                        <ngx-avatars [src]="organisation?.logo" class="img-30" [name]="organisation?.name"></ngx-avatars>
-                      </div>
-                      <div class="flex-grow-1">
-                        <div>
-                          <a href="javascript:void(0)" class="f-16 fw-bold text-dark">{{ organisation.name }}</a>
+                <tr class="fw-semibold">
+                  <td width="50%">{{ 'Name' | translate }}</td>
+                  <td width="15%" class="text-center">{{ 'Subscription' | translate }}</td>
+                  <td width="15%" class="text-center">{{ 'Status' | translate }}</td>
+                  <!-- <td width="15%">{{ 'Expires' | translate }}</td> -->
+                  <td class="text-center">{{ 'Actions' | translate}}</td>
+                </tr>
+              </thead>
+            </table>
+        </div>
+      </div>
+
+      @for (organisation of organisations; track organisation) {
+        <div class="card mb-3 shadow-sm">
+          <div class="card-body p-3">
+              <table class="table table-borderless">
+                <thead>
+                  <tr>
+                    <td width="50%" (click)="loadOrganisation(organisation)" class="name-cell" style="cursor: pointer;">
+                      <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0 p-r-20">
+                          <ngx-avatars [src]="organisation?.logo" class="img-30" [name]="organisation?.name"></ngx-avatars>
                         </div>
-                        <small class="text-muted f-13">{{ organisation?.organisation_type?.name }}</small>
+                        <div class="flex-grow-1">
+                          <div>
+                            <a href="javascript:void(0)" class="f-16 fw-bold text-dark">{{ organisation.name }}</a>
+                          </div>
+                          <small class="text-muted f-13">{{ organisation?.organisation_type?.name }}</small>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td width="15%" valign="middle" class="text-center">
-                    <span class="f-16 fw-semibold text-blink mb-1">
-                      {{ organisation?.active_subscription?.subscription_type?.description }}
-                    </span>
-                    <div class="text-muted f-13">
-                      {{ (organisation.organisation_members_count || 0) | number }} {{ 'Members' | translate }}
-                    </div>
-                  </td>
-                  <td width="15%" valign="middle" class="text-center">
+                    </td>
+                    <td width="15%" valign="middle" class="text-center">
+                      <span class="f-16 fw-semibold text-blink mb-1">
+                        {{ organisation?.active_subscription?.subscription_type?.description }}
+                      </span>
+                      <div class="text-muted f-13">
+                        {{ (organisation.organisation_members_count || 0) | number }} {{ 'Members' | translate }}
+                      </div>
+                    </td>
+                    <td width="15%" valign="middle" class="text-center">
 
-                    <span class="f-13 fw-semibold badge rounded-pill mb-1" [ngClass]="{
-                        'badge-danger': organisation?.active_subscription?.isExpired(),
-                        'badge-success': !organisation?.active_subscription?.isExpired()
-                      }"
-                    >
-                      {{ organisation?.active_subscription?.isExpired() ? 'Expired' : 'Active' }}
+                      <span class="f-13 fw-semibold badge rounded-pill mb-1" [ngClass]="{
+                          'badge-danger': organisation?.active_subscription?.isExpired(),
+                          'badge-success': !organisation?.active_subscription?.isExpired()
+                        }"
+                      >
+                        {{ organisation?.active_subscription?.isExpired() ? 'Expired' : 'Active' }}
+                      </span>
+                      <div class="f-13">
+                        @if (organisation?.active_subscription?.isExpired()) {
+                          <span class="text-muted">
+                            {{ organisation?.active_subscription?.expiresOn() }}
+                          </span>
+                        }
+                        @if (!organisation?.active_subscription?.isExpired()) {
+                          <span class="text-muted f-13">
+                            {{ organisation?.active_subscription?.expiresOn() }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+                    <!-- <td width="15%" valign="middle">
+                    <span *ngIf="organisation?.active_subscription?.isExpired()"
+                    class="text-danger">{{'Expired' | translate}}</span>
+                    <span *ngIf="!organisation?.active_subscription?.isExpired()">
+                      {{ organisation?.active_subscription?.expiresIn() }}
                     </span>
-                    <div class="f-13">
-                      @if (organisation?.active_subscription?.isExpired()) {
-                        <span class="text-muted">
-                          {{ organisation?.active_subscription?.expiresOn() }}
-                        </span>
-                      }
-                      @if (!organisation?.active_subscription?.isExpired()) {
-                        <span class="text-muted f-13">
-                          {{ organisation?.active_subscription?.expiresOn() }}
-                        </span>
-                      }
-                    </div>
-                  </td>
-                  <!-- <td width="15%" valign="middle">
-                  <span *ngIf="organisation?.active_subscription?.isExpired()"
-                  class="text-danger">{{'Expired' | translate}}</span>
-                  <span *ngIf="!organisation?.active_subscription?.isExpired()">
-                    {{ organisation?.active_subscription?.expiresIn() }}
-                  </span>
-                </td> -->
-                <td valign="middle" [noWrap]="true" class="text-center">
-                  <a href="javascript:void(0)" class="fw-semibold px-3 btn btn-outline-primary me-3" (click)="loadOrganisation(organisation)">
-                    <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
-                  </a>
+                  </td> -->
+                  <td valign="middle" [noWrap]="true" class="text-center">
+                    <a href="javascript:void(0)" class="fw-semibold px-3 btn btn-outline-primary me-3" (click)="loadOrganisation(organisation)">
+                      <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
+                    </a>
 
-                  <a href="javascript:void(0)" class="px-2 btn btn-outline-primary fw-semibold border-0 me-2" (click)="editorModal.show(organisation)">
-                    <i class="fa fa-fw fa-edit"></i>
-                  </a>
-                  <a href="javascript:void(0)" class="px-2 btn btn-outline-danger fw-semibold border-0" (click)="deleteOrganisation(organisation)">
-                    <i class="fa fa-fw fa-trash-o"></i>
-                  </a>
-                <!-- <button class="btn btn-primary btn-pill btn-sm m-r-5" (click)="loadOrganisation(organisation)">
-                <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
-              </button>
-              <div ngbDropdown class="d-inline-block" placement="bottom-right">
-                <button class="btn btn-outline-primary btn-sm ps-2 pe-2" id="editMenu" ngbDropdownToggle>
+                    <a href="javascript:void(0)" class="px-2 btn btn-outline-primary fw-semibold border-0 me-2" (click)="editorModal.show(organisation)">
+                      <i class="fa fa-fw fa-edit"></i>
+                    </a>
+                    <a href="javascript:void(0)" class="px-2 btn btn-outline-danger fw-semibold border-0" (click)="deleteOrganisation(organisation)">
+                      <i class="fa fa-fw fa-trash-o"></i>
+                    </a>
+                  <!-- <button class="btn btn-primary btn-pill btn-sm m-r-5" (click)="loadOrganisation(organisation)">
+                  <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
                 </button>
-                <div ngbDropdownMenu aria-labelledby="editMenu">
-                  <button class="dropdown-item" (click)="editorModal.show(organisation)">
-                    <i class="fa fa-fw fa-pencil"></i> {{'Edit' | translate}}
+                <div ngbDropdown class="d-inline-block" placement="bottom-right">
+                  <button class="btn btn-outline-primary btn-sm ps-2 pe-2" id="editMenu" ngbDropdownToggle>
                   </button>
-                  <div class="dropdown-divider"></div>
-                  <button class="dropdown-item" (click)="deleteOrganisation(organisation)">
-                    <i class="fa fa-fw fa-trash-o"></i> {{'Delete' | translate}}
-                  </button>
-                </div>
-              </div> -->
-            </td>
-          </tr>
-        </thead>
-      </table>
-    }
-  </div>
-</div>
-}
-</section>
+                  <div ngbDropdownMenu aria-labelledby="editMenu">
+                    <button class="dropdown-item" (click)="editorModal.show(organisation)">
+                      <i class="fa fa-fw fa-pencil"></i> {{'Edit' | translate}}
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" (click)="deleteOrganisation(organisation)">
+                      <i class="fa fa-fw fa-trash-o"></i> {{'Delete' | translate}}
+                    </button>
+                  </div>
+                </div> -->
+              </td>
+            </tr>
+          </thead>
+              </table>
+          </div>
+        </div>
+      }
+    </section>
+    
+    <div class="card">
+    
+      <div class="card-body p-3">
+        <app-pagination [service]="memberAccountService" (paginate)="onPaginate($event)"></app-pagination>
+      </div>
+    </div>
+  }
 
-<div class="card">
-
-  <div class="card-body p-3">
-    <app-pagination [service]="memberAccountService" (paginate)="onPaginate($event)"></app-pagination>
-  </div>
-</div>
 </main>
 
 

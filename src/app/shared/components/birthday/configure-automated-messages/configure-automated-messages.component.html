@@ -1,10 +1,20 @@
 <!-- Trigger Button -->
-<button type="button" class="btn btn-primary" (click)="show()">
-  <i class="fa fa-cog"></i> 
-  <span class="d-none d-md-inline ms-1">
-    {{ 'Configure Automated Birthday Message' | translate }}
-  </span>
-</button>
+<div ngbDropdown class="d-inline-block">
+  <button type="button" class="btn btn-primary" ngbDropdownToggle>
+    <i class="fa fa-cog"></i>
+    <span class="d-none d-md-inline ms-1">
+      {{ 'Auto Messaging' | translate }}
+    </span>
+  </button>
+  <div ngbDropdownMenu>
+    <button type="button" ngbDropdownItem (click)="toggleAutoMessaging()">
+      {{ autoMessagingLabel | translate }}
+    </button>
+    <button type="button" ngbDropdownItem (click)="show()">
+      {{ 'Configure' | translate }}
+    </button>
+  </div>
+</div>
 
 <!-- Modal Template -->
 <ng-template #configureModal let-modal>
