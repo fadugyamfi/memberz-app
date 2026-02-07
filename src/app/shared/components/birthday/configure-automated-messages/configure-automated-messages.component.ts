@@ -1,42 +1,58 @@
 import Swal from "sweetalert2";
 import { Component, OnInit, viewChild } from "@angular/core";
 import { EventsService } from "../../../services/events.service";
-import { UntypedFormGroup, UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
+import {
+  UntypedFormGroup,
+  UntypedFormControl,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from "@angular/forms";
 import { OrganisationSetting } from "../../../model/api/organisation-setting";
 import { OrganisationSettingService } from "../../../services/api/organisation-setting.services";
 import { TranslateModule } from "@ngx-translate/core";
-import { NgbDropdownModule, NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import {
+  NgbDropdownModule,
+  NgbModal,
+  NgbModalRef,
+} from "@ng-bootstrap/ng-bootstrap";
+import { NgClass } from "@angular/common";
 
 @Component({
-    selector: "app-configure-automated-messages",
-    templateUrl: "./configure-automated-messages.component.html",
-    styleUrls: ["./configure-automated-messages.component.scss"],
-    imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        TranslateModule,
-      NgbDropdownModule,
-    ]
+  selector: "app-configure-automated-messages",
+  templateUrl: "./configure-automated-messages.component.html",
+  styleUrls: ["./configure-automated-messages.component.scss"],
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    NgbDropdownModule,
+    NgClass,
+  ],
 })
 export class ConfigureAutomatedMessagesComponent implements OnInit {
-  readonly modal = viewChild<any>('configureModal');
-  
+  readonly modal = viewChild<any>("configureModal");
+
   public messageForm!: UntypedFormGroup;
   public orgSettings!: OrganisationSetting[];
   public birthdayMessageSetting: OrganisationSetting | null | undefined = null;
-  public birthdayMessageSendTimeSetting: OrganisationSetting | null | undefined = null;
+  public birthdayMessageSendTimeSetting:
+    | OrganisationSetting
+    | null
+    | undefined = null;
   public birthdayMessageTypeId = 13;
   public birthdayMessageTimeToSendTypeId = 14;
   public autoBirthdayMessagingTypeId = 12;
   public chars = 0;
   public messages = 0;
   public modalRef!: NgbModalRef;
-  public autoBirthdayMessagingSetting: OrganisationSetting | null | undefined = null;
+  public autoBirthdayMessagingSetting: OrganisationSetting | null | undefined =
+    null;
 
   constructor(
     public organisationSettingService: OrganisationSettingService,
     public events: EventsService,
-    public modalService: NgbModal
+    public modalService: NgbModal,
   ) {}
 
   ngOnInit(): void {
@@ -49,7 +65,10 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
    * Opens the modal
    */
   show() {
-    this.modalRef = this.modalService.open(this.modal(), { size: 'lg', backdrop: 'static' });
+    this.modalRef = this.modalService.open(this.modal(), {
+      size: "lg",
+      backdrop: "static",
+    });
   }
 
   /**
@@ -65,22 +84,39 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
    * Sets up the message form group and validations
    */
   setupMessageForm() {
-    this.birthdayMessageSetting = this.orgSettings.find(setting => setting.organisation_setting_type_id === this.birthdayMessageTypeId);
-    this.birthdayMessageSendTimeSetting = this.orgSettings.find(setting => setting.organisation_setting_type_id === this.birthdayMessageTimeToSendTypeId);
-    this.autoBirthdayMessagingSetting = this.orgSettings.find(setting => setting.organisation_setting_type_id === this.autoBirthdayMessagingTypeId);
+    this.birthdayMessageSetting = this.orgSettings.find(
+      (setting) =>
+        setting.organisation_setting_type_id === this.birthdayMessageTypeId,
+    );
+    this.birthdayMessageSendTimeSetting = this.orgSettings.find(
+      (setting) =>
+        setting.organisation_setting_type_id ===
+        this.birthdayMessageTimeToSendTypeId,
+    );
+    this.autoBirthdayMessagingSetting = this.orgSettings.find(
+      (setting) =>
+        setting.organisation_setting_type_id ===
+        this.autoBirthdayMessagingTypeId,
+    );
 
     this.messageForm = new UntypedFormGroup({
       message: new UntypedFormControl("", Validators.required),
       oldMessage: new UntypedFormControl(
-        this.birthdayMessageSetting ? this.birthdayMessageSetting.value : ""
+        this.birthdayMessageSetting ? this.birthdayMessageSetting.value : "",
       ),
-      timeToSendInput: new UntypedFormControl(this.birthdayMessageSendTimeSetting?.value || "06:00"),
-      autoBirthdayMessaging: new UntypedFormControl(this.autoBirthdayMessagingSetting?.value || false)
+      timeToSendInput: new UntypedFormControl(
+        this.birthdayMessageSendTimeSetting?.value || "06:00",
+      ),
+      autoBirthdayMessaging: new UntypedFormControl(
+        this.autoBirthdayMessagingSetting?.value || false,
+      ),
     });
   }
 
   get autoMessagingLabel(): string {
-    return this.isAutoMessagingEnabled() ? "Disable Messaging" : "Enable Messaging";
+    return this.isAutoMessagingEnabled()
+      ? "Disable Messaging"
+      : "Enable Messaging";
   }
 
   toggleAutoMessaging() {
@@ -96,7 +132,7 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     if (!this.autoBirthdayMessagingSetting) {
       this.organisationSettingService.createSetting(
         newValue,
-        this.autoBirthdayMessagingTypeId
+        this.autoBirthdayMessagingTypeId,
       );
       return;
     }
@@ -104,11 +140,14 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     this.organisationSettingService.updateSetting(
       this.autoBirthdayMessagingSetting?.id,
       newValue,
-      this.autoBirthdayMessagingTypeId
+      this.autoBirthdayMessagingTypeId,
     );
 
     this.autoBirthdayMessagingSetting.value = newValue;
-    this.messageForm?.patchValue({ autoBirthdayMessaging: newValue }, { emitEvent: false });
+    this.messageForm?.patchValue(
+      { autoBirthdayMessaging: newValue },
+      { emitEvent: false },
+    );
   }
 
   onSend(e: Event) {
@@ -128,12 +167,12 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     if (!this.birthdayMessageSetting) {
       this.organisationSettingService.createSetting(
         this.messageForm.value.message,
-        this.birthdayMessageTypeId
+        this.birthdayMessageTypeId,
       );
 
       this.organisationSettingService.createSetting(
         this.messageForm.value.timeToSendInput,
-        this.birthdayMessageTimeToSendTypeId
+        this.birthdayMessageTimeToSendTypeId,
       );
 
       return;
@@ -142,13 +181,13 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     this.organisationSettingService.updateSetting(
       this.birthdayMessageSetting?.id,
       this.messageForm.value.message,
-      this.birthdayMessageTypeId
+      this.birthdayMessageTypeId,
     );
 
     this.organisationSettingService.updateSetting(
       this.birthdayMessageSendTimeSetting?.id,
       this.messageForm.value.timeToSendInput,
-      this.birthdayMessageTimeToSendTypeId
+      this.birthdayMessageTimeToSendTypeId,
     );
   }
 
@@ -156,14 +195,20 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     this.events.on("OrganisationSetting:created", () => {
       this.organisationSettingService.refreshOrgSetting();
       Swal.close();
-      this.messageForm.patchValue({oldMessage: this.messageForm.value.message, message: ''});
+      this.messageForm.patchValue({
+        oldMessage: this.messageForm.value.message,
+        message: "",
+      });
       this.hide();
     });
 
     this.events.on("OrganisationSetting:updated", () => {
-      this.organisationSettingService.refreshOrgSetting();    
+      this.organisationSettingService.refreshOrgSetting();
       Swal.close();
-      this.messageForm.patchValue({oldMessage: this.messageForm.value.message, message: ''});
+      this.messageForm.patchValue({
+        oldMessage: this.messageForm.value.message,
+        message: "",
+      });
       this.hide();
     });
 
@@ -174,7 +219,8 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
   }
 
   fetchOrganisationSetting() {
-    this.orgSettings = this.organisationSettingService.getOrganisationSettings();
+    this.orgSettings =
+      this.organisationSettingService.getOrganisationSettings();
   }
 
   trackChars(e: Event) {
@@ -186,5 +232,15 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
   private isAutoMessagingEnabled(): boolean {
     const value = this.autoBirthdayMessagingSetting?.value;
     return value === true || value === "true" || value === 1 || value === "1";
+  }
+
+  get autoMessagingIcon(): string {
+    return this.isAutoMessagingEnabled()
+      ? "fa fa-play-circle"
+      : "fa fa-stop-circle";
+  }
+
+  get autoMessagingTextClass(): string {
+    return this.isAutoMessagingEnabled() ? "text-success" : "text-danger";
   }
 }

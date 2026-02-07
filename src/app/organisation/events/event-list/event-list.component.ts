@@ -1,5 +1,5 @@
 import { Component, OnInit, viewChild } from '@angular/core';
-import { UntypedFormGroup, UntypedFormControl, Validators, UntypedFormArray, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormControl, Validators, UntypedFormArray, FormsModule, ReactiveFormsModule, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { NgbModal, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { Observable, Subscription, tap } from 'rxjs';
@@ -42,6 +42,7 @@ export class EventListComponent implements OnInit {
   public editorForm!: UntypedFormGroup;
 
   public defaultCalendar?: OrganisationCalendar;
+  public minDateTime = moment().startOf('minute').format('YYYY-MM-DDTHH:mm');
 
   constructor(
     public eventService: OrganisationEventService,
@@ -152,7 +153,7 @@ export class EventListComponent implements OnInit {
       id: new UntypedFormControl(),
       organisation_id: new UntypedFormControl(),
       organisation_calendar_id: new UntypedFormControl(this.defaultCalendar ? this.defaultCalendar.id : '', Validators.required),
-      event_name: new UntypedFormControl('', [Validators.required]),
+      event_name: new UntypedFormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]),
       short_description: new UntypedFormControl('', []),
       long_description: new UntypedFormControl('', []),
       start_dt: new UntypedFormControl('', [Validators.required]),
@@ -160,7 +161,45 @@ export class EventListComponent implements OnInit {
       venue: new UntypedFormControl(''),
       all_day: new UntypedFormControl(false),
       sessions: new UntypedFormArray([])
-    });
+    }, { validators: [this.dateRangeValidator()] });
+  }
+
+  private dateRangeValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const startValue = control.get('start_dt')?.value;
+      const endValue = control.get('end_dt')?.value;
+
+      if (!startValue || !endValue) {
+        return null;
+      }
+
+      const start = moment(startValue);
+      const end = moment(endValue);
+      const now = moment().startOf('minute');
+
+      if (!start.isValid() || !end.isValid()) {
+        return { invalidDate: true };
+      }
+
+      if (start.isBefore(now)) {
+        return { startInPast: true };
+      }
+
+      if (end.isBefore(now)) {
+        return { endInPast: true };
+      }
+
+      if (start.isAfter(end)) {
+        return { startAfterEnd: true, endBeforeStart: true };
+      }
+
+      const maxEnd = start.clone().add(3, 'months');
+      if (end.isAfter(maxEnd)) {
+        return { rangeTooLong: true };
+      }
+
+      return null;
+    };
   }
 
   /**
@@ -168,6 +207,7 @@ export class EventListComponent implements OnInit {
    */
   showEditorModal(event ?: OrganisationEvent) {
     this.setupEditorForm();
+    this.minDateTime = moment().startOf('minute').format('YYYY-MM-DDTHH:mm');
 
     if (event) {
       const params = Object.assign({}, event, {
