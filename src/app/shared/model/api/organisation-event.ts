@@ -13,10 +13,13 @@ export class OrganisationEvent extends AppModel {
   public start_dt: any;
   public end_dt: any;
   public _organisation_calendar!: OrganisationCalendar | null;
+  public organisation_calendar_id!: number;
   public all_day!: boolean;
   public sessions: any;
   public session_count!: number;
   public attendee_count!: number;
+  public venue!: string;
+
 
   constructor(data: object) {
     super(data);

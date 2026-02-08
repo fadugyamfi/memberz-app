@@ -196,7 +196,7 @@ export class CalendarComponent implements OnInit {
     if (modal) {
       const startDate = this.formatDateTimeForInput(selectInfo.start);
       const endDate = this.formatDateTimeForInput(selectInfo.end);
-      modal.open(startDate, endDate, this.calendars$);
+      modal.open({ startDate, endDate, calendars: this.calendars$ });
     }
   }
 
@@ -267,7 +267,7 @@ export class CalendarComponent implements OnInit {
   onEditEvent(event: OrganisationEvent): void {
     const modal = this.eventEditorModal();
     if (modal) {
-      modal.open(undefined, undefined, this.calendars$, event);
+      modal.open({ event, calendars: this.calendars$ });
     }
   }
 

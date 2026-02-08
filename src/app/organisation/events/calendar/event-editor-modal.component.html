@@ -1,131 +1,158 @@
 <ng-template #eventEditorModal let-modal>
     <form (submit)="onSubmitEvent($event)" class="form form-horizontal theme-form" [formGroup]="eventForm">
         <div class="modal-header">
-            <h4 class="modal-title" id="modal-event-editor-title">
-                {{ (isEditMode ? 'Edit Event' : 'Create New Event') | translate }}
-            </h4>
+            <h5 class="modal-title" id="modal-event-editor-title">
+                {{ 'Event Editor' | translate }}
+            </h5>
             <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()">
+
             </button>
         </div>
-
         <div class="modal-body">
-            <div class="form-group row mb-3">
-                <label class="col-form-label col-sm-3">
-                    * {{ 'Event Name' | translate }}
-                </label>
-                <div class="col-sm-9">
-                    <input type="text" class="form-control" 
-                           [placeholder]="'Enter event name' | translate" 
-                           formControlName="event_name" 
-                           required />
-                    
-                    @if (eventForm.controls['event_name']?.errors?.['required'] && eventForm.controls['event_name']?.touched) {
-                        <div class="text-danger mt-1">
-                            {{ 'Event name is required' | translate }}
-                        </div>
-                    }
-                </div>
-            </div>
 
-            <div class="form-group row mb-3">
-                <label class="col-form-label col-sm-3">
-                    * {{ 'Calendar' | translate }}
-                </label>
-                <div class="col-sm-9">
-                    <select class="form-select" formControlName="organisation_calendar_id" required>
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label">{{'Calendar' | translate}}</label>
+                <div class="col-sm-10">
+                    <select class="form-select" formControlName="organisation_calendar_id">
                         <option value="">{{ 'Select Calendar' | translate }}</option>
-                        @for (calendar of (calendars$ | async); track calendar) {
-                            <option [value]="calendar.id">
-                                {{ calendar.name }}
-                            </option>
+                        @for (calendar of calendars; track calendar) {
+                            <option [value]="calendar.id">{{ calendar.name }}</option>
                         }
                     </select>
-                    
-                    @if (eventForm.controls['organisation_calendar_id']?.errors?.['required'] && eventForm.controls['organisation_calendar_id']?.touched) {
-                        <div class="text-danger mt-1">
-                            {{ 'Calendar is required' | translate }}
+                    @if (eventForm.controls.organisation_calendar_id?.errors?.required) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Event Calendar Required' | translate}}</p>
                         </div>
                     }
                 </div>
             </div>
 
-            <div class="form-group row mb-3">
-                <label class="col-form-label col-sm-3">
-                    * {{ 'Start Date' | translate }}
-                </label>
-                <div class="col-sm-9">
-                    <input type="datetime-local" class="form-control" 
-                           formControlName="start_dt" 
-                           required />
-                    
-                    @if (eventForm.controls['start_dt']?.errors?.['required'] && eventForm.controls['start_dt']?.touched) {
-                        <div class="text-danger mt-1">
-                            {{ 'Start date is required' | translate }}
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label">{{'Name' | translate}}</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" placeholder="e.g. Meeting" formControlName="event_name" />
+                    @if (eventForm.controls.event_name?.errors?.required) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Name Required' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.controls.event_name?.errors?.minlength) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Name must be at least 3 characters' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.controls.event_name?.errors?.maxlength) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Name must be 120 characters or less' | translate}}</p>
                         </div>
                     }
                 </div>
             </div>
 
-            <div class="form-group row mb-3">
-                <label class="col-form-label col-sm-3">
-                    * {{ 'End Date' | translate }}
-                </label>
-                <div class="col-sm-9">
-                    <input type="datetime-local" class="form-control" 
-                           formControlName="end_dt" 
-                           required />
-                    
-                    @if (eventForm.controls['end_dt']?.errors?.['required'] && eventForm.controls['end_dt']?.touched) {
-                        <div class="text-danger mt-1">
-                            {{ 'End date is required' | translate }}
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label">{{'Start Date' | translate}}</label>
+                <div class="col-sm-4">
+                    <input type="datetime-local" formControlName="start_dt" class="form-control" [min]="minDateTime">
+                    @if (eventForm.controls.start_dt?.errors?.required) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Required' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.startAfterEnd || eventForm.errors?.endBeforeStart) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Start date cannot be after end date' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.invalidDate) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Start date is invalid' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.startInPast) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Start date cannot be before today' | translate}}</p>
+                        </div>
+                    }
+                </div>
+
+                <label class="col-sm-2 col-form-label">{{'End Date' | translate}}</label>
+                <div class="col-sm-4">
+                    <input type="datetime-local" formControlName="end_dt" class="form-control" [min]="minDateTime">
+                    @if (eventForm.controls.end_dt?.errors?.required) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Required' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.startAfterEnd || eventForm.errors?.endBeforeStart) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'End date cannot be before start date' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.rangeTooLong) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'End date cannot be more than 3 months after start date' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.invalidDate) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'End date is invalid' | translate}}</p>
+                        </div>
+                    }
+                    @if (eventForm.errors?.endInPast) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'End date cannot be before today' | translate}}</p>
                         </div>
                     }
                 </div>
             </div>
 
-            <div class="form-group row mb-3">
-                <div class="col-sm-9 offset-sm-3">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" 
-                               id="all_day" 
-                               formControlName="all_day">
-                        <label class="form-check-label" for="all_day">
-                            {{ 'All Day Event' | translate }}
-                        </label>
-                    </div>
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label">{{'All Day Event' | translate}}</label>
+                <div class="col-sm-10">
+                    <ui-switch formControlName="all_day" class="align-middle m-r-10"></ui-switch>
+                    <span class='text-muted small align-middle'>
+                        {{'An All Day Event' | translate}}
+                    </span>
                 </div>
             </div>
 
-            <div class="form-group row mb-3">
-                <label class="col-form-label col-sm-3">
-                    {{ 'Short Description' | translate }}
-                </label>
-                <div class="col-sm-9">
-                    <textarea class="form-control" rows="3"
-                           [placeholder]="'Enter short description' | translate" 
-                           formControlName="short_description"></textarea>
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label">{{'Venue / Location' | translate}}</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" placeholder="e.g. Conference Room" formControlName="venue" />
+                    @if (eventForm.controls.venue?.errors?.required) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Venue Required' | translate}}</p>
+                        </div>
+                    }
                 </div>
             </div>
 
-            <div class="form-group row mb-3">
-                <label class="col-form-label col-sm-3">
-                    {{ 'Long Description' | translate }}
-                </label>
-                <div class="col-sm-9">
-                    <textarea class="form-control" rows="5"
-                           [placeholder]="'Enter detailed description' | translate" 
-                           formControlName="long_description"></textarea>
+            <div class="form-group row">
+                <label class="col-sm-2 col-form-label">{{'Description' | translate}}</label>
+                <div class="col-sm-10">
+                    <editor [apiKey]="_environment.tinymce.apiKey" [init]="editorConfig()" formControlName="long_description">
+                    </editor>
+
+                    @if (eventForm.controls.long_description?.errors?.required) {
+                        <div class="messages text-danger">
+                            <p class="m-b-0 m-t-5">{{'Description Required' | translate}}</p>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
 
         <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" (click)="closeModal()">
-                {{ 'Cancel' | translate }}
-            </button>
-            <button type="submit" class="btn btn-primary" [disabled]="eventForm.invalid">
-                <i class="fa fa-save"></i> {{ 'Save Event' | translate }}
-            </button>
-        </div>
+            @if (eventService?.requesting) {
+                <span class="m-r-20"><i class="fa fa-spin fa-circle-o-notch"></i>
+                {{'Saving' | translate}}...
+            </span>
+        }
+
+        <button type="submit" class="btn btn-primary">{{'Save Changes' | translate}}</button>
+        <button type="button" class="btn btn-outline-danger"
+        (click)="closeModal()">{{'Cancel' | translate}}</button>
+    </div>
     </form>
 </ng-template>

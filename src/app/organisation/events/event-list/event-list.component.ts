@@ -1,48 +1,41 @@
 import { Component, OnInit, viewChild } from '@angular/core';
-import { UntypedFormGroup, UntypedFormControl, Validators, UntypedFormArray, FormsModule, ReactiveFormsModule, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
 import { NgbModal, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
-import { Observable, Subscription, tap } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
-import { environment } from '../../../../environments/environment';
 import { PageEvent, PaginationComponent } from '../../../shared/components/pagination/pagination.component';
 import { OrganisationEvent } from '../../../shared/model/api/organisation-event';
 import { OrganisationEventService } from '../../../shared/services/api/organisation-event.service';
 import { OrganisationCalendarService } from '../../../shared/services/api/organisation-calendar.service';
 import { EventsService } from '../../../shared/services/events.service';
 import { OrganisationCalendar } from '../../../shared/model/api/organisation-calendar';
-import moment from 'moment';
 import { SessionsComponent } from '../sessions/sessions.component';
 import { AdminHasPermissionDirective } from '../../../shared/directives/admin-has-permission.directive';
 
 import { LoadingRotateDashedComponent } from '../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { RouterLink } from '@angular/router';
-import { UiSwitchModule } from 'ngx-ui-switch';
-import { EditorModule } from '@tinymce/tinymce-angular';
+import { EventEditorModalComponent } from '../calendar/event-editor-modal.component';
 
 @Component({
     selector: 'app-event-list',
     templateUrl: './event-list.component.html',
     styleUrls: ['./event-list.component.scss'],
-    imports: [AdminHasPermissionDirective, LoadingRotateDashedComponent, NgbDropdownModule, RouterLink, PaginationComponent, FormsModule, ReactiveFormsModule, UiSwitchModule, EditorModule, SessionsComponent, TranslateModule]
+    imports: [AdminHasPermissionDirective, LoadingRotateDashedComponent, NgbDropdownModule, RouterLink, PaginationComponent, ReactiveFormsModule, SessionsComponent, TranslateModule, EventEditorModalComponent]
 })
 export class EventListComponent implements OnInit {
 
   readonly searchModal = viewChild<any>('searchModal');
-  readonly editorModal = viewChild<any>('editorModal');
+  readonly eventEditorModal = viewChild<EventEditorModalComponent>('eventEditorModal');
   readonly sessions = viewChild<SessionsComponent>('sessions');
-
-  public _environment = environment;
 
   public orgEvents$!: Observable<OrganisationEvent[]>;
   public calendars!: OrganisationCalendar[];
 
   public subscriptions: Subscription[] = [];
   public searchForm!: UntypedFormGroup;
-  public editorForm!: UntypedFormGroup;
 
   public defaultCalendar?: OrganisationCalendar;
-  public minDateTime = moment().startOf('minute').format('YYYY-MM-DDTHH:mm');
 
   constructor(
     public eventService: OrganisationEventService,
@@ -53,7 +46,6 @@ export class EventListComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.setupEditorForm();
     this.setupSearchForm();
     this.setupEvents();
     // this.showSearchModal();
@@ -64,22 +56,6 @@ export class EventListComponent implements OnInit {
   ngOnDestroy() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
     this.removeEvents();
-  }
-
-  editorConfig() {
-    return {
-      height: 300,
-      menubar: false,
-      plugins: [
-        'advlist autolink lists link image charmap print preview anchor',
-        'searchreplace visualblocks code fullscreen',
-        'insertdatetime media table paste code help wordcount'
-      ],
-      toolbar:
-        'undo redo | formatselect | bold italic underline backcolor | \
-        alignleft aligncenter alignright alignjustify | \
-        bullist numlist outdent indent | removeformat | help'
-    };
   }
 
   fetchEvents(options = {}, page = 1, limit = 15) {
@@ -145,99 +121,21 @@ export class EventListComponent implements OnInit {
     this.fetchEvents(this.searchForm.value, event.page, event.limit);
   }
 
-  /**
-   *
-   */
-  setupEditorForm() {
-    this.editorForm = new UntypedFormGroup({
-      id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(),
-      organisation_calendar_id: new UntypedFormControl(this.defaultCalendar ? this.defaultCalendar.id : '', Validators.required),
-      event_name: new UntypedFormControl('', [Validators.required, Validators.minLength(3), Validators.maxLength(120)]),
-      short_description: new UntypedFormControl('', []),
-      long_description: new UntypedFormControl('', []),
-      start_dt: new UntypedFormControl('', [Validators.required]),
-      end_dt: new UntypedFormControl('', [Validators.required]),
-      venue: new UntypedFormControl(''),
-      all_day: new UntypedFormControl(false),
-      sessions: new UntypedFormArray([])
-    }, { validators: [this.dateRangeValidator()] });
-  }
-
-  private dateRangeValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
-      const startValue = control.get('start_dt')?.value;
-      const endValue = control.get('end_dt')?.value;
-
-      if (!startValue || !endValue) {
-        return null;
-      }
-
-      const start = moment(startValue);
-      const end = moment(endValue);
-      const now = moment().startOf('minute');
-
-      if (!start.isValid() || !end.isValid()) {
-        return { invalidDate: true };
-      }
-
-      if (start.isBefore(now)) {
-        return { startInPast: true };
-      }
-
-      if (end.isBefore(now)) {
-        return { endInPast: true };
-      }
-
-      if (start.isAfter(end)) {
-        return { startAfterEnd: true, endBeforeStart: true };
-      }
-
-      const maxEnd = start.clone().add(3, 'months');
-      if (end.isAfter(maxEnd)) {
-        return { rangeTooLong: true };
-      }
-
-      return null;
-    };
-  }
-
-  /**
-   *
-   */
   showEditorModal(event ?: OrganisationEvent) {
-    this.setupEditorForm();
-    this.minDateTime = moment().startOf('minute').format('YYYY-MM-DDTHH:mm');
+    const modal = this.eventEditorModal();
 
-    if (event) {
-      const params = Object.assign({}, event, {
-        start_dt: moment(event.start_dt).format('YYYY-MM-DDTHH:mm'),
-        end_dt: moment(event.end_dt).format('YYYY-MM-DDTHH:mm')
-      });
-
-      this.editorForm.patchValue(params);
-    }
-
-    this.modalService.open(this.editorModal(), { size: 'lg' });
-  }
-
-  /**
-   *
-   */
-  onSubmit(e: Event) {
-    e.preventDefault();
-
-    if (!this.editorForm.valid) {
+    if (!modal) {
       return;
     }
 
-    const event = new OrganisationEvent(this.editorForm.value);
+    modal.open({
+      event,
+      calendars: this.calendars
+    });
+  }
 
-    if (event.id) {
-      return this.eventService.update(event);
-    }
-
-    return this.eventService.create(event);
+  onEventSaved() {
+    this.fetchEvents(this.searchForm.value);
   }
 
 
