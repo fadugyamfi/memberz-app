@@ -1,7 +1,7 @@
-import { Component, forwardRef, OnDestroy, OnInit, input } from '@angular/core';
+import { Component, Injector, forwardRef, OnDestroy, OnInit, input } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { BankService } from '../../../services/api/bank.service';
-import { NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, FormsModule, NgControl } from '@angular/forms';
 import { OrganisationService } from '../../../services/api/organisation.service';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -22,21 +22,29 @@ export const BANK_CONTROL_ACCESSOR: any = {
 })
 export class SelectBankControlComponent implements OnInit, OnDestroy {
 
-  public readonly controlClass = input<string>('');
+  public readonly classes = input<string>('');
+  public readonly controlClass = input<string>('', { alias: 'controlClass' });
+  public ngControl: NgControl | null = null;
 
-  private bankSub: Subscription;
+  private bankSub!: Subscription;
 
-  private _value = '';
+  private _value: string | null = '';
   public disabled = false;
   public onChange = (_: any) => { };
   public onTouched = () => { };
 
   constructor(
+    private injector: Injector,
     public bankService: BankService,
     public orgService: OrganisationService
   ) { }
 
   ngOnInit(): void {
+    this.ngControl = this.injector.get(NgControl, null, { self: true, optional: true });
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
     this.fetchBanks();
   }
 
@@ -45,9 +53,11 @@ export class SelectBankControlComponent implements OnInit, OnDestroy {
   }
 
   fetchBanks() {
+    const countryId = this.orgService.getActiveOrganisation()?.country_id;
+
     this.bankSub = this.bankService.getAll({
       cacheResults: true,
-      country_id: this.orgService.getActiveOrganisation().country_id,
+      country_id: countryId,
       limit: 100
     }).subscribe();
   }
@@ -61,12 +71,25 @@ export class SelectBankControlComponent implements OnInit, OnDestroy {
     this.onChange(this.value);
   }
 
+  get isInvalid(): boolean {
+    const control = this.ngControl?.control;
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  get computedClasses(): string {
+    return this.classes() || this.controlClass();
+  }
+
   writeValue(obj: any): void {
     this.value = obj || '';
   }
 
   registerOnChange(fn: (_: any) => {}): void { this.onChange = fn; }
   registerOnTouched(fn: () => {}): void { this.onTouched = fn; }
+
+  markAsTouched(): void {
+    this.onTouched();
+  }
 
   setDisabledState?(isDisabled: boolean): void {
     this.disabled = isDisabled;

@@ -1,5 +1,5 @@
-import { Component, forwardRef, OnDestroy, OnInit, input } from '@angular/core';
-import { NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { Component, Injector, forwardRef, OnDestroy, OnInit, input } from '@angular/core';
+import { NG_VALUE_ACCESSOR, FormsModule, NgControl } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { CountryService } from '../../../services/api/country.service';
 
@@ -21,9 +21,11 @@ export const COUNTRY_CONTROL_ACCESSOR: any = {
 })
 export class SelectCountryControlComponent implements OnInit, OnDestroy {
 
-  public readonly controlClass = input('');
+  public readonly classes = input<string>('');
+  public readonly controlClass = input<string>('', { alias: 'controlClass' });
+  public ngControl: NgControl | null = null;
 
-  private countrySub: Subscription;
+  private countrySub!: Subscription;
 
   private _value: string | null = '';
   public disabled = false;
@@ -31,10 +33,16 @@ export class SelectCountryControlComponent implements OnInit, OnDestroy {
   public onTouched = () => { };
 
   constructor(
+    private injector: Injector,
     public countryService: CountryService
   ) { }
 
   ngOnInit(): void {
+    this.ngControl = this.injector.get(NgControl, null, { self: true, optional: true });
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
     this.fetchCurrencies();
   }
 
@@ -55,12 +63,25 @@ export class SelectCountryControlComponent implements OnInit, OnDestroy {
     this.onChange(this.value);
   }
 
+  get isInvalid(): boolean {
+    const control = this.ngControl?.control;
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
+  get computedClasses(): string {
+    return this.classes() || this.controlClass();
+  }
+
   writeValue(obj: any): void {
     this.value = obj || '';
   }
 
   registerOnChange(fn: (_: any) => {}): void { this.onChange = fn; }
   registerOnTouched(fn: () => {}): void { this.onTouched = fn; }
+
+  markAsTouched(): void {
+    this.onTouched();
+  }
 
   setDisabledState?(isDisabled: boolean): void {
     this.disabled = isDisabled;

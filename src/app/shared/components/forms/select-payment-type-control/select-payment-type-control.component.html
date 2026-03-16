@@ -1,4 +1,10 @@
-<select class="form-select" [(ngModel)]="value">
+<select
+  class="form-select {{ classes() }}"
+  [class.is-invalid]="isInvalid"
+  [disabled]="disabled"
+  [(ngModel)]="value"
+  [ngModelOptions]="{ standalone: true }"
+  (blur)="markAsTouched()">
   <option value="">{{ 'Select Payment Method' | translate }}</option>
   @for (type of paymentTypeService.getItems(); track type) {
     <option [value]="type.id">

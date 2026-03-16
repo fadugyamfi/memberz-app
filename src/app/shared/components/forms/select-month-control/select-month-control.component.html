@@ -1,5 +1,11 @@
 <div>
-  <select class="form-select digits" [(ngModel)]="value">
+  <select
+    class="form-select digits"
+    [class.is-invalid]="isInvalid"
+    [disabled]="disabled"
+    [(ngModel)]="value"
+    [ngModelOptions]="{ standalone: true }"
+    (blur)="markAsTouched()">
     <option value="">{{ 'Select Month' | translate }}</option>
     @for (month of months; track month; let i = $index) {
       <option [value]="i + 1">

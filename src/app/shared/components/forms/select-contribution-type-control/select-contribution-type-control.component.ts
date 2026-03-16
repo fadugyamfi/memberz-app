@@ -1,5 +1,5 @@
-import { Component, forwardRef, OnDestroy, OnInit, input } from '@angular/core';
-import { NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { Component, Injector, forwardRef, OnDestroy, OnInit, input } from '@angular/core';
+import { NG_VALUE_ACCESSOR, FormsModule, NgControl } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ContributionTypeService } from '../../../services/api/contribution-type.service';
 
@@ -21,30 +21,37 @@ export const PAYMENT_TYPE_CONTROL_ACCESSOR: any = {
 })
 export class SelectContributionTypeControlComponent implements OnInit, OnDestroy {
 
-  private contributionSub: Subscription;
+  private contributionSub: Subscription | undefined;
 
   readonly classes = input<string>("");
   readonly memberSpecificOnly = input(false);
+  public ngControl: NgControl | null = null;
 
-  private _value = '';
+  private _value: string | null = '';
   public disabled = false;
   public onChange = (_: any) => { };
   public onTouched = () => { };
 
   constructor(
+    private injector: Injector,
     public contributionTypeService: ContributionTypeService
   ) { }
 
   ngOnInit(): void {
+    this.ngControl = this.injector.get(NgControl, null, { self: true, optional: true });
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
     this.fetchContributionTypes();
   }
 
   ngOnDestroy() {
-    this.contributionSub.unsubscribe();
+    this.contributionSub?.unsubscribe();
   }
 
   fetchContributionTypes() {
-    const params = { sort: 'name:asc' };
+    const params: any = { sort: 'name:asc' };
 
     if( this.memberSpecificOnly() ) {
       params['member_required'] = 'Required';
@@ -62,12 +69,21 @@ export class SelectContributionTypeControlComponent implements OnInit, OnDestroy
     this.onChange(this.value);
   }
 
+  get isInvalid(): boolean {
+    const control = this.ngControl?.control;
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
   writeValue(obj: any): void {
     this.value = obj || '';
   }
 
   registerOnChange(fn: (_: any) => {}): void { this.onChange = fn; }
   registerOnTouched(fn: () => {}): void { this.onTouched = fn; }
+
+  markAsTouched(): void {
+    this.onTouched();
+  }
 
   setDisabledState?(isDisabled: boolean): void {
     this.disabled = isDisabled;

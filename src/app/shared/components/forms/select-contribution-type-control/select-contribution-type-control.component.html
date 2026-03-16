@@ -1,4 +1,10 @@
-<select class="form-select {{ classes() }}" [(ngModel)]="value">
+<select
+  class="form-select {{ classes() }}"
+  [class.is-invalid]="isInvalid"
+  [disabled]="disabled"
+  [(ngModel)]="value"
+  [ngModelOptions]="{ standalone: true }"
+  (blur)="markAsTouched()">
   <option value="">{{ 'Select Contribution Type' | translate }}</option>
   @for (type of contributionTypeService.getItems(); track type) {
     <option [value]="type.id">

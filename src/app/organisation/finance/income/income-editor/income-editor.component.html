@@ -21,44 +21,54 @@
         <div class="col-12 col-md-6">
           <label class="form-label small text-muted d-block">{{'Receipt Date' | translate}}</label>
           <input type="date" class="form-control" placeholder="YYYY-MM-DD" formControlName="receipt_dt" />
-        </div>
-        <div class="col-12 col-md-6">
-          <label class="form-label small text-muted d-block">{{'Receipt No.' | translate}}</label>
-          <div>
-            @if (receiptSettings.isReceiptModeAuto()) {
-              <div class="form-control">
-                <i class="fa fa-magic"></i> {{ 'Auto Generated' | translate }}
-              </div>
-            }
 
-            <div>
-              @if (!receiptSettings.isReceiptModeAuto()) {
-                <input type="text" class="form-control w-100 d-inline-block" placeholder="e.g. 000101"
-                  formControlName="receipt_no" />
-              }
-              <span class="small font-italic d-block mt-1">
-                {{ 'You can enabled auto-generated receipt numbers by changing' | translate}}
-                <a [routerLink]="['/organisation/finance/settings/receipts']"
-                  target="_blank">{{'receipt settings' | translate}}</a>
-              </span>
-            </div>
+          @if (receiptSettings.isReceiptModeAuto()) {
+            <span class="small font-italic d-block mt-1">
+              {{ 'Receipt number will be auto-generated based on your receipt settings.' | translate}}
+              <a [routerLink]="['/organisation/finance/settings/receipts']"
+                target="_blank">{{'Change receipt settings' | translate}}</a>
+            </span>
+          }
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label small text-muted d-block">{{'Payment Method' | translate}}</label>
+          <div>
+            <app-select-payment-type-control formControlName="module_contribution_payment_type_id"></app-select-payment-type-control>
           </div>
         </div>
+
+        @if (!receiptSettings.isReceiptModeAuto()) {
+          <div class="col-12 col-md-6">
+            <label class="form-label small text-muted d-block">{{'Receipt No.' | translate}}</label>
+            <div>
+              <div>
+                <input type="text" class="form-control w-100 d-inline-block" placeholder="e.g. 000101"
+                  formControlName="receipt_no" />
+                <span class="small font-italic d-block mt-1">
+                  {{ 'You can enabled auto-generated receipt numbers by changing' | translate}}
+                  <a [routerLink]="['/organisation/finance/settings/receipts']"
+                    target="_blank">{{'receipt settings' | translate}}</a>
+                </span>
+              </div>
+            </div>
+          </div>
+        }
       </div>
 
       <div class="card border mb-3">
         <div class="card-body">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <div class="d-flex align-items-center gap-2">
-              <i class="fa fa-star text-primary fs-5"></i>
+              <!-- <i class="fa fa-star text-primary fs-5"></i> -->
               <h6 class="mb-0">{{ 'Contribution Details' | translate }}</h6>
             </div>
           </div>
 
           <div class="row g-3">
-            <div class="col-12 col-md-6">
+            <div class="col-12">
               <label class="form-label small text-muted d-block">{{'Type' | translate}}</label>
-              <select class="form-select" formControlName="module_contribution_type_id" required="">
+              <select class="form-select" formControlName="module_contribution_type_id">
                 <option value="">{{ 'Select Type' | translate }}</option>
                 @for (type of contributionTypeService.getItems(); track type) {
                   <option [value]="type.id">{{ type.name }}</option>
@@ -67,11 +77,12 @@
             </div>
 
             @if (selectedContributionTypeIsMemberSpecific()) {
-              <div class="col-12 col-md-6">
+              <div class="col-12">
                 <label class="form-label small text-muted d-block">{{'Member' | translate}}</label>
                 <div>
                   <app-member-control formControlName="organisation_member_id" [returnMembershipId]="true"
-                    [membership]="selectedContribution?.organisation_member" [readonly]="selectedContribution != null">
+                    [membership]="selectedContribution?.organisation_member" [readonly]="selectedContribution != null"
+                    [avatarPosition]="'end'">
                   </app-member-control>
                   @if (editorForm.controls.organisation_member_id?.errors?.required) {
                     <div class="messages text-danger">
@@ -86,14 +97,6 @@
               <label class="form-label small text-muted d-block">{{'Description' | translate}} <span
                   class="text-muted small">({{ 'Optional' | translate }})</span></label>
               <input type="text" class="form-control" placeholder="e.g. From John" formControlName="description" />
-            </div>
-
-            <div class="col-12 col-md-6">
-              <label class="form-label small text-muted d-block">{{'Payment Method' | translate}}</label>
-              <div>
-                <app-select-payment-type-control formControlName="module_contribution_payment_type_id"
-                  required=""></app-select-payment-type-control>
-              </div>
             </div>
           </div>
         </div>
@@ -133,7 +136,7 @@
         <div class="card-body">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <div class="d-flex align-items-center gap-2">
-              <i class="fa fa-clock-o text-primary fs-5"></i>
+              <!-- <i class="fa fa-clock-o text-primary fs-5"></i> -->
               <h6 class="mb-0">{{ 'Payment Periods' | translate }}</h6>
             </div>
             <div>
@@ -168,7 +171,7 @@
                       [showCurrencyName]="false"></app-select-currency-control>
                   </div>
                   <div class="col-9 col-sm-8 col-md-3">
-                    <input type="number" class="form-control" formControlName="amount" placeholder="0.00" />
+                    <input type="number" class="form-control text-end" formControlName="amount" placeholder="0.00" />
                   </div>
                   <div class="col-3 col-sm-4 col-md-1 text-end">
                     @if (i > 0) {

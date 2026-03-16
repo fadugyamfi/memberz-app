@@ -1,4 +1,10 @@
-<select class="form-select {{ classes() }}" [(ngModel)]="value">
+<select
+  class="form-select {{ classes() }}"
+  [class.is-invalid]="isInvalid"
+  [disabled]="disabled"
+  [(ngModel)]="value"
+  [ngModelOptions]="{ standalone: true }"
+  (blur)="markAsTouched()">
   <option value="">{{ 'Select Currency' | translate }}</option>
   @for (currency of currencyService.getItems(); track currency) {
     <option [value]="currency.id">

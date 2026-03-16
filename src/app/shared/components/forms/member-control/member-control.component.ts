@@ -30,13 +30,14 @@ export class MemberControlComponent {
   readonly withMobileNumber = input(false);
   readonly returnMembershipId = input(false);
   readonly readonly = input(false);
+  readonly avatarPosition = input('start');
   readonly selected = output<OrganisationMember | null | undefined>();
 
   private _membership?: OrganisationMember | null;
   public searching = false;
   public searchFailed = false;
 
-  private value = '';
+  private value: string | null = '';
   private inputEl?: any = null;
 
   public model?: string | null;
@@ -61,7 +62,7 @@ export class MemberControlComponent {
     return this._membership;
   }
 
-  setValue(value) {
+  setValue(value: string | null) {
     this.value = value;
     this.onChange(this.value);
   }
@@ -91,7 +92,7 @@ export class MemberControlComponent {
       debounceTime(500),
       distinctUntilChanged(),
       switchMap(term => {
-        const params = {
+        const params: any = {
           term,
           sort: ['last_name:asc', 'first_name:asc'].join(','),
           limit: 50
@@ -112,7 +113,7 @@ export class MemberControlComponent {
       tap(() => this.searching = false)
     )
 
-  setSelectedMember(data, input) {
+  setSelectedMember(data: { item: OrganisationMember | null; }, input: any) {
     this.inputEl = input;
     this.membership = data.item;
     this.setValue( this.returnMembershipId() ? this.membership?.id : this.membership?.member_id);

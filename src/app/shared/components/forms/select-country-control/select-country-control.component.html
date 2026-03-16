@@ -1,4 +1,10 @@
-<select class="form-select {{ controlClass() }}" [(ngModel)]="value">
+<select
+  class="form-select {{ computedClasses }}"
+  [class.is-invalid]="isInvalid"
+  [disabled]="disabled"
+  [(ngModel)]="value"
+  [ngModelOptions]="{ standalone: true }"
+  (blur)="markAsTouched()">
   <option value="">{{ 'Select Country' | translate }}</option>
   @for (country of countryService.getItems(); track country) {
     <option [value]="country.id">{{ country.name }}</option>

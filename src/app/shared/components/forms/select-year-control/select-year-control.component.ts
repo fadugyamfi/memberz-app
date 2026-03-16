@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy, forwardRef, input, output } from '@angular/core';
+import { Component, Injector, OnInit, OnDestroy, forwardRef, input, output } from '@angular/core';
 import { ContributionService } from '../../../services/api/contribution.service';
 import { Subscription } from 'rxjs';
-import { NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, FormsModule, NgControl } from '@angular/forms';
 
 import { TranslateModule } from '@ngx-translate/core';
 
@@ -22,6 +22,7 @@ export class SelectYearControlComponent implements OnInit, OnDestroy {
 
   readonly selectedYearEvent = output<any>();
   readonly classes = input<string>("");
+  public ngControl: NgControl | null = null;
   public years: any;
   public subscriptions: Subscription[] = [];
 
@@ -30,9 +31,17 @@ export class SelectYearControlComponent implements OnInit, OnDestroy {
   public onChange = (_: any) => { };
   public onTouched = () => { };
 
-  constructor(public contributionService: ContributionService) { }
+  constructor(
+    private injector: Injector,
+    public contributionService: ContributionService
+  ) { }
 
   ngOnInit() {
+    this.ngControl = this.injector.get(NgControl, null, { self: true, optional: true });
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
     this.findYears();
   }
 
@@ -58,12 +67,21 @@ export class SelectYearControlComponent implements OnInit, OnDestroy {
     this.selectedYearEvent.emit(value);
   }
 
+  get isInvalid(): boolean {
+    const control = this.ngControl?.control;
+    return !!control && control.invalid && (control.touched || control.dirty);
+  }
+
   writeValue(obj: any): void {
     this.value = obj || '';
   }
 
   registerOnChange(fn: (_: any) => {}): void { this.onChange = fn; }
   registerOnTouched(fn: () => {}): void { this.onTouched = fn; }
+
+  markAsTouched(): void {
+    this.onTouched();
+  }
 
   setDisabledState?(isDisabled: boolean): void {
     this.disabled = isDisabled;

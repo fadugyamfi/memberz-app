@@ -1,4 +1,10 @@
-<select class="form-select" [(ngModel)]="value">
+<select
+  class="form-select"
+  [class.is-invalid]="isInvalid"
+  [disabled]="disabled"
+  [(ngModel)]="value"
+  [ngModelOptions]="{ standalone: true }"
+  (blur)="markAsTouched()">
   <option value="">{{ 'Select Category' | translate }}</option>
   @for (type of categoryService.getItems(); track type) {
     <option [value]="type.id">
