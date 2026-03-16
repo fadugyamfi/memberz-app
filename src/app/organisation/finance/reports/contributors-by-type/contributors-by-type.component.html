@@ -3,160 +3,150 @@
   <div class="row">
     <div class="col">
       <div class="card">
-        <div class="card-header b-l-secondary d-flex justify-content-between align-items-end">
-          <form class="form row w-75 align-items-end" [formGroup]="searchForm" (submit)="fetchReportData()">
-            <div class="col-3 mb-2">
-              <div class="">
-                <label class="col-auto title"> {{ "Type" | translate }}</label>
-                <div class="col">
-                  <app-select-contribution-type-control formControlName="contribution_type_id" classes="form-select-sm"
-                  [memberSpecificOnly]="true"></app-select-contribution-type-control>
-                  <p class="text-danger f-12 mb-0">
-                    @if (searchForm.controls.contribution_type_id?.errors?.required) {
-                      <span>Required</span>
-                      } &nbsp;
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <!-- <div class="col-2 mb-2">
-              <div class="row">
-                <label class="col-auto title"> {{ "Year" | translate }}</label>
-                <div class="col">
-                  <app-select-year-control formControlName="year" classes="form-select-sm"></app-select-year-control>
-                </div>
-              </div>
-            </div> -->
-
-            <div class="mb-2 col">
-              <div class="align-items-center">
-                <label class="col-auto title">{{ "Start Date" | translate }}</label>
-                <input type="date" formControlName="start_date" class="col form-control form-control-sm"
-                  placeholder="YYYY-MM-DD" />
-                  <p class="text-danger f-12 mb-0">
-                    @if (searchForm.controls.start_date?.errors?.required) {
-                      <span>Required</span>
-                      }&nbsp;
-                    </p>
-                  </div>
-                </div>
-
-                <!-- end of col -->
-                <div class="col mb-2">
-                  <div class="align-items-center">
-                    <label class="col-auto title">{{ "End Date" | translate }}</label>
-                    <input type="date" formControlName="end_date" class="col form-control form-control-sm"
-                      placeholder="YYYY-MM-DD" />
-                      <p class="text-danger f-12 mb-0">
-                        @if (searchForm.controls.end_date?.errors?.required) {
-                          <span>Required</span>
-                          }&nbsp;
-                        </p>
-                      </div>
-                    </div>
-
-                    <div class="col mb-2">
-                      <div class="">
-                        <label class="col-auto title">{{ "Currency" | translate }}</label>
-                        <div class="col">
-                          <app-select-currency-control formControlName="currency_id" classes="form-select-sm"
-                          [showCurrencyName]="false"></app-select-currency-control>
-                          <p class="mb-0 f-12">&nbsp;</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col mb-2">
-                      <div class="">
-                        <label class="col-auto title">{{ "Records" | translate }}</label>
-                        <div class="col">
-                          <select class="form-select form-select-sm" formControlName="limit">
-                            <option value="100">100</option>
-                            <option value="200">200</option>
-                            <option value="500">500</option>
-                            <option value="1000">1000</option>
-                            <option value="2000">2000</option>
-                            <option value="5000">5000</option>
-                          </select>
-                          <p class="mb-0 f-12">&nbsp;</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="col mb-2">
-                      <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Run' | translate }}</button>
-                      <p class="mb-0 f-12">&nbsp;</p>
-                    </div>
-                  </form>
-
-                  <section class="mb-2">
-                    <button class="btn btn-sm btn-pill btn-outline-success me-3" [disabled]="!hasDataAvailable()"
-                      (click)="exportToExcel()">
-                      <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
-                    </button>
-
-                    <button class="btn btn-sm btn-pill btn-outline-dark" [disabled]="!hasDataAvailable()" ngxPrint
-                      printSectionId="report_content" [useExistingCss]="true">
-                      <i class="fa fa-print"></i> {{ 'Print' | translate }}
-                    </button>
-                    <p class="mb-0 f-12">&nbsp;</p>
-                  </section>
-                  <!-- end of row -->
-                </div>
-
-                <div class="card-body chart-block" id="report_content">
-                  @if (!showData) {
-                    <app-loading-rotate-dashed></app-loading-rotate-dashed>
-                  }
-
-                  @if (showData && !hasDataAvailable()) {
-                    <section>
-                      <app-no-data-available
-                      message="No Results Found. Select the contribution type, date range and currency to generate the report"></app-no-data-available>
-                    </section>
-                  }
-
-                  @if (showData && hasDataAvailable()) {
-                    <table class="table table-striped table-bordered">
-                      <thead>
-                        <tr>
-                          <th>#</th>
-                          <th>{{ "Member Name" | translate }}</th>
-                          <th>{{ "Mobile Number" | translate }}</th>
-                          <th class="text-start">{{ "Contribution Type" | translate }}</th>
-                          <th class="text-end">{{ "Last Contribution Date" | translate }}</th>
-                          <th class="text-end">{{ "Avg. Amount" | translate }}</th>
-                          <th class="text-end">{{ "Total Amount" | translate }}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @for (data of reportData; track data; let row = $index) {
-                          <tr>
-                            <td>{{ row + 1 }}.</td>
-                            <td>
-                              <a class="d-print-none" href="javascript:void(0)" viewProfile
-                                [membershipId]="data.organisation_member_id">
-                                {{ data.member_name }}
-                              </a>
-                              <span class="d-none d-print-block">{{ data.member_name }}</span>
-                            </td>
-                            <td>{{ data.mobile_number }}</td>
-                            <td class="text-start">{{ data.contribution_type_name }}</td>
-                            <td class="text-end">{{ data.last_contribution_date | date }}</td>
-                            <td class="text-end">{{ data.avg_amount | currency: data.currency_code }}</td>
-                            <td class="text-end fw-bold">{{ data.total_amount | currency: data.currency_code }}</td>
-                          </tr>
-                        }
-                      </tbody>
-                    </table>
-                  }
-                </div>
-              </div>
-              <!-- end of card -->
-            </div>
-            <!-- end of col -->
+        <div class="card-body chart-block">
+          <div class="d-flex justify-content-end mb-3 gap-2">
+            <button class="btn btn-sm btn-pill btn-outline-success" [disabled]="!hasDataAvailable()" (click)="exportToExcel()">
+              <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+            </button>
+            <button class="btn btn-sm btn-pill btn-outline-dark" [disabled]="!hasDataAvailable()" ngxPrint printSectionId="report_content" [useExistingCss]="true">
+              <i class="fa fa-print"></i> {{ 'Print' | translate }}
+            </button>
           </div>
-          <!-- end of row -->
+
+          <section class="report-filters mb-3">
+            <div class="report-filters__title">{{ 'Filters' | translate }}</div>
+            <form class="row g-3 align-start" [formGroup]="searchForm" (submit)="fetchReportData()">
+              <div class="col-lg-3 col-md-6">
+                <label class="title">{{ 'Contribution Type' | translate }}</label>
+                <app-select-contribution-type-control formControlName="contribution_type_id" classes="form-select-sm" [memberSpecificOnly]="true"></app-select-contribution-type-control>
+                <p class="text-danger f-12 mb-0">
+                  @if (searchForm.controls.contribution_type_id?.errors?.required) {
+                    <span>Required</span>
+                  }&nbsp;
+                </p>
+              </div>
+
+              <div class="col-lg-3 col-md-6">
+                <label class="title">{{ 'Date Range' | translate }}</label>
+                <input type="text" 
+                  class="form-control form-control-sm"
+                  ngxDaterangepickerBootstrap
+                  [ranges]="ranges"
+                  [alwaysShowCalendars]="true"
+                  startKey="startDate"
+                  endKey="endDate"
+                  [(ngModel)]="selectedDates"
+                  [ngModelOptions]="{standalone: true}"
+                  placeholder="Select date range" 
+                />
+
+                <p class="text-danger f-12 mb-0">
+                  @if (!selectedDates?.startDate || !selectedDates?.endDate) {
+                    <span>Required</span>
+                  }&nbsp;
+                </p>
+              </div>
+
+              <div class="col-lg-2 col-md-6">
+                <label class="title">{{ 'Currency' | translate }}</label>
+                <app-select-currency-control formControlName="currency_id" classes="form-select-sm" [showCurrencyName]="false"></app-select-currency-control>
+                <p class="mb-0 f-12">&nbsp;</p>
+              </div>
+
+              <div class="col-lg-2 col-md-6">
+                <label class="title">{{ 'Records / Page' | translate }}</label>
+                <select class="form-select form-select-sm" formControlName="limit">
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                  <option value="200">200</option>
+                  <option value="500">500</option>
+                  <option value="1000">1000</option>
+                  <option value="2000">2000</option>
+                  <option value="5000">5000</option>
+                </select>
+                <p class="mb-0 f-12">&nbsp;</p>
+              </div>
+
+              <div class="col-lg-12 col-md-6 d-flex justify-content-lg-end justify-content-start border-top pt-3">
+                <button type="submit" class="btn btn-primary btn-sm px-4">{{ 'Run Report' | translate }}</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="report_content">
+            <div class="row g-3 mb-3">
+            <div class="col-lg-4 col-md-6 col-sm-4">
+              <div class="summary-card">
+                <p class="summary-card__label mb-1">{{ 'Contributors' | translate }}</p>
+                <h4 class="summary-card__value mb-0">{{ totalContributors }}</h4>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-4">
+              <div class="summary-card">
+                <p class="summary-card__label mb-1">{{ 'Total Amount' | translate }}</p>
+                <h4 class="summary-card__value mb-0">{{ totalAmount | currency: summaryCurrencyCode }}</h4>
+              </div>
+            </div>
+            <div class="col-lg-4 col-md-12 col-sm-4">
+              <div class="summary-card">
+                <p class="summary-card__label mb-1">{{ 'Avg. Per Contributor' | translate }}</p>
+                <h4 class="summary-card__value mb-0">{{ averagePerContributor | currency: summaryCurrencyCode }}</h4>
+              </div>
+            </div>
+          </div>
+
+          @if (!showData) {
+            <app-loading-rotate-dashed></app-loading-rotate-dashed>
+          }
+
+          @if (showData && !hasDataAvailable()) {
+            <section>
+              <app-no-data-available
+                message="No Results Found. Select the contribution type, date range and currency to generate the report"></app-no-data-available>
+            </section>
+          }
+
+          @if (showData && hasDataAvailable()) {
+            <table class="table table-striped table-bordered">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ "Member Name" | translate }}</th>
+                  <th>{{ "Mobile Number" | translate }}</th>
+                  <th class="text-start">{{ "Contribution Type" | translate }}</th>
+                  <th class="text-end">{{ "Last Contribution Date" | translate }}</th>
+                  <th class="text-end">{{ "Avg. Amount" | translate }}</th>
+                  <th class="text-end">{{ "Total Amount" | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (data of reportData; track data; let row = $index) {
+                  <tr>
+                    <td>{{ row + 1 }}.</td>
+                    <td>
+                      <a class="d-print-none" href="javascript:void(0)" viewProfile [membershipId]="data.organisation_member_id">
+                        {{ data.member_name }}
+                      </a>
+                      <span class="d-none d-print-block">{{ data.member_name }}</span>
+                    </td>
+                    <td>{{ data.mobile_number }}</td>
+                    <td class="text-start">{{ data.contribution_type_name }}</td>
+                    <td class="text-end">{{ data.last_contribution_date | date }}</td>
+                    <td class="text-end">{{ data.avg_amount | currency: data.currency_code }}</td>
+                    <td class="text-end fw-bold">{{ data.total_amount | currency: data.currency_code }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          </section>
+          
         </div>
-        <!-- Container-fluid Ends -->
+      </div>
+      <!-- end of card -->
+    </div>
+    <!-- end of col -->
+  </div>
+  <!-- end of row -->
+</div>
+<!-- Container-fluid Ends -->

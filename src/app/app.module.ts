@@ -10,6 +10,7 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { HttpClient, HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { AppComponent } from './app.component';
 import { ToastrModule } from 'ngx-toastr';
+import { provideDaterangepickerLocale } from 'ngx-daterangepicker-bootstrap';
 
 import { UserLoggedInGuard } from './shared/guard/user-logged-in.guard';
 import { SecureInnerPagesGuard } from './shared/guard/SecureInnerPagesGuard.guard';
@@ -61,5 +62,6 @@ export function HttpLoaderFactory(http: HttpClient) {
         // appending organisation_id to requests
         { provide: HTTP_INTERCEPTORS, useClass: OrganisationInterceptor, multi: true },
         provideHttpClient(withInterceptorsFromDi()),
+        provideDaterangepickerLocale(),
     ] })
 export class AppModule { }

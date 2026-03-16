@@ -4,7 +4,7 @@ import { EventsService } from '../events.service';
 import { HttpClient } from '@angular/common/http';
 import { OrganisationAccount } from '../../model/api/organisation-account';
 import { StorageService } from '../storage.service';
-import { concat, map, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -53,5 +53,21 @@ export class OrganisationAccountService extends APIService<OrganisationAccount> 
     }
 
     return this.fetchAdminAccount(this.activeAccount.organisation_id, this.activeAccount.member_account_id);
+  }
+
+  changePassword(accountId: number, username: string, password: string): Observable<object> {
+    return this.post(`/organisation_accounts/${accountId}/password_changes`, {
+      id: accountId,
+      username,
+      password,
+      password_confirmation: password
+    });
+  }
+
+  resendActivation(accountId: number, username: string): Observable<object> {
+    return this.post(`/organisation_accounts/${accountId}/activations`, {
+      id: accountId,
+      username
+    });
   }
 }

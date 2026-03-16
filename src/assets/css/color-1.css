@@ -12041,10 +12041,11 @@ footer {
 /**=====================
     52. Datepicker CSS Start
 ==========================**/
-.weekend {
+/* .weekend {
   background-color: #26c6da;
   border-radius: 1rem;
-  color: white; }
+  color: white; 
+} */
 
 .custom-datepicker {
   border: 1px solid transparent !important; }

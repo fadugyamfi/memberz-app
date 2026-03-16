@@ -5,7 +5,7 @@ import { OrganisationAccount } from '../../../shared/model/api/organisation-acco
 import { map, debounceTime, distinctUntilChanged, tap, switchMap, catchError } from 'rxjs/operators';
 import { OrganisationRoleService } from '../../../shared/services/api/organisation-role.service';
 import { OrganisationRole } from '../../../shared/model/api/organisation-role';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { UntypedFormGroup, UntypedFormControl, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
 import { EventsService } from '../../../shared/services/events.service';
@@ -24,19 +24,28 @@ import { MemberControlComponent } from '../../../shared/components/forms/member-
     selector: 'app-admin-accounts',
     templateUrl: './admin-accounts.component.html',
     styleUrls: ['./admin-accounts.component.scss'],
-    imports: [AvatarModule, ViewProfileDirective, PaginationComponent, FormsModule, ReactiveFormsModule, ImagePreloadDirective, MemberControlComponent, TranslateModule]
+    imports: [AvatarModule, ViewProfileDirective, PaginationComponent, FormsModule, ReactiveFormsModule, ImagePreloadDirective, MemberControlComponent, NgbDropdownModule, TranslateModule]
 })
 export class AdminAccountsComponent implements OnInit, OnDestroy {
 
   readonly editorModal = viewChild<any>('editorModal');
+  readonly resetPasswordModal = viewChild<any>('resetPasswordModal');
+  readonly resendActivationModal = viewChild<any>('resendActivationModal');
 
   public accountData: OrganisationAccount[] = [];
-  public roles: OrganisationRole[];
+  public roles: OrganisationRole[] = [];
 
-  public editorModalRef: NgbModalRef;
+  public editorModalRef!: NgbModalRef;
+  public resetPasswordModalRef!: NgbModalRef;
+  public resendActivationModalRef!: NgbModalRef;
   public modalTitle = 'Add New Account';
-  public editorForm: UntypedFormGroup;
-  public editingAccount: OrganisationAccount | null;
+  public editorForm!: UntypedFormGroup;
+  public resetPasswordForm!: UntypedFormGroup;
+  public editingAccount: OrganisationAccount | null = null;
+  public selectedAccount: OrganisationAccount | null = null;
+  public passwordMismatch = false;
+  public passwordSubmitting = false;
+  public activationSubmitting = false;
 
   public subscriptions: Subscription[] = [];
 
@@ -73,8 +82,8 @@ export class AdminAccountsComponent implements OnInit, OnDestroy {
       page
     }).pipe(map(result => {
       return result.sort((a, b) => {
-        const nameA = a.member_account?.member?.last_name;
-        const nameB = b.member_account?.member?.last_name;
+        const nameA = a.member_account?.member?.last_name || '';
+        const nameB = b.member_account?.member?.last_name || '';
         return nameA > nameB ? 1 : (nameB > nameA ? -1 : 0);
       });
     })).subscribe((result) => this.accountData = result);
@@ -110,9 +119,16 @@ export class AdminAccountsComponent implements OnInit, OnDestroy {
       id: new UntypedFormControl(),
       member_id: new UntypedFormControl('', Validators.required),
       member_account_id: new UntypedFormControl('', Validators.required),
-      organisation_id: new UntypedFormControl(organisation.id),
+      organisation_id: new UntypedFormControl(organisation?.id),
       organisation_role_id: new UntypedFormControl('', Validators.required),
       active: new UntypedFormControl(1)
+    });
+  }
+
+  setupResetPasswordForm() {
+    this.resetPasswordForm = new UntypedFormGroup({
+      password: new UntypedFormControl('', Validators.required),
+      password_confirmation: new UntypedFormControl('', Validators.required)
     });
   }
 
@@ -146,7 +162,7 @@ export class AdminAccountsComponent implements OnInit, OnDestroy {
   deleteAccount(user: OrganisationAccount) {
     Swal.fire({
       title: this.translate.instant('Confirm Deletion'),
-      text: this.translate.instant(`This action will delete :name from the database. This action currently cannot be reverted`, { name: user.member_account?.member?.firstThenLastName() }),
+      text: this.translate.instant(`This action will delete this admin account and it currently cannot be reverted`),
       icon: 'warning',
       showCancelButton: true,
     }).then((action) => {
@@ -154,6 +170,75 @@ export class AdminAccountsComponent implements OnInit, OnDestroy {
         Swal.fire(this.translate.instant('Deleting Admin Account'), this.translate.instant('Please wait') + ' ...', 'error');
         Swal.showLoading();
         this.accountService.remove(user);
+      }
+    });
+  }
+
+  openResetPasswordModal(account: OrganisationAccount) {
+    this.selectedAccount = account;
+    this.passwordMismatch = false;
+    this.setupResetPasswordForm();
+    this.resetPasswordModalRef = this.modalService.open(this.resetPasswordModal());
+  }
+
+  submitResetPassword(e: Event) {
+    e.preventDefault();
+
+    if (this.resetPasswordForm.invalid || !this.selectedAccount?.id) {
+      this.resetPasswordForm.markAllAsTouched();
+      return;
+    }
+
+    const password = this.resetPasswordForm.controls.password?.value;
+    const passwordConfirmation = this.resetPasswordForm.controls.password_confirmation?.value;
+
+    if (password !== passwordConfirmation) {
+      this.passwordMismatch = true;
+      return;
+    }
+
+    this.passwordMismatch = false;
+    this.passwordSubmitting = true;
+
+    const username = this.selectedAccount.member_account?.username || this.selectedAccount.member_account?.member?.email || '';
+
+    this.accountService.changePassword(this.selectedAccount.id, username, password).subscribe({
+      next: () => {
+        this.passwordSubmitting = false;
+        this.resetPasswordModalRef.close();
+        Swal.fire(
+          this.translate.instant('Password Reset'), 
+          this.translate.instant('Admin password has been updated successfully. Please inform the admin to use the new password for their next login attempt.'), 
+          'success'
+        );
+      },
+      error: () => {
+        this.passwordSubmitting = false;
+      }
+    });
+  }
+
+  openResendActivationModal(account: OrganisationAccount) {
+    this.selectedAccount = account;
+    this.resendActivationModalRef = this.modalService.open(this.resendActivationModal());
+  }
+
+  confirmResendActivation() {
+    if (!this.selectedAccount?.id) {
+      return;
+    }
+
+    this.activationSubmitting = true;
+    const username = this.selectedAccount.member_account?.username || this.selectedAccount.member_account?.member?.email || '';
+
+    this.accountService.resendActivation(this.selectedAccount.id, username).subscribe({
+      next: () => {
+        this.activationSubmitting = false;
+        this.resendActivationModalRef.close();
+        Swal.fire(this.translate.instant('Activation Sent'), this.translate.instant('Activation email has been sent successfully.'), 'success');
+      },
+      error: () => {
+        this.activationSubmitting = false;
       }
     });
   }

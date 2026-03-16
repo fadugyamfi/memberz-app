@@ -55,3 +55,4 @@ scullyStats.json
 /scully/**/*.d.ts
 .nx/cache
 .nx/workspace-data
+build-output.txt

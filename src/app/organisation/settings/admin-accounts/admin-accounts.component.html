@@ -22,13 +22,13 @@
     </div>
   }
 
-  @if (accountService.requesting) {
+  @if (accountService.fetching) {
     <div class="loader-box m-auto">
       <span class="rotate dashed colored"></span>
     </div>
   }
 
-  @if (recordsPresent()) {
+  @if (recordsPresent() && !accountService.fetching) {
     <table class="table table-bordered table-hover table-striped">
       <thead>
         <tr>
@@ -65,9 +65,24 @@
             <button class="btn btn-sm btn-outline-info m-r-5" (click)="showEditor(account)">
               <i class="fa fa-pencil"></i> {{'Edit' | translate}}
             </button>
-            <button class="btn btn-sm btn-outline-danger" (click)="deleteAccount(account)">
-              <i class="fa fa-trash-o"></i> {{'Remove' | translate}}
-            </button>
+
+            <span ngbDropdown placement="bottom-right">
+              <button class="btn btn-sm btn-outline-secondary" ngbDropdownToggle>
+                <!-- <i class="fa fa-ellipsis-v"></i> -->
+              </button>
+              <ul ngbDropdownMenu>
+                <a href="javascript:void(0)" ngbDropdownItem (click)="openResetPasswordModal(account)">
+                  <i class="fa fa-lock m-r-5"></i> {{'Reset Password' | translate}}
+                </a>
+                <a href="javascript:void(0)" ngbDropdownItem (click)="openResendActivationModal(account)">
+                  <i class="fa fa-envelope-o m-r-5"></i> {{'Resend Activation' | translate}}
+                </a>
+                <li class="dropdown-divider"></li>
+                <a href="javascript:void(0)" ngbDropdownItem (click)="deleteAccount(account)">
+                  <i class="fa fa-trash-o m-r-5"></i> {{'Remove Account' | translate}}
+                </a>
+              </ul>
+            </span>
           </td>
         </tr>
       }
@@ -174,4 +189,83 @@
       <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">{{'Cancel' | translate}}</button>
     </div>
   </form>
+</ng-template>
+
+<ng-template #resetPasswordModal let-modal>
+  <form (submit)="submitResetPassword($event)" class="form theme-form" [formGroup]="resetPasswordForm">
+    <div class="modal-header">
+      <h4 class="modal-title">{{'Reset Password' | translate}}</h4>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+
+    <div class="modal-body">
+      <p class="text-muted">
+        {{'Set a new password for' | translate}} {{ selectedAccount?.member_account?.member?.lastThenFirstName() }}.
+      </p>
+
+      <div class="form-group row">
+        <label class="col-4 col-form-label">{{'New Password' | translate}}</label>
+        <div class="col-8">
+          <input type="password" class="form-control" formControlName="password" placeholder="{{'Enter new password' | translate}}" />
+          @if (resetPasswordForm.controls.password?.errors?.required && resetPasswordForm.controls.password?.touched) {
+            <div class="messages text-danger">
+              <p>{{'Password required' | translate}}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-4 col-form-label">{{'Confirm Password' | translate}}</label>
+        <div class="col-8">
+          <input type="password" class="form-control" formControlName="password_confirmation" placeholder="{{'Confirm new password' | translate}}" />
+          @if (resetPasswordForm.controls.password_confirmation?.errors?.required && resetPasswordForm.controls.password_confirmation?.touched) {
+            <div class="messages text-danger">
+              <p>{{'Password confirmation required' | translate}}</p>
+            </div>
+          }
+          @if (passwordMismatch) {
+            <div class="messages text-danger">
+              <p>{{'Passwords do not match' | translate}}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      @if (passwordSubmitting) {
+        <span class="m-r-15">
+          <i class="fa fa-spin fa-fw fa-circle-o-notch"></i> {{'Saving' | translate}}...
+        </span>
+      }
+      <button type="submit" class="btn btn-primary" [disabled]="passwordSubmitting">{{'Save Changes' | translate}}</button>
+      <button type="button" class="btn btn-outline-danger" [disabled]="passwordSubmitting" (click)="modal.close('Cancel click')">{{'Cancel' | translate}}</button>
+    </div>
+  </form>
+</ng-template>
+
+<ng-template #resendActivationModal let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{'Resend Activation' | translate}}</h4>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+  </div>
+
+  <div class="modal-body">
+    <p>
+      {{'An activation email will be sent to' | translate}}
+      <strong>{{ selectedAccount?.member_account?.username || selectedAccount?.member_account?.member?.email }}</strong>.
+    </p>
+    <p class="mb-0">{{'Do you want to continue?' | translate}}</p>
+  </div>
+
+  <div class="modal-footer">
+    @if (activationSubmitting) {
+      <span class="m-r-15">
+        <i class="fa fa-spin fa-fw fa-circle-o-notch"></i> {{'Sending' | translate}}...
+      </span>
+    }
+    <button type="button" class="btn btn-primary" [disabled]="activationSubmitting" (click)="confirmResendActivation()">{{'Confirm' | translate}}</button>
+    <button type="button" class="btn btn-outline-danger" [disabled]="activationSubmitting" (click)="modal.close('Cancel click')">{{'Cancel' | translate}}</button>
+  </div>
 </ng-template>

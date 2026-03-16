@@ -8,6 +8,8 @@ import moment from 'moment';
 import Swal from 'sweetalert2';
 import { OrganisationMember } from '../../../../shared/model/api/organisation-member';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import dayjs from 'dayjs';
+import { NgxDaterangepickerBootstrapDirective } from 'ngx-daterangepicker-bootstrap';
 import { ExcelService } from '../../../../shared/services/excel.service';
 import { SelectContributionTypeControlComponent } from '../../../../shared/components/forms/select-contribution-type-control/select-contribution-type-control.component';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -21,16 +23,25 @@ import { ViewProfileDirective } from '../../../../shared/directives/view-profile
     selector: 'app-contributors-by-type',
     templateUrl: './contributors-by-type.component.html',
     styleUrls: ['./contributors-by-type.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, SelectContributionTypeControlComponent, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, ViewProfileDirective, CurrencyPipe, DatePipe, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, SelectContributionTypeControlComponent, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, ViewProfileDirective, CurrencyPipe, DatePipe, TranslateModule, NgxDaterangepickerBootstrapDirective]
 })
 export class ContributorsByTypeComponent implements OnInit {
 
-  public reportData = [];
+  public reportData: any[] = [];
   public subscriptions: Subscription[] = [];
   public showData = true;
-  public settings: ContributionReceiptSetting;
+  public settings!: ContributionReceiptSetting;
   public default_currency = 80;
-  public searchForm: UntypedFormGroup;
+  public searchForm!: UntypedFormGroup;
+  public selectedDates: any = { startDate: new Date(), endDate: new Date() };
+  public ranges: any = {
+    'Today': [dayjs(), dayjs()],
+    'Yesterday': [dayjs().subtract(1, 'days'), dayjs().subtract(1, 'days')],
+    'Last 7 Days': [dayjs().subtract(6, 'days'), dayjs()],
+    'Last 30 Days': [dayjs().subtract(29, 'days'), dayjs()],
+    'This Month': [dayjs().startOf('month'), dayjs().endOf('month')],
+    'Last Month': [dayjs().subtract(1, 'month').startOf('month'), dayjs().subtract(1, 'month').endOf('month')]
+  };
 
   constructor(
     public reportingService: FinanceReportingService,
@@ -47,21 +58,32 @@ export class ContributorsByTypeComponent implements OnInit {
   setupSearchForm() {
     this.searchForm = new UntypedFormGroup({
       contribution_type_id: new UntypedFormControl('', [Validators.required]),
-      year: new UntypedFormControl(''),
       currency_id: new UntypedFormControl(this.default_currency, [Validators.required]),
-      start_date: new UntypedFormControl('', [Validators.required]),
-      end_date: new UntypedFormControl('', [Validators.required]),
-      limit: new FormControl<number>(200)
+      limit: new FormControl<number>(50)
     });
   }
 
   fetchReportData(){
     this.showData = false;
 
-    const sub = this.reportingService.getContributorsByType(this.searchForm.value)
-      .subscribe((data: any[]) => {
-        this.showData = true;
-        this.reportData = data;
+    if (!this.selectedDates.startDate || !this.selectedDates.endDate) {
+      Swal.fire('Error', 'Please select a date range', 'error');
+      this.showData = true;
+      return;
+    }
+
+    const params = {
+      ...this.searchForm.value,
+      start_date: dayjs(this.selectedDates.startDate).format('YYYY-MM-DD'),
+      end_date: dayjs(this.selectedDates.endDate).format('YYYY-MM-DD')
+    };
+
+    const sub = this.reportingService.getContributorsByType(params)
+      .subscribe({
+        next: (data: any) => {
+          this.showData = true;
+          this.reportData = data;
+        }
       });
 
     this.subscriptions.push(sub);
@@ -77,6 +99,26 @@ export class ContributorsByTypeComponent implements OnInit {
 
   hasDataAvailable() {
     return this.reportData && this.reportData.length > 0;
+  }
+
+  get totalContributors(): number {
+    return this.reportData?.length || 0;
+  }
+
+  get totalAmount(): number {
+    return this.reportData.reduce((total, row) => total + this.toNumber(row?.total_amount), 0);
+  }
+
+  get averagePerContributor(): number {
+    if (!this.totalContributors) {
+      return 0;
+    }
+
+    return this.totalAmount / this.totalContributors;
+  }
+
+  get summaryCurrencyCode(): string {
+    return this.reportData?.[0]?.currency_code || '';
   }
 
   ngOnDestroy() {
@@ -109,5 +151,10 @@ export class ContributorsByTypeComponent implements OnInit {
         total_amount: row.total_amount,
       }
     });
+  }
+
+  private toNumber(value: any): number {
+    const numericValue = Number(value);
+    return Number.isFinite(numericValue) ? numericValue : 0;
   }
 }
