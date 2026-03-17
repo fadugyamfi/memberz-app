@@ -1,0 +1,44 @@
+<form [formGroup]="filterForm" class="contributions-filter-bar">
+  <div class="filter-row">
+    <div class="filter-group">
+      <label for="contributionType">{{ 'Type' | translate }}</label>
+      <select id="contributionType" class="form-select form-select-sm" formControlName="contribution_type_id">
+        <option value="">{{ 'All Types' | translate }}</option>
+        @for (type of filterOptions.payment_types; track type.id) {
+          <option [value]="type.id">{{ type.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="currency">{{ 'Currency' | translate }}</label>
+      <select id="currency" class="form-select form-select-sm" formControlName="currency_id">
+        <option value="">{{ 'All' | translate }}</option>
+        @for (currency of filterOptions.currencies; track currency.id) {
+          <option [value]="currency.id">{{ currency.currency_code }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="year">{{ 'Year' | translate }}</label>
+      <select id="year" class="form-select form-select-sm" formControlName="year">
+        <option value="">{{ 'All Years' | translate }}</option>
+        @for (year of filterOptions.available_years; track year) {
+          <option [value]="year">{{ year }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        (click)="onClearFilters()"
+        [attr.aria-label]="'Clear filters' | translate"
+      >
+        {{ 'Clear' | translate }}
+      </button>
+    </div>
+  </div>
+</form>

@@ -5,46 +5,63 @@
     <i class="fa fa-plus-circle fa-2x m-r-10 middle"></i>
     <span>{{ 'Add Family Member' | translate }}</span>
   </button> -->
-</div>
-
-@if (!contributionService.fetching && contributionService.hasZeroItems()) {
-  <div class="m-t-50 text-center">
-    <h3>{{'No Contributions Found' | translate}}</h3>
-    <p>{{'Add contributions to see them here' | translate}}</p>
   </div>
-}
 
-@if (contributionService.fetching) {
-  <div class="loader-box m-auto">
-    <span class="rotate dashed colored"></span>
-  </div>
-}
+  <app-contributions-filter-bar
+    [filterOptions]="filterOptions"
+    (filterChange)="onFilterChange($event)"
+    (clearFilters)="onClearFilters()"
+  ></app-contributions-filter-bar>
 
-@if (!contributionService.fetching && contributionService.hasItems()) {
-  <table class="table table-bordered table-striped">
-    <thead>
-      <tr>
-        <th colspan="2">{{ 'Receipt Date' | translate }}</th>
-        <th>{{ 'Receipt No' | translate }}</th>
-        <th>{{ 'Contribution Type' | translate }}</th>
-        <th>{{ 'Period' | translate }}</th>
-        <th class="text-end">{{ 'Amount' | translate }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (contribution of contributions; track contribution; let row = $index) {
-        <tr>
-          <td class="text-end">{{ contributionService.pagingMeta.from + row }}.</td>
-          <td>{{ contribution.contribution_receipt.receipt_dt | date : mediumDate }}</td>
-          <td>{{ contribution.contribution_receipt.receipt_no }}</td>
-          <td>{{ contribution.contribution_type.name }}</td>
-          <td>{{ contribution.period() }}</td>
-          <td class="text-end fw-bold">{{ contribution.amount | currency : contribution.currency.currency_code }}</td>
-        </tr>
+  @if (!contributionService.fetching && contributionService.hasZeroItems()) {
+    <div class="m-t-50 text-center">
+      <h3>{{ 'No Contributions Found' | translate }}</h3>
+      <p>{{ 'Add contributions to see them here' | translate }}</p>
+    </div>
+  }
+
+  @if (contributionService.fetching) {
+    <div class="loader-box m-auto">
+      <span class="rotate dashed colored"></span>
+    </div>
+  }
+
+  @if (!contributionService.fetching && contributionService.hasItems()) {
+    <div class="contribution-summary m-b-20">
+      <div>
+        <h5 class="contribution-summary__title">{{ 'Contribution History' | translate }}</h5>
+      </div>
+
+      <div class="contribution-summary__total text-end">
+        <small>{{ 'Total' | translate }}</small>
+        <strong>{{ totalAmount | currency : summaryCurrencyCode }}</strong>
+      </div>
+    </div>
+
+    <div class="contribution-list">
+      @for (contribution of contributions; track contribution) {
+        <article class="contribution-card">
+          <div class="contribution-card__icon" aria-hidden="true">
+            <i class="fa fa-file-text-o"></i>
+          </div>
+
+          <div class="contribution-card__content">
+            <h6 class="contribution-card__title">{{ contribution.contribution_type.name }}</h6>
+            <p class="contribution-card__meta">
+              {{ contribution.contribution_receipt.receipt_no }}
+              <span class="contribution-card__separator">&middot;</span>
+              {{ contribution.period() }}
+            </p>
+          </div>
+
+          <div class="contribution-card__amount text-end">
+            <strong>{{ contribution.amount | currency : contribution.currency.currency_code }}</strong>
+            <small>{{ contribution.contribution_receipt.receipt_dt | date : 'MMM d, y' }}</small>
+          </div>
+        </article>
       }
-    </tbody>
-  </table>
-}
+    </div>
+  }
 </section>
 
 <section class="border-top-secondary p-t-15 m-t-15">

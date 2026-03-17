@@ -1,13 +1,111 @@
 .profile-overview {
-  small {
-    font-size: 1em;
+  padding-bottom: 0;
+
+  .profile-summary-card {
+    border: 1px solid #eef2f7;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(44, 62, 80, 0.06);
+    margin-bottom: 1rem;
+    overflow: hidden;
+
+    .card-header {
+      align-items: center;
+      background: #fff;
+      border-bottom: 1px solid #fff;
+      display: flex;
+      min-height: 56px;
+      padding: 0.85rem 1.1rem;
+
+      h5 {
+        align-items: center;
+        color: #1f2a44;
+        display: flex;
+        font-size: 1rem;
+        font-weight: 600;
+        gap: 0.5rem;
+        margin: 0;
+        text-transform: none;
+        font-family: sans-serif;
+      }
+
+      i {
+        color: #4c9ff3;
+        font-size: 0.95rem;
+      }
+    }
+
+    .card-body {
+      padding: 1rem 1.1rem;
+    }
   }
 
-  p {
-    font-size: 1.25em;
+  .profile-detail-item {
+    align-items: flex-start;
+    display: flex;
+    gap: 0.55rem;
+    min-height: 100%;
   }
 
-  h6 {
-    font-size: 1.35em;
+  .profile-detail-icon {
+    align-items: flex-start;
+    background: transparent;
+    border-radius: 0;
+    color: #212529;
+    display: inline-flex;
+    flex: 0 0 1rem;
+    font-size: 0.95rem;
+    height: auto;
+    justify-content: flex-start;
+    line-height: 1.2;
+    margin-top: 0.1rem;
+    margin-right: 0.2rem;
+    width: 1rem;
+  }
+
+  .profile-detail-content {
+    min-width: 0;
+
+    small {
+      color: #7d8aa2;
+      display: block;
+      font-size: 0.74rem;
+      // font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+    }
+
+    p {
+      color: #25324a;
+      font-size: 0.98rem;
+      line-height: 1.25;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--theme-default, #0d6efd);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    padding: 1rem;
+
+    .profile-summary-card {
+      .card-header,
+      .card-body {
+        padding: 0.85rem;
+      }
+    }
+
+    .profile-detail-item {
+      gap: 0.5rem;
+    }
   }
 }

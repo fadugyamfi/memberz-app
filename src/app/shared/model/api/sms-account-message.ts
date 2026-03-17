@@ -41,7 +41,7 @@ export class SmsAccountMessage extends AppModel {
   }
 
   isFailed() {
-    return this.sent === 0 && this._sent_status && this._sent_status.includes('Failed');
+    return this._sent_status && this._sent_status.includes('Failed');
   }
 
   textStatusIndicators() {

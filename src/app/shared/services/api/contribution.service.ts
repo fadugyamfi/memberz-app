@@ -6,12 +6,23 @@ import { StorageService } from '../storage.service';
 import { Contribution } from '../../model/api/contribution';
 import { map, tap } from 'rxjs/operators';
 import { OrganisationService } from './organisation.service';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
+
+export interface ContributionListFilterOptions {
+  available_years: number[];
+  payment_types: Array<{ id: number; name: string }>;
+  currencies: Array<{ id: number; currency_code: string }>;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class ContributionService extends APIService<Contribution> {
+  public filterOptions: ContributionListFilterOptions = {
+    available_years: [],
+    payment_types: [],
+    currencies: []
+  };
 
   constructor(
     protected http: HttpClient,
@@ -59,5 +70,24 @@ export class ContributionService extends APIService<Contribution> {
 
   getSummary(options = {}) {
     return this.get(`/contribution_summaries`, options);
+  }
+
+  override getAll(params: any = {}, headers: any = {}): Observable<Contribution[]> {
+    this.results = [];
+
+    return this.get(this.url, params, headers).pipe(
+      map((res: any) => {
+        this.filterOptions = res?.filterOptions || {
+          available_years: [],
+          payment_types: [],
+          currencies: []
+        };
+
+        this.results = (res?.data || []).map((data: object) => new this.model(data));
+        this.events.trigger(`${this.model_name}:all:fetched`, this.results);
+
+        return [...this.results];
+      })
+    );
   }
 }

@@ -115,14 +115,38 @@
             <div class="form-group row">
               <label class="col-form-label col-sm-3">{{'Mobile Number' | translate}}</label>
               <div class="col-sm-9">
-                <input type="tel" class="form-control" placeholder="e.g. +2332775000000"
+                <ngx-intl-tel-input [preferredCountries]="preferredCountries" [enableAutoCountrySelect]="true"
+                  [enablePlaceholder]="true" [searchCountryFlag]="true"
+                  [searchCountryField]="[SearchCountryField.Iso2, SearchCountryField.Name]"
+                  [selectFirstCountry]="true" [selectedCountryISO]="CountryISO.Ghana" [maxLength]="15"
+                  [phoneValidation]="true" [separateDialCode]="separateDialCode"
+                  [numberFormat]="PhoneNumberFormat.National" name="mobile_number"
                   formControlName="mobile_number">
+                </ngx-intl-tel-input>
 
-                  @if (profileForm.controls.mobile_number.errors?.required) {
-                    <div class="messages text-danger">
-                      <p class="m-b-0">{{'Mobile Number Required' | translate}}</p>
-                    </div>
-                  }
+                @if (profileForm.controls.mobile_number.touched && profileForm.controls.mobile_number.errors?.required) {
+                  <div class="messages text-danger">
+                    <p class="m-b-0">{{'Mobile Number Required' | translate}}</p>
+                  </div>
+                }
+
+                @if (profileForm.controls.mobile_number.touched && profileForm.controls.mobile_number.errors?.minlength) {
+                  <div class="messages text-danger">
+                    <p class="m-b-0">{{'Mobile Number must be at least 6 characters long' | translate}}</p>
+                  </div>
+                }
+
+                @if (profileForm.controls.mobile_number.touched && profileForm.controls.mobile_number.errors?.maxlength) {
+                  <div class="messages text-danger">
+                    <p class="m-b-0">{{'Mobile Number must be at most 15 characters long' | translate}}</p>
+                  </div>
+                }
+
+                @if (profileForm.controls.mobile_number.touched && profileForm.controls.mobile_number.errors?.validatePhoneNumber) {
+                  <div class="messages text-danger">
+                    <p class="m-b-0">{{'Mobile Number Not Valid For Selected Country' | translate}}</p>
+                  </div>
+                }
                 </div>
               </div>
 

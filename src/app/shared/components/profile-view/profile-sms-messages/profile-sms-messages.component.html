@@ -5,19 +5,19 @@
       <div class="col-6">
         <div class="d-md-block d-none">
           <div class="btn-group">
-            <button class="btn btn-sm btn-outline-info" [class]="{ active: this.sent_status == null }"
+            <button class="btn btn-sm btn-outline-info" [class.active]="sent_status === null"
               (click)="setSentStatus()">
               {{ 'All' | translate }}
             </button>
-            <button class="btn btn-sm btn-outline-success" [class]="{ active: this.sent_status == 1 }"
+            <button class="btn btn-sm btn-outline-success" [class.active]="sent_status === 1"
               (click)="setSentStatus(1)">
               {{ 'Sent' | translate }}
             </button>
-            <button class="btn btn-sm btn-outline-warning" [class]="{ active: this.sent_status == 0 }"
+            <button class="btn btn-sm btn-outline-warning" [class.active]="sent_status === 0"
               (click)="setSentStatus(0)">
               {{ 'Pending' | translate }}
             </button>
-            <button class="btn btn-sm btn-outline-danger" [class]="{ active: this.sent_status == -1 }"
+            <button class="btn btn-sm btn-outline-danger" [class.active]="sent_status === -1"
               (click)="setSentStatus(-1)">
               {{ 'Failed' | translate }}
             </button>
@@ -30,19 +30,19 @@
               {{ getSelectedStatusText() | translate }}
             </button>
             <div class="dropdown-menu" ngbDropdownMenu>
-              <button class="dropdown-item" [class]="{ active: this.sent_status == null }"
+              <button class="dropdown-item" [class.active]="sent_status === null"
                       (click)="setSentStatus();">
                 {{ 'All' | translate }}
               </button>
-              <button class="dropdown-item" [class]="{ active: this.sent_status == 1 }"
+              <button class="dropdown-item" [class.active]="sent_status === 1"
                       (click)="setSentStatus(1);">
                 {{ 'Sent' | translate }}
               </button>
-              <button class="dropdown-item" [class]="{ active: this.sent_status == 0 }"
+              <button class="dropdown-item" [class.active]="sent_status === 0"
                       (click)="setSentStatus(0);">
                 {{ 'Pending' | translate }}
               </button>
-              <button class="dropdown-item" [class]="{ active: this.sent_status == -1 }"
+              <button class="dropdown-item" [class.active]="sent_status === -1"
                       (click)="setSentStatus(-1);">
                 {{ 'Failed' | translate }}
               </button>
@@ -52,7 +52,7 @@
       </div>
 
       <div class="col-6 text-end">
-        <button class="btn btn-sm btn-primary"(click)="smsMessenger.show()">
+        <button class="btn btn-sm btn-primary" (click)="smsMessenger.show()">
           {{ 'Send Message' | translate }}
         </button>
       </div>
@@ -85,26 +85,24 @@
   }
 
   @if (!messageService.fetching && messageService.hasItems()) {
-    <div class="table-responsive">
-      <table class="table table-bordered table-striped">
-        <thead>
-          <tr>
-            <th colspan="2">{{ 'Message Date' | translate }}</th>
-            <th>{{ 'Message' | translate }}</th>
-            <th>{{ 'Status' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (message of messageService.getItems(); track message; let row = $index) {
-            <tr>
-              <td class="text-end">{{ messageService.pagingMeta.from + row }}.</td>
-              <td [noWrap]='true'>{{ message.sent_at | date: shortdate }}</td>
-              <td>{{ message.message }}</td>
-              <td [class]="message.textStatusIndicators()">{{ message.sent_status }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="message-list">
+      @for (message of messageService.getItems(); track message) {
+        <article class="message-card">
+          <div class="message-card__header">
+            <div class="message-card__date">{{ message.sent_at | date: 'MMM d, y' }}</div>
+            <div
+              class="message-card__status"
+              [class.message-card__status--sent]="message.sent"
+              [class.message-card__status--pending]="message.isPending()"
+              [class.message-card__status--failed]="message.isFailed()"
+            >
+              {{ message.sent_status }}
+            </div>
+          </div>
+
+          <p class="message-card__content">{{ message.message }}</p>
+        </article>
+      }
     </div>
   }
 </section>

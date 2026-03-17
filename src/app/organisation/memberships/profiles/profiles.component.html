@@ -210,12 +210,12 @@
 
                   <!-- Actions -->
                   <td class="text-center d-print-none text-nowrap">
-                    <button class="btn btn-xs px-2 py-1 btn-secondary m-r-15" viewProfile [membership]="profile">
+                    <button class="btn btn-xs px-2 py-1 btn-primary m-r-15" viewProfile [membership]="profile">
                       <i class="fa fa-user"></i> {{'View' | translate}}
                     </button>
-                    <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
+                    <!-- <button class="btn btn-xs py-1 px-2 btn-primary m-r-15" (click)="editProfile(profile)">
                       <i class="fa fa-pencil"></i>
-                    </button>
+                    </button> -->
                     <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteProfile(profile)">
                       <i class="fa fa-trash-o"></i>
                     </button>

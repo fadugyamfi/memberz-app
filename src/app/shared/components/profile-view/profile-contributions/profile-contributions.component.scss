@@ -1,0 +1,135 @@
+.contribution-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.contribution-summary__title {
+  margin: 0;
+  color: #1f2a44;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.contribution-summary__total {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.contribution-summary__total small {
+  color: #8a97ab;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contribution-summary__total strong {
+  color: #1f2a44;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.contribution-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.contribution-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  background: #fff;
+  border: 1px solid #e8eef6;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.contribution-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 10px;
+  background: #e8f8ef;
+  color: #22c55e;
+  font-size: 1rem;
+}
+
+.contribution-card__content {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.contribution-card__title {
+  margin: 0 0 0.25rem;
+  color: #1f2a44;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.contribution-card__meta {
+  margin: 0;
+  color: #7b8aa3;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.contribution-card__separator {
+  display: inline-block;
+  margin: 0 0.35rem;
+}
+
+.contribution-card__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.contribution-card__amount strong {
+  color: #1f2a44;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.contribution-card__amount small {
+  color: #7b8aa3;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 767.98px) {
+  .contribution-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .contribution-summary__total {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .contribution-summary__total strong {
+    font-size: 1.5rem;
+  }
+
+  .contribution-card {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .contribution-card__amount {
+    width: 100%;
+    align-items: flex-start;
+    white-space: normal;
+  }
+}

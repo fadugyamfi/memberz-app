@@ -12,13 +12,14 @@ import { OrganisationMemberCategory } from '../../../shared/model/api/organisati
 import { OrganisationMemberCategoryService } from '../../../shared/services/api/organisation-member-category.service';
 import { Subscription } from 'rxjs';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 
 @Component({
     selector: 'app-profile-editor',
     templateUrl: './profile-editor.component.html',
     styleUrls: ['./profile-editor.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, TranslateModule]
+  imports: [FormsModule, ReactiveFormsModule, NgxIntlTelInputModule, TranslateModule]
 })
 export class ProfileEditorComponent implements OnInit, OnDestroy {
 
@@ -30,6 +31,12 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
   public editorTitle = 'Add New Member Profile';
   public editorIcon = 'fa-user-plus';
+
+  separateDialCode = true;
+  SearchCountryField = SearchCountryField;
+  CountryISO = CountryISO;
+  PhoneNumberFormat = PhoneNumberFormat;
+  preferredCountries: CountryISO[] = [CountryISO.Ghana, CountryISO.Nigeria, CountryISO.Togo];
 
   constructor(
     public categoryService: OrganisationMemberCategoryService,
@@ -145,7 +152,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
       nationality: new UntypedFormControl(''),
       place_of_birth: new UntypedFormControl(''),
       email: new UntypedFormControl('', [Validators.email]),
-      mobile_number: new UntypedFormControl(''),
+      mobile_number: new UntypedFormControl('', [Validators.required, Validators.minLength(6), Validators.maxLength(15)]),
       active: new UntypedFormControl(1)
     });
   }
@@ -158,6 +165,9 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     }
 
     const profile = new Member(this.profileForm.value);
+    const mobileNumber = this.profileForm.value.mobile_number;
+    profile.mobile_number = mobileNumber?.e164Number || mobileNumber;
+
     const membership = new OrganisationMember(this.membershipForm.value);
     const params = { contain: ['member.profile_photo', 'organisation_member_category'].join() };
 

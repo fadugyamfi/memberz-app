@@ -11,7 +11,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class ProfileSummaryComponent implements OnInit {
 
-  public mbsp: OrganisationMember;
+  public mbsp: OrganisationMember | undefined;
 
   constructor() { }
 
@@ -19,21 +19,28 @@ export class ProfileSummaryComponent implements OnInit {
   }
 
   @Input()
-  set membership(value) {
+  set membership(value: OrganisationMember | undefined) {
     this.mbsp = value;
   }
 
-  get membership(): OrganisationMember {
+  get membership(): OrganisationMember | undefined {
     return this.mbsp;
   }
 
   hasWorkInformation() {
-    return this.membership && this.membership.member && this.membership.member.occupation;
+    return this.membership
+      && this.membership.member
+      && (this.membership.member.occupation || this.membership.member.business_name);
   }
 
   hasContactInformation() {
     return this.membership
       && this.membership.member
-      && (this.membership.member.email || this.membership.member.mobile_number);
+      && (
+        this.membership.member.email
+        || this.membership.member.mobile_number
+        // || this.membership.member.address
+        || this.membership.member.residentialAddress()
+      );
   }
 }
