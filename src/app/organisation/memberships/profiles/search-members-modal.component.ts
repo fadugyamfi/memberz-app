@@ -38,7 +38,7 @@ import { OrganisationMemberCategoryService } from '../../../shared/services/api/
       <div class="form-group row">
         <label class="col-sm-4 col-form-label">{{ 'Belongs To Group' | translate }}</label>
         <div class="col-sm-4">
-          <select class="form-select" formControlName="organisation_group_type_id">
+          <select class="form-select" formControlName="organisation_group_type_id" (change)="setSelectedGroupType($event.target.value)">
             <option value="">{{ 'Select Group Type' | translate }}</option>
             @for (type of groupTypeService.getItems(); track type) {
               <option [value]="type.id">{{ type.name }}</option>
@@ -270,5 +270,12 @@ export class SearchMembersModalComponent {
 
   get categories() {
     return this.organisationMemberCategoryService.getItems(); 
+  }
+
+  setSelectedGroupType(groupTypeId: string) {
+    const groupTypes = this.groupTypeService.getItems();
+    const groupType = groupTypes.find((groupType) => groupType.id === parseInt(groupTypeId, 10));
+    this.selectedGroupType = groupType ? groupType : undefined;
+    this.form.patchValue({ organisation_group_id: '' });
   }
 }
