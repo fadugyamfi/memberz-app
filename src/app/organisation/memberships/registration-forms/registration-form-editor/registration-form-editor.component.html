@@ -99,6 +99,60 @@
 
           <div class="row form-group" formArrayName="custom_fields">
             <label class="col-sm-3 col-form-label fw-bold">
+              {{ 'Groups You Belong To' | translate }}
+            </label>
+
+            <div class="col-sm-7">
+              <details class="card shadow-sm mb-0">
+                <summary class="card-header py-2 px-3 d-flex justify-content-between align-items-center" style="cursor: pointer;">
+                  <span>
+                    {{  registrationGroupTypes.length }} {{ 'group options will be displayed on the form' | translate }}
+                  </span>
+                  <!-- <span class="text-muted small">
+                    {{ registrationGroupsCount }} {{ 'groups' | translate }}
+                  </span> -->
+                </summary>
+
+                <div class="card-body p-3">
+                  @if (registrationGroupTypes.length === 0) {
+                    <div class="alert alert-light mb-0">
+                      {{ 'No group types are currently configured to show on registration forms.' | translate }}
+                    </div>
+                  }
+
+                  @for (groupType of registrationGroupTypes; track groupType.id) {
+                    <div class="mb-3">
+                      <h6 class="mb-2">
+                        {{ groupType.name }}
+                        <span class="text-muted small">({{ groupType.organisation_groups?.length || 0 }})</span>
+                      </h6>
+
+                      @if ((groupType.organisation_groups?.length || 0) === 0) {
+                        <p class="text-muted mb-0">{{ 'No groups configured under this type.' | translate }}</p>
+                      }
+
+                      @if ((groupType.organisation_groups?.length || 0) > 0) {
+                        <ul class="mb-0 ps-3">
+                          @for (group of groupType.organisation_groups; track group.id) {
+                            <li>{{ group.name }}</li>
+                          }
+                        </ul>
+                      }
+                    </div>
+                  }
+                </div>
+              </details>
+            </div>
+
+            <div class="col-sm-2 text-end">
+              <a class="btn btn-outline-secondary btn-sm d-block px-2" [routerLink]="['/organisation/memberships/groups']">
+                <i class="fa fa-cogs"></i> {{ 'Edit Group Settings' | translate }}
+              </a>
+            </div>
+          </div>
+
+          <div class="row form-group" formArrayName="custom_fields">
+            <label class="col-sm-3 col-form-label fw-bold">
               {{ 'Custom Fields' | translate }}
             </label>
 

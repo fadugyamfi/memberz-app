@@ -14,6 +14,8 @@ import { TranslateModule } from '@ngx-translate/core';
 import { OrganisationSettingService } from '../../../../shared/services/api/organisation-setting.services';
 import { OrganisationSetting } from '../../../../shared/model/api/organisation-setting';
 import { OrganisationSettingType } from '../../../../shared/model/api/organisation-setting-type';
+import { OrganisationGroupTypeService } from '../../../../shared/services/api/organisation-group-type.service';
+import { OrganisationGroupType } from '../../../../shared/model/api/organisation-group-type';
 
 interface GlobalCustomField {
   id: string;
@@ -38,14 +40,19 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
   public selectedCustomFieldName = '';
   public categories: OrganisationMemberCategory[] = [];
   public availableCustomFields: GlobalCustomField[] = [];
+  public registrationGroupTypes: OrganisationGroupType[] = [];
 
   public standardFields = [
     {field: 'email', label: 'Email'},
     {field: 'gender', label: 'Gender'},
+    {field: 'marital_status', label: 'Marital Status'},
     {field: 'dob', label: 'Birth Date'},
     {field: 'business_name', label: 'Place of Work'},
     {field: 'occupation', label: 'Occupation'},
     {field: 'profession', label: 'Profession'},
+    {field: 'residential_address', label: 'Residential Address'},
+    {field: 'employment_status', label: 'Employment Status'},
+    {field: 'educational_bg', label: 'Education Level'},
   ];
 
   constructor(
@@ -55,7 +62,8 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     public router: Router,
     public route: ActivatedRoute,
     public categoryService: OrganisationMemberCategoryService,
-    public organisationSettingService: OrganisationSettingService
+    public organisationSettingService: OrganisationSettingService,
+    public groupTypeService: OrganisationGroupTypeService
   ) { }
 
   ngOnInit(): void {
@@ -64,6 +72,7 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.loadRegistrationForm();
     this.loadMembershipCategories();
     this.loadAvailableCustomFields();
+    this.loadRegistrationGroupTypes();
   }
 
   ngOnDestroy(): void {
@@ -97,6 +106,16 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     const setting = settings.find((item: OrganisationSetting) => item.organisation_setting_type_id === OrganisationSettingType.CUSTOM_FIELDS);
 
     this.availableCustomFields = this.decodeCustomFields(setting?.value);
+  }
+
+  loadRegistrationGroupTypes() {
+    this.groupTypeService.getAll({
+      contain: ['organisation_groups'].join(),
+      sort: 'name:asc',
+      limit: 1000
+    }).subscribe((groupTypes: OrganisationGroupType[]) => {
+      this.registrationGroupTypes = groupTypes.filter((groupType: OrganisationGroupType) => !!groupType.show_on_reg_forms);
+    });
   }
 
   get customFields(): UntypedFormArray {
@@ -174,6 +193,12 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
 
   get unselectedCustomFields(): GlobalCustomField[] {
     return this.availableCustomFields.filter(field => !this.customFieldExists(field.name));
+  }
+
+  get registrationGroupsCount(): number {
+    return this.registrationGroupTypes.reduce((total: number, groupType: OrganisationGroupType) => {
+      return total + (groupType.organisation_groups?.length || 0);
+    }, 0);
   }
 
   addCustomField() {
