@@ -26,10 +26,10 @@ import { UiSwitchModule } from 'ngx-ui-switch';
 export class GroupTypesComponent implements OnInit, OnDestroy {
 
   readonly selectGroupType = output<OrganisationGroupType>();
-  public editorForm: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
   readonly editorModal = viewChild<any>('editorModal');
 
-  public selectedGroupType: OrganisationGroupType;
+  public selectedGroupType!: OrganisationGroupType;
   private subscriptions: Subscription[] = [];
 
   constructor(
@@ -52,7 +52,7 @@ export class GroupTypesComponent implements OnInit, OnDestroy {
   }
 
   loadGroupTypes() {
-    const sub = this.groupTypeService.getAll({ sort: 'name:asc' }).subscribe();
+    const sub = this.groupTypeService.getAll({ sort: 'name:asc', count: 'organisation_groups' }).subscribe();
     this.subscriptions.push(sub);
   }
 
@@ -64,7 +64,7 @@ export class GroupTypesComponent implements OnInit, OnDestroy {
   setupEditorForm() {
     this.editorForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
+      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation()?.id),
       name: new UntypedFormControl('', Validators.required),
       description: new UntypedFormControl(''),
       show_on_reg_forms: new UntypedFormControl(false),
