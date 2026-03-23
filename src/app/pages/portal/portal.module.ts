@@ -11,6 +11,7 @@ import { UserProfileComponent } from './user-profile-settings/user-profile.compo
 import { TimezoneEditComponent } from './user-profile-settings/timezone-edit/timezone-edit.component';
 import { DeleteAccountComponent } from './user-profile-settings/delete-account/delete-account.component';
 import { TwofaEnableComponent } from './user-profile-settings/twofa-enable/twofa-enable.component';
+import { ChangePasswordComponent } from './user-profile-settings/change-password/change-password.component';
 import { MomentTimezonePickerModule } from 'moment-timezone-picker';
 import { NotificationsComponent } from './notifications/notifications.component';
 import { TranslateModule } from '@ngx-translate/core';
@@ -43,6 +44,7 @@ const avatarSourcesOrder = [AvatarSource.CUSTOM, AvatarSource.INITIALS];
         TimezoneEditComponent,
         DeleteAccountComponent,
         TwofaEnableComponent,
+        ChangePasswordComponent,
         NotificationsComponent,
     ]
 })

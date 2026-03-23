@@ -6,6 +6,7 @@ import { MemberAccount } from '../../model/api/member-account';
 import { map } from 'rxjs/operators';
 import { StorageService } from '../storage.service';
 import { Organisation } from '../../model/api/organisation';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -30,7 +31,7 @@ export class MemberAccountService extends APIService<MemberAccount> {
       'Content-Type': 'application/x-www-form-urlencoded'
     };
 
-    return this.post(`${this.url}/login`, body.toString(), null, headers).pipe(map(res => {
+    return this.post(`${this.url}/login`, body.toString(), null, headers).pipe(map((res: any) => {
       return new MemberAccount(res['account']);
     }));
   }
@@ -47,7 +48,7 @@ export class MemberAccountService extends APIService<MemberAccount> {
       count: ['organisation_members'].join(',')
     };
 
-    return this.get(`${this.url}/${memberAccountId}/organisations`, params).pipe(map(res => {
+    return this.get(`${this.url}/${memberAccountId}/organisations`, params).pipe(map((res: any) => {
       const userOrgs = res['data'].map((data: object) => new Organisation(data));
       this.storeUserOrganisations(userOrgs);
       return userOrgs;
@@ -60,7 +61,7 @@ export class MemberAccountService extends APIService<MemberAccount> {
       contain: ['organisation_accounts.organisation_role'].join()
     };
 
-    return this.get(`${this.url}`, params).pipe(map(res => {
+    return this.get(`${this.url}`, params).pipe(map((res: any) => {
       return res['data'][0] ? new MemberAccount(res['data'][0]) : null;
     }));
   }
@@ -70,6 +71,15 @@ export class MemberAccountService extends APIService<MemberAccount> {
   }
 
   getUserOrganisations(): Organisation[] {
-    return this.storage.get('auth_user_organisations').map(org => new Organisation(org));
+    return this.storage.get('auth_user_organisations').map((org: any) => new Organisation(org));
+  }
+
+  changePassword(accountId: number, username: string, password: string): Observable<object> {
+    return this.put(`/member_accounts/${accountId}`, {
+      id: accountId,
+      username,
+      password,
+      password_confirmation: password
+    });
   }
 }
