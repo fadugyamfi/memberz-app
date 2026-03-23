@@ -232,22 +232,26 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     // Add custom attributes as a separate group
-    const customFieldSettings = this.organisationSettingService.getOrganisationSettings().find((setting: any) => setting.organisation_setting_type_id ===  OrganisationSettingType.CUSTOM_FIELDS);
-    const customFields = customFieldSettings ? JSON.parse(customFieldSettings.value) : [];
-    if (customFields.length) {
-      const columns = customFields.map((field: any) => {
-        return {
-          field: `custom_attributes.${field.name}`,
-          header: field.label || this.translate.instant(field.name.replaceAll('_', ' ')),
-          type: field.type
-        };
-      });
-      groups.push({
-        header: 'Custom Attributes',
-        columns
-      });
-    }
+    const orgSettings = this.organisationSettingService.getOrganisationSettings();
 
+    if( orgSettings.length > 0 ) {
+      const customFieldSettings = orgSettings.find((setting: any) => setting.organisation_setting_type_id ===  OrganisationSettingType.CUSTOM_FIELDS);
+      const customFields = customFieldSettings ? JSON.parse(customFieldSettings.value) : [];
+      
+      if (customFields.length) {
+        const columns = customFields.map((field: any) => {
+          return {
+            field: `custom_attributes.${field.name}`,
+            header: field.label || this.translate.instant(field.name.replaceAll('_', ' ')),
+            type: field.type
+          };
+        });
+        groups.push({
+          header: 'Custom Attributes',
+          columns
+        });
+      }
+    }
 
     return groups;
   }
