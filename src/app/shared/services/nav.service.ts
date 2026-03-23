@@ -233,7 +233,8 @@ export class NavService {
             children: [
               { path: '/organisation/memberships/categories', title: 'Categories', type: 'link', permission: 'settings:categories:view' },
               { path: '/organisation/memberships/groups', title: 'Groups', type: 'link', permission: 'settings:groups:view' },
-              { path: '/organisation/memberships/anniversaries', title: 'Anniversaries', type: 'link', permission: 'settings:anniversaries:view' }
+              { path: '/organisation/memberships/anniversaries', title: 'Anniversaries', type: 'link', permission: 'settings:anniversaries:view' },
+              { path: '/organisation/memberships/custom-fields', title: 'Custom Fields', type: 'link' }
             ]
           },
           // { path: '/organisation/messaging/settings', title: 'Messaging', type: 'link' },

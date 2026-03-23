@@ -26,6 +26,7 @@ export class OrganisationMember extends AppModel {
   public event_attendee?: OrganisationEventAttendee | null;
   public last_attendance?: OrganisationEventAttendee | null;
   public last_contribution!: Contribution;
+  public custom_attributes!: Record<string, any>;
 
   constructor(data: object) {
     super(data);

@@ -6,7 +6,7 @@ import { BulkUploadComponent } from './bulk-upload/bulk-upload.component';
 import { ReportsComponent } from './reports/reports.component';
 import { MembershipsRoutingModule } from './memberships-routing.module';
 import { SharedModule } from '../../shared/shared.module';
-import { ProfileEditorComponent } from './profile-editor/profile-editor.component';
+
 import { PendingApprovalsComponent } from './pending-approvals/pending-approvals.component';
 import { GroupsComponent } from './group-manager/groups/groups.component';
 import { GroupManagerComponent } from './group-manager/group-manager.component';
@@ -19,6 +19,7 @@ import { AnniversariesComponent } from './anniversaries/anniversaries.component'
 import { RegistrationFormsComponent } from './registration-forms/registration-forms.component';
 import { RegistrationFormEditorComponent } from './registration-forms/registration-form-editor/registration-form-editor.component';
 import { CustomFieldEditorComponent } from './registration-forms/custom-field-editor/custom-field-editor.component';
+import { CustomFieldsComponent } from './custom-fields/custom-fields.component';
 
 
 
@@ -32,7 +33,6 @@ import { CustomFieldEditorComponent } from './registration-forms/custom-field-ed
         ProfilesComponent,
         BulkUploadComponent,
         ReportsComponent,
-        ProfileEditorComponent,
         PendingApprovalsComponent,
         GroupsComponent,
         GroupManagerComponent,
@@ -41,6 +41,7 @@ import { CustomFieldEditorComponent } from './registration-forms/custom-field-ed
         UploadReviewComponent,
         GroupMembersComponent,
         AnniversariesComponent,
+        CustomFieldsComponent,
         RegistrationFormsComponent,
         RegistrationFormEditorComponent,
         CustomFieldEditorComponent

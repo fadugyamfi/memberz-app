@@ -28,7 +28,7 @@ export class OrganisationSettingService extends APIService<OrganisationSetting> 
     this.setOrgSettingCacheKey();
   }
 
-  createSetting(value: any, organisation_setting_type_id: number) {
+  createSetting(value: any, organisation_setting_type_id: number | string) {
     const organisation = this.orgService.getActiveOrganisation();
     const organisation_id = organisation ? organisation.id : null;
 
@@ -41,7 +41,7 @@ export class OrganisationSettingService extends APIService<OrganisationSetting> 
     this.create(postData);
   }
 
-  updateSetting(id: any, value: any, organisation_setting_type_id: number) {
+  updateSetting(id: any, value: any, organisation_setting_type_id: number | string) {
     const organisation = this.orgService.getActiveOrganisation();
     const organisation_id = organisation ? organisation.id : null;
 

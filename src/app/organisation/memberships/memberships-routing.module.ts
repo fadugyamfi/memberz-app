@@ -34,7 +34,7 @@ const routes: Routes = [
       },
       {
         path: 'add',
-        loadComponent: () => import('./profile-editor/profile-editor.component').then(m => m.ProfileEditorComponent),
+        loadComponent: () => import('../../shared/components/profile-view/profile-editor/profile-editor.component').then(m => m.ProfileEditorComponent),
         data: {
           title: 'Add New Profile',
           breadcrumb: 'Add Profile',
@@ -43,7 +43,7 @@ const routes: Routes = [
       },
       {
         path: 'edit/:id',
-        loadComponent: () => import('./profile-editor/profile-editor.component').then(m => m.ProfileEditorComponent),
+        loadComponent: () => import('../../shared/components/profile-view/profile-editor/profile-editor.component').then(m => m.ProfileEditorComponent),
         data: {
           title: 'Edit Profile',
           breadcrumb: 'Edit Profile',
@@ -96,6 +96,14 @@ const routes: Routes = [
         data: {
           title: 'Membership Anniversaries',
           breadcrumb: 'Anniversaries'
+        }
+      },
+      {
+        path: 'custom-fields',
+        loadComponent: () => import('./custom-fields/custom-fields.component').then(m => m.CustomFieldsComponent),
+        data: {
+          title: 'Membership Custom Fields',
+          breadcrumb: 'Custom Fields'
         }
       },
       // {

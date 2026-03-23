@@ -205,6 +205,12 @@
                           {{ getAssignedAnniversaryDate(profile, col.field.split('.')[1]) | date : 'mediumDate' }}
                         </td>
                       }
+
+                      @if( col.field.includes('custom_attributes.') ) {
+                        <td>
+                          {{ profile.custom_attributes ? profile.custom_attributes[col.field.split('.')[1]] : 'N/A' }}
+                        </td>
+                      }
                     }
                   }
 

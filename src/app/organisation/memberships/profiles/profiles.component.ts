@@ -31,6 +31,8 @@ import { AssignGroupsModalComponent } from './assign-groups-modal.component';
 import { OrganisationAnniversary } from '../../../shared/model/api/organisation-anniversary';
 import { OrganisationMemberAnniversary } from '../../../shared/model/api/organisation-member-anniversary';
 import { ViewProfileDirective } from '../../../shared/directives/view-profile.directive';
+import { OrganisationSettingType } from '../../../shared/model/api/organisation-setting-type';
+import { OrganisationSettingService } from '../../../shared/services/api/organisation-setting.services';
 
 export interface TableColumn<T> {
   field: keyof T | string | Function;
@@ -101,6 +103,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     public groupTypeService: OrganisationGroupTypeService,
     public anniversaryService: OrganisationAnniversaryService,
     public excelService: ExcelService,
+    public organisationSettingService: OrganisationSettingService,
     public translate: TranslateService,
     public printService: PrintService,
     public route: ActivatedRoute,
@@ -227,6 +230,24 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
         columns
       });
     }
+
+    // Add custom attributes as a separate group
+    const customFieldSettings = this.organisationSettingService.getOrganisationSettings().find((setting: any) => setting.organisation_setting_type_id ===  OrganisationSettingType.CUSTOM_FIELDS);
+    const customFields = customFieldSettings ? JSON.parse(customFieldSettings.value) : [];
+    if (customFields.length) {
+      const columns = customFields.map((field: any) => {
+        return {
+          field: `custom_attributes.${field.name}`,
+          header: field.label || this.translate.instant(field.name.replaceAll('_', ' ')),
+          type: field.type
+        };
+      });
+      groups.push({
+        header: 'Custom Attributes',
+        columns
+      });
+    }
+
 
     return groups;
   }
@@ -626,23 +647,102 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
 
   formatMembersDataForExport(members: OrganisationMember[]) {
-    return members.map((m) => {
-      return {
-        membership_no: m.organisation_no,
-        name: m.member?.lastThenFirstName(),
-        membership_category: m.organisation_member_category?.name,
-        email: m.member?.email,
-        phone_number: m.member?.mobile_number,
-        date_of_birth: m.member?.dob,
-        gender: m.member?.gender,
-        marital_status: m.member?.marital_status,
-        occupation: m.member?.occupation,
-        place_of_work: m.member?.business_name,
-        nationality: m.member?.nationality,
-        last_attended_on: m.last_attendance?.created ? moment(m.last_attendance?.created).format('YYYY-MM-DD') : 'N/A',
-        last_payment_date: m.last_contribution?.created ? moment(m.last_contribution?.created).format('YYYY-MM-DD') : 'N/A'
-      }
+    const columns = this.displayedColumns || [];
+
+    return members.map((member) => {
+      const row: Record<string, any> = {};
+
+      columns.forEach((column) => {
+        const header = this.translate.instant(column.header || '') || `${column.field}`;
+        row[header] = this.resolveExportColumnValue(member, column);
+      });
+
+      return row;
     });
+  }
+
+  private resolveExportColumnValue(profile: OrganisationMember, column: TableColumn<OrganisationMember>) {
+    const field = typeof column.field === 'string' ? column.field : '';
+
+    if (!field) {
+      return typeof column.field === 'function' ? column.field(profile) : 'N/A';
+    }
+
+    if (field === 'organisation_no') {
+      return profile.organisation_no || 'N/A';
+    }
+
+    if (field === 'member.name') {
+      return profile.member?.lastThenFirstName() || 'N/A';
+    }
+
+    if (field === 'organisation_member_category.name') {
+      return profile.organisation_member_category?.name || 'N/A';
+    }
+
+    if (field === 'member.email') {
+      return profile.member?.email || 'N/A';
+    }
+
+    if (field === 'member.mobile_number') {
+      return profile.member?.mobile_number || 'N/A';
+    }
+
+    if (field === 'member.dob') {
+      return profile.member?.dob ? moment(profile.member.dob).format('YYYY-MM-DD') : 'N/A';
+    }
+
+    if (field === 'member.age') {
+      return profile.member?.age || 'N/A';
+    }
+
+    if (field === 'last_attendance') {
+      return profile.last_attendance?.created ? moment(profile.last_attendance.created).format('YYYY-MM-DD') : 'N/A';
+    }
+
+    if (field === 'last_contribution') {
+      if (!this.activeOrganisation?.active_subscription?.canAccessFinance()) {
+        return 'N/A';
+      }
+
+      return profile.last_contribution?.created ? moment(profile.last_contribution.created).format('YYYY-MM-DD') : 'N/A';
+    }
+
+    if (field.includes('member.')) {
+      const key = field.split('.')[1];
+      return (profile.member as any)?.[key] || 'N/A';
+    }
+
+    if (field.includes('organisation_group.')) {
+      const groupTypeId = Number(field.split('.')[1]);
+      return this.getAssignedGroupName(profile, groupTypeId);
+    }
+
+    if (field.includes('organisation_anniversary.')) {
+      const anniversaryId = Number(field.split('.')[1]);
+      const date = this.getAssignedAnniversaryDate(profile, anniversaryId);
+      return date ? moment(date).format('YYYY-MM-DD') : 'N/A';
+    }
+
+    if (field.includes('custom_attributes.')) {
+      const key = field.split('.')[1];
+      const attrs = this.resolveCustomAttributes(profile.custom_attributes);
+      return attrs?.[key] ?? 'N/A';
+    }
+
+    return 'N/A';
+  }
+
+  private resolveCustomAttributes(value: any): Record<string, any> {
+    if (!value) {
+      return {};
+    }
+
+    try {
+      return typeof value === 'string' ? JSON.parse(value) : value;
+    } catch {
+      return {};
+    }
   }
 
 
