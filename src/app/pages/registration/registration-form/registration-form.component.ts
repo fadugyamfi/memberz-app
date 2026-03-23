@@ -3,15 +3,19 @@ import { FormArray, UntypedFormControl, UntypedFormGroup, Validators, FormsModul
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModule } from 'ngx-intl-tel-input';
-import { Subscription } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import { Member } from '../../../shared/model/api/member';
 import { MemberAccount } from '../../../shared/model/api/member-account';
+import { OrganisationGroupType } from '../../../shared/model/api/organisation-group-type';
 import { Organisation } from '../../../shared/model/api/organisation';
 import { OrganisationMember } from '../../../shared/model/api/organisation-member';
+import { OrganisationMemberGroup } from '../../../shared/model/api/organisation-member-group';
 import { OrganisationRegistrationForm } from '../../../shared/model/api/organisation-registration-form';
 import { MemberAccountService } from '../../../shared/services/api/member-account.service';
+import { OrganisationGroupTypeService } from '../../../shared/services/api/organisation-group-type.service';
 import { MemberService } from '../../../shared/services/api/member.service';
+import { OrganisationMemberGroupService } from '../../../shared/services/api/organisation-member-group.service';
 import { OrganisationMemberService } from '../../../shared/services/api/organisation-member.service';
 import { OrganisationRegistrationFormService } from '../../../shared/services/api/organisation-registration-form.service';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
@@ -35,6 +39,8 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
   public membershipForm!: UntypedFormGroup;
   public profileForm!: UntypedFormGroup;
   public accountForm!: UntypedFormGroup;
+  public groupSelectionForm!: UntypedFormGroup;
+  public registrationGroupTypes: OrganisationGroupType[] = [];
   public tenantHeaders = {};
 
   separateDialCode = true;
@@ -51,6 +57,8 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
     public translate: TranslateService,
     public profileService: MemberService,
     public membershipService: OrganisationMemberService,
+    public groupTypeService: OrganisationGroupTypeService,
+    public memberGroupService: OrganisationMemberGroupService,
     public events: EventsService,
     public accountService: MemberAccountService
   ) { }
@@ -85,6 +93,8 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
           'X-Tenant-Id': organisation.uuid
         };
 
+        this.loadRegistrationGroupTypes();
+
         const sub2 = this.registrationFormService.getBySlugs(this.organisation.slug, slug as string, {}, this.tenantHeaders).subscribe(form => {
           this.configurationRegistrationForm(form);
         });
@@ -108,6 +118,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
       this.organisation = new Organisation(organisations[0]);
       this.organisationService.setSelectedModel(this.organisation);
       this.setupRegistrationForm();
+      this.loadRegistrationGroupTypes();
     });
 
     this.subscriptions.push(sub);
@@ -183,7 +194,12 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
       occupation: new UntypedFormControl(),
       business_name: new UntypedFormControl(),
       email: new UntypedFormControl('', [Validators.email]),
-      active: new UntypedFormControl(1)
+      active: new UntypedFormControl(1),
+      educational_bg: new UntypedFormControl(''),
+      residential_address: new UntypedFormControl(''),
+      marital_status: new UntypedFormControl(''),
+      profession: new UntypedFormControl(''),
+      employment_status: new UntypedFormControl('')
     });
 
     if( !this.registrationFormConfig?.excludesGender() ) {
@@ -201,6 +217,106 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
       username: new UntypedFormControl('', Validators.required),
       password: new UntypedFormControl(this.makeRandom(20))
     });
+
+    this.setupGroupSelectionForm();
+  }
+
+  setupGroupSelectionForm() {
+    this.groupSelectionForm = new UntypedFormGroup({});
+
+    this.registrationGroupTypes.forEach((groupType: OrganisationGroupType) => {
+      this.groupSelectionForm.addControl(
+        this.getGroupTypeControlName(groupType.id || 0),
+        new UntypedFormControl(this.isMultiSelectGroupType(groupType) ? [] : '')
+      );
+    });
+  }
+
+  loadRegistrationGroupTypes() {
+    if (!this.organisation?.id) {
+      return;
+    }
+
+    const sub = this.groupTypeService.getAll({
+      contain: ['organisation_groups'].join(),
+      sort: 'name:asc',
+      limit: 1000
+    }, this.tenantHeaders).subscribe((groupTypes: OrganisationGroupType[]) => {
+      this.registrationGroupTypes = groupTypes
+        .filter((groupType: OrganisationGroupType) => !!groupType.show_on_reg_forms)
+        .filter((groupType: OrganisationGroupType) => (groupType.organisation_groups?.length || 0) > 0);
+
+      this.setupGroupSelectionForm();
+    });
+
+    this.subscriptions.push(sub);
+  }
+
+  getGroupTypeControlName(groupTypeId: number) {
+    return `group_type_${groupTypeId}`;
+  }
+
+  isMultiSelectGroupType(groupType: OrganisationGroupType): boolean {
+    return !!groupType.allow_multi_select;
+  }
+
+  isGroupSelected(groupType: OrganisationGroupType, groupId: number): boolean {
+    const controlName = this.getGroupTypeControlName(groupType.id || 0);
+    const selectedIds = this.groupSelectionForm?.get(controlName)?.value || [];
+
+    return Array.isArray(selectedIds) && selectedIds.includes(groupId);
+  }
+
+  onMultiSelectGroupChange(groupType: OrganisationGroupType, groupId: number, event: Event) {
+    const controlName = this.getGroupTypeControlName(groupType.id || 0);
+    const control = this.groupSelectionForm?.get(controlName);
+
+    if (!control) {
+      return;
+    }
+
+    const selectedIds = Array.isArray(control.value) ? [...control.value] : [];
+    const checked = (event.target as HTMLInputElement).checked;
+
+    if (checked && !selectedIds.includes(groupId)) {
+      selectedIds.push(groupId);
+    }
+
+    if (!checked) {
+      const index = selectedIds.indexOf(groupId);
+      if (index >= 0) {
+        selectedIds.splice(index, 1);
+      }
+    }
+
+    control.setValue(selectedIds);
+  }
+
+  getSelectedRegistrationGroups(): Array<{ groupTypeId: number; groupId: number }> {
+    const selectedGroups: Array<{ groupTypeId: number; groupId: number }> = [];
+
+    this.registrationGroupTypes.forEach((groupType: OrganisationGroupType) => {
+      const controlName = this.getGroupTypeControlName(groupType.id || 0);
+      const value = this.groupSelectionForm?.get(controlName)?.value;
+
+      if (this.isMultiSelectGroupType(groupType)) {
+        const selectedIds = Array.isArray(value) ? value : [];
+        selectedIds.forEach((groupId: number | string) => {
+          const normalized = Number(groupId);
+          if (normalized > 0) {
+            selectedGroups.push({ groupTypeId: groupType.id || 0, groupId: normalized });
+          }
+        });
+        return;
+      }
+
+      const normalized = Number(value);
+      if (normalized > 0) {
+        selectedGroups.push({ groupTypeId: groupType.id || 0, groupId: normalized });
+      }
+    });
+
+    return selectedGroups;
   }
 
   makeRandom(lengthOfCode: number, possible: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890,./;'[]\=-)(*&^%$#@!~`") {
@@ -300,7 +416,7 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
 
           membership = new OrganisationMember(response['data']);
           this.membershipService.setSelectedModel(membership);
-          this.router.navigate(['/', this.organisation.slug, 'register', this.registrationFormConfig.slug, 'success', membership.id]);
+          this.assignSelectedGroupsAndCompleteRegistration(membership);
         },
         error: () => {
           Swal.fire(
@@ -310,6 +426,42 @@ export class RegistrationFormComponent implements OnInit, OnDestroy {
           );
         }
       })
+  }
+
+  assignSelectedGroupsAndCompleteRegistration(membership: OrganisationMember) {
+    const selectedGroups = this.getSelectedRegistrationGroups();
+
+    if (selectedGroups.length === 0) {
+      this.router.navigate(this.getSuccessPageRoute(membership));
+      return;
+    }
+
+    const updates = selectedGroups.map((item) => {
+      return new OrganisationMemberGroup({
+        organisation_id: this.organisation.id,
+        organisation_member_id: membership.id,
+        organisation_group_id: item.groupId,
+        organisation_group_type_id: item.groupTypeId
+      });
+    });
+
+    const requests = updates.map((update) => {
+      return this.memberGroupService.post(
+        `/organisations/${this.organisation.slug}/organisation_member_groups`,
+        update,
+        {},
+        this.tenantHeaders
+      );
+    });
+
+    forkJoin(requests).subscribe({
+      next: () => {
+        this.router.navigate(this.getSuccessPageRoute(membership));
+      },
+      error: () => {
+        this.router.navigate(this.getSuccessPageRoute(membership));
+      }
+    });
   }
 
   canShare() {

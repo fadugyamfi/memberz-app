@@ -165,6 +165,52 @@
               </div>
               }
 
+              @if (!registrationFormConfig?.excludesMaritalStatus()) {
+              <div class="form-group row">
+                <label class="col-form-label col-md-3">{{'Marital Status' | translate}}</label>
+                <div class="col-md-4">
+                  <select class="form-select" formControlName="marital_status">
+                    <option value="">{{'Select' | translate}}</option>
+                    <option value="single">{{'Single' | translate}}</option>
+                    <option value="married">{{'Married' | translate}}</option>
+                    <option value="divorced">{{'Divorced' | translate}}</option>
+                    <option value="widowed">{{'Widowed' | translate}}</option>
+                  </select>
+                </div>
+              </div>
+              }
+
+              @if (!registrationFormConfig?.excludesEmploymentStatus()) {
+              <div class="form-group row">
+                <label class="col-form-label col-md-3">{{'Employment Status' | translate}}</label>
+                <div class="col-md-9">
+                  <select class="form-select" formControlName="employment_status">
+                    <option value="">{{'Select' | translate}}</option>
+                    <option value="employed">{{'Employed' | translate}}</option>
+                    <option value="unemployed">{{'Unemployed' | translate}}</option>
+                    <option value="student">{{'Student' | translate}}</option>
+                    <option value="retired">{{'Retired' | translate}}</option>
+                  </select>
+                </div>
+              </div>
+              }
+
+              @if (!registrationFormConfig?.excludesEducationLevel()) {
+              <div class="form-group row">
+                <label class="col-form-label col-md-3">{{'Education Level' | translate}}</label>
+                <div class="col-md-9">
+                  <select class="form-select" formControlName="educational_bg">
+                    <option value="">{{'Select' | translate}}</option>
+                    <option value="primary">{{'Primary' | translate}}</option>
+                    <option value="secondary">{{'Secondary' | translate}}</option>
+                    <option value="tertiary">{{'Tertiary' | translate}}</option>
+                    <option value="other">{{'Other' | translate}}</option>
+                  </select>
+                </div>
+              </div>
+              }
+
+
               @if (!registrationFormConfig?.excludesOccupation()) {
               <div class="form-group row">
                 <label class="col-form-label col-md-3">{{'Occupation' | translate}}</label>
@@ -184,23 +230,88 @@
               </div>
               }
 
+              @if (!registrationFormConfig?.excludesResidentialAddress()) {
+              <div class="form-group row">
+                <label class="col-form-label col-md-3">{{'Residential Address' | translate}}</label>
+                <div class="col-md-9">
+                  <input type="text" class="form-control" placeholder="e.g. 123 Street, City"
+                    formControlName="residential_address" />
+                </div>
+              </div>
+              }
+
+
             </div>
 
-            <div class="card-body pt-1 pb-1" formGroupName="custom_attributes">
-              @for (field of registrationFormConfig?.decoded_custom_fields; track field; let i = $index) {
+            @if (registrationGroupTypes.length > 0) {
+            <div class="card-body pt-1 pb-1" [formGroup]="groupSelectionForm">
               <div class="form-group row">
-                <label class="col-form-label col-md-3">{{ field.label | translate}}</label>
+                <label class="col-form-label col-md-3">{{ 'Groups You Belong To' | translate }}</label>
                 <div class="col-md-9">
-                  <app-custom-field [config]="field" [formControlName]="field.name"></app-custom-field>
-                  @if (membershipForm.controls.custom_attributes.controls[field.name]?.errors?.required) {
-                  <div class="messages text-danger">
-                    <p class="m-b-0">{{ field.label }} {{'Required' | translate}}</p>
+                  <hr />
+                  <!-- <p class="mb-2 text-muted">{{ 'Select the groups you belong to' | translate }}</p> -->
+                </div>
+              </div>
+
+              @for (groupType of registrationGroupTypes; track groupType.id) {
+              <div class="form-group row">
+                <label class="col-form-label col-md-3">{{ groupType.name }}</label>
+                <div class="col-md-9">
+                  @if (!isMultiSelectGroupType(groupType)) {
+                  <select class="form-select" [formControlName]="getGroupTypeControlName(groupType.id || 0)">
+                    <option value="">{{ 'Select' | translate }}</option>
+                    @for (group of groupType.organisation_groups; track group.id) {
+                    <option [value]="group.id">{{ group.name }}</option>
+                    }
+                  </select>
+                  }
+
+                  @if (isMultiSelectGroupType(groupType)) {
+                  <div class="m-checkbox-inline">
+                    @for (group of groupType.organisation_groups; track group.id) {
+                    <div class="checkbox">
+                      <input type="checkbox" [id]="'group-type-' + groupType.id + '-' + group.id"
+                        [checked]="isGroupSelected(groupType, group.id || 0)"
+                        (change)="onMultiSelectGroupChange(groupType, group.id || 0, $event)" />
+                      <label [for]="'group-type-' + groupType.id + '-' + group.id">
+                        {{ group.name }}
+                      </label>
+                    </div>
+                    }
                   </div>
                   }
                 </div>
               </div>
               }
             </div>
+            }
+
+            @if (registrationFormConfig?.decoded_custom_fields?.length > 0) {
+              
+              <div class="card-body pt-1 pb-1" formGroupName="custom_attributes">
+                <div class="form-group row">
+                  <label class="col-form-label col-md-3">{{ 'Additional Information' | translate }}</label>
+                  <div class="col-md-9">
+                    <hr />
+                    <!-- <p class="mb-2 text-muted">{{ 'Select the groups you belong to' | translate }}</p> -->
+                  </div>
+                </div>
+                
+                @for (field of registrationFormConfig?.decoded_custom_fields; track field; let i = $index) {
+                <div class="form-group row">
+                  <label class="col-form-label col-md-3">{{ field.label | translate}}</label>
+                  <div class="col-md-9">
+                    <app-custom-field [config]="field" [formControlName]="field.name"></app-custom-field>
+                    @if (membershipForm.controls.custom_attributes.controls[field.name]?.errors?.required) {
+                    <div class="messages text-danger">
+                      <p class="m-b-0">{{ field.label }} {{'Required' | translate}}</p>
+                    </div>
+                    }
+                  </div>
+                </div>
+                }
+              </div>
+            }
 
             @if (!registrationFormConfig?.excludesEmail()) {
             <div class="card-body pt-1" [formGroup]="accountForm">

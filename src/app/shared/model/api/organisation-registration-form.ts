@@ -74,4 +74,20 @@ export class OrganisationRegistrationForm extends AppModel {
   excludesBirthDate() {
     return this.excludesField('dob');
   }
+
+  excludesMaritalStatus() {
+    return this.excludesField('marital_status');
+  }
+
+  excludesResidentialAddress() {
+    return this.excludesField('residential_address');
+  }
+
+  excludesEmploymentStatus() {
+    return this.excludesField('employment_status');
+  }
+
+  excludesEducationLevel() {
+    return this.excludesField('educational_bg');
+  }
 }

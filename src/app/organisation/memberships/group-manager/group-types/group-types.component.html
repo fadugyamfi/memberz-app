@@ -28,6 +28,12 @@
           <span class="m-r-15">{{ row + 1 }}.</span> {{ groupType.name }}
         </span>
         <span class="actions">
+          @if( groupType.show_on_reg_forms ) {
+            <span class="badge bg-light me-4 py-2 text-center" title="{{ 'Show On Registration Forms' | translate }}">
+              <i class="fa fa-file me-0"></i>
+            </span>
+          }
+
           <button class="btn btn-secondary btn-xs px-2 py-1 m-r-10" (click)="showEditorModal(groupType); $event.stopPropagation()">
             <i class="fa fa-pencil me-0"></i>
           </button>
