@@ -197,4 +197,40 @@
       </div>
     </div>
   </div>
+
+    @if (hasCustomAttributes()) {
+    <div class="card profile-summary-card">
+      <div class="card-header">
+        <h5>
+          <i class="fa fa-list-ul"></i>
+          {{ 'Additional Information' | translate }}
+        </h5>
+      </div>
+
+      <div class="card-body">
+        <div class="row g-4">
+          @for (item of displayableCustomAttributes; track item) {
+            <div class="col-md-6">
+              <div class="profile-detail-item">
+                <div class="profile-detail-icon">
+                  <i class="fa fa-tag"></i>
+                </div>
+                <div class="profile-detail-content">
+                  <small>{{ item.label | translate }}</small>
+
+                  @if (item.type === 'date') {
+                    <p>{{ item.value | date: 'mediumDate' }}</p>
+                  } @else if (item.type === 'time') {
+                    <p>{{ item.value | date: 'shortTime' }}</p>
+                  } @else {
+                    <p>{{ item.value }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>

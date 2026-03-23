@@ -1,31 +1,43 @@
-import { Component, OnDestroy, OnInit, viewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { UntypedFormGroup, UntypedFormControl, Validators, UntypedFormArray, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgbModal, NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { OrganisationRegistrationFormService } from '../../../../shared/services/api/organisation-registration-form.service';
 import { EventsService } from '../../../../shared/services/events.service';
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
 import { OrganisationRegistrationForm } from '../../../../shared/model/api/organisation-registration-form';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import moment from 'moment';
 import { OrganisationMemberCategoryService } from '../../../../shared/services/api/organisation-member-category.service';
 import { OrganisationMemberCategory } from '../../../../shared/model/api/organisation-member-category';
 import { NgClass } from '@angular/common';
-import { CustomFieldEditorComponent } from '../custom-field-editor/custom-field-editor.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { OrganisationSettingService } from '../../../../shared/services/api/organisation-setting.services';
+import { OrganisationSetting } from '../../../../shared/model/api/organisation-setting';
+import { OrganisationSettingType } from '../../../../shared/model/api/organisation-setting-type';
+
+interface GlobalCustomField {
+  id: string;
+  name: string;
+  type: string;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  options?: Array<{ label: string; value: string }>;
+}
 
 @Component({
     selector: 'app-registration-form-editor',
     templateUrl: './registration-form-editor.component.html',
     styleUrls: ['./registration-form-editor.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, NgbTooltipModule, NgClass, CustomFieldEditorComponent, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, NgbTooltipModule, NgClass, TranslateModule, RouterLink]
 })
 export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
 
-  readonly customFieldEditor = viewChild<any>('customFieldEditor');
-  public editorForm: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
 
-  public selectedCustomFieldGroup: UntypedFormGroup
+  public selectedCustomFieldName = '';
   public categories: OrganisationMemberCategory[] = [];
+  public availableCustomFields: GlobalCustomField[] = [];
 
   public standardFields = [
     {field: 'email', label: 'Email'},
@@ -38,12 +50,12 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
 
   constructor(
     public registrationFormService: OrganisationRegistrationFormService,
-    private modalService: NgbModal,
     public events: EventsService,
     public organisationService: OrganisationService,
     public router: Router,
     public route: ActivatedRoute,
-    public categoryService: OrganisationMemberCategoryService
+    public categoryService: OrganisationMemberCategoryService,
+    public organisationSettingService: OrganisationSettingService
   ) { }
 
   ngOnInit(): void {
@@ -51,6 +63,7 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.setupEvents();
     this.loadRegistrationForm();
     this.loadMembershipCategories();
+    this.loadAvailableCustomFields();
   }
 
   ngOnDestroy(): void {
@@ -77,6 +90,13 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.categoryService.getAll({ sort: 'name:asc' }).subscribe(categories => {
       this.categories = categories;
     });
+  }
+
+  loadAvailableCustomFields() {
+    const settings = this.organisationSettingService.getOrganisationSettings() || [];
+    const setting = settings.find((item: OrganisationSetting) => item.organisation_setting_type_id === OrganisationSettingType.CUSTOM_FIELDS);
+
+    this.availableCustomFields = this.decodeCustomFields(setting?.value);
   }
 
   get customFields(): UntypedFormArray {
@@ -152,12 +172,24 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     return group;
   }
 
-  addCustomField() {
-    this.customFieldEditor().show();
+  get unselectedCustomFields(): GlobalCustomField[] {
+    return this.availableCustomFields.filter(field => !this.customFieldExists(field.name));
   }
 
-  editCustomField(group: any, index: any) {
-    this.customFieldEditor().show(group, index);
+  addCustomField() {
+    if (!this.selectedCustomFieldName) {
+      return;
+    }
+
+    const selected = this.availableCustomFields.find(field => field.name === this.selectedCustomFieldName);
+
+    if (!selected || this.customFieldExists(selected.name)) {
+      this.selectedCustomFieldName = '';
+      return;
+    }
+
+    this.addCustomFieldGroup(selected);
+    this.selectedCustomFieldName = '';
   }
   
   /**
@@ -180,6 +212,10 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.customFields.removeAt(index);
   }
 
+  customFieldExists(name: string): boolean {
+    return this.customFields.controls.some(control => control.value?.name === name);
+  }
+
   resetForm() {
     this.editorForm.reset();
   }
@@ -200,11 +236,16 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     this.events.on('OrganisationRegistrationForm:updated', () => {
       this.goToRegistrationForms();
     });
+
+    this.events.on('OrganisationSetting:loaded', () => {
+      this.loadAvailableCustomFields();
+    });
   }
 
   removeEvents() {
     this.events.off('OrganisationRegistrationForm:created');
     this.events.off('OrganisationRegistrationForm:updated');
+    this.events.off('OrganisationSetting:loaded');
   }
 
   onSubmit(e: { preventDefault: () => void; }) {
@@ -223,5 +264,18 @@ export class RegistrationFormEditorComponent implements OnInit, OnDestroy {
     }
 
     return this.registrationFormService.create(form);
+  }
+
+  private decodeCustomFields(value: any): GlobalCustomField[] {
+    if (!value) {
+      return [];
+    }
+
+    try {
+      const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   }
 }

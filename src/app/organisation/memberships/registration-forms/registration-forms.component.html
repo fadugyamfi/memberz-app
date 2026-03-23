@@ -7,6 +7,9 @@
         }
       </div>
       <div class="col-sm-6 text-end">
+        <a class="btn btn-sm btn-outline-secondary m-r-10" [routerLink]="['/organisation/memberships/custom-fields']">
+          <i class="fa fa-cogs"></i> {{ 'Custom Fields' | translate }}
+        </a>
         <button class="btn btn-sm btn-primary" [routerLink]="['/organisation/memberships/registration-forms/add']" > <!-- (click)="showEditorModal()"-->
           <i class="fa fa-plus"></i> {{ 'Add Form' | translate }}
         </button>

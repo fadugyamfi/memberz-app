@@ -4,6 +4,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { CommonModule } from '@angular/common';
 import { Member } from '../../../model/api/member';
 import { OrganisationMember } from '../../../model/api/organisation-member';
 import { OrganisationMemberCategory } from '../../../model/api/organisation-member-category';
@@ -12,6 +13,9 @@ import { OrganisationMemberCategoryService } from '../../../services/api/organis
 import { OrganisationMemberService } from '../../../services/api/organisation-member.service';
 import { OrganisationService } from '../../../services/api/organisation.service';
 import { EventsService } from '../../../services/events.service';
+import { OrganisationSettingService } from '../../../services/api/organisation-setting.services';
+import { OrganisationSettingType } from '../../../model/api/organisation-setting-type';
+import { OrganisationSetting } from '../../../model/api/organisation-setting';
 import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
 
@@ -19,11 +23,12 @@ import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModul
     selector: 'app-profile-editor',
     templateUrl: './profile-editor.component.html',
     styleUrls: ['./profile-editor.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, TranslateModule, NgxIntlTelInputModule]
+    imports: [FormsModule, ReactiveFormsModule, TranslateModule, NgxIntlTelInputModule, CommonModule]
 })
 export class ProfileEditorComponent implements OnInit, OnDestroy {
 
   public categories!: OrganisationMemberCategory[];
+  public customFields: any[] = [];
   public profileForm!: UntypedFormGroup;
   public membershipForm!: UntypedFormGroup;
 
@@ -45,6 +50,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     public organisationService: OrganisationService,
     public profileService: MemberService,
     public membershipService: OrganisationMemberService,
+    public organisationSettingService: OrganisationSettingService,
     public events: EventsService,
     public router: Router,
     public route: ActivatedRoute,
@@ -52,11 +58,12 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
+    this.loadCustomFields();
     this.setupEditorForm();
     this.setupEvents();
     this.fetchMemberCategories();
 
-    if ( this.membershipService.editing ) {
+    if ( this.route.snapshot.data.editMode || this.membershipService.editing ) {
       this.editorTitle = this.$t.instant('Edit Member Profile');
       this.editorIcon = 'fa-pencil';
       this.loadProfile();
@@ -78,6 +85,12 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
       this.membershipForm.patchValue(this.membership);
       this.membershipForm.controls.organisation_no.enable();
       this.profileForm.patchValue(this.membership.member as Member);
+      
+      // Patch custom attributes if they exist
+      const customAttrs = this.resolveCustomAttributes(value.custom_attributes);
+      if (customAttrs && Object.keys(customAttrs).length > 0) {
+        this.membershipForm.patchValue({ custom_attributes: customAttrs });
+      }
     }
   }
 
@@ -112,7 +125,17 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
       organisation_no: new UntypedFormControl({ value: '', disabled: true }),
       organisation_member_category_id: new UntypedFormControl('', [Validators.required]),
       active: new UntypedFormControl(1),
-      approved: new UntypedFormControl(1)
+      approved: new UntypedFormControl(1),
+      custom_attributes: new UntypedFormGroup({})
+    });
+
+    // Add dynamic controls for custom fields
+    this.customFields.forEach(field => {
+      const validators = field.required ? [Validators.required] : [];
+      (this.membershipForm.get('custom_attributes') as UntypedFormGroup).addControl(
+        field.name,
+        new UntypedFormControl('', validators)
+      );
     });
 
     this.profileForm = new UntypedFormGroup({
@@ -146,11 +169,18 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     }
 
     const profile = new Member(this.profileForm.value);
-    const membership = new OrganisationMember(this.membershipForm.value);
+    const membershipValue = this.membershipForm.value;
+    const membership = new OrganisationMember(membershipValue);
     const params = { contain: ['member.profile_photo', 'organisation_member_category'].join() };
 
     if( profile.mobile_number && typeof profile.mobile_number === 'object' ) {
       profile.mobile_number = (profile.mobile_number as any).e164Number;
+    }
+
+    // Stringify custom attributes
+    const customAttrs = membershipValue.custom_attributes;
+    if (customAttrs && Object.keys(customAttrs).length > 0) {
+      (membership.custom_attributes as any) = customAttrs;
     }
 
     if (membership.id) {
@@ -202,6 +232,46 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     this.events.off('Member:created');
     this.events.off('OrganisationMember:created');
     this.events.off('OrganisationMember:updated');
+  }
+
+  /**
+   * Load available custom fields from organisation settings
+   */
+  loadCustomFields() {
+    const settings = this.organisationSettingService.getOrganisationSettings() || [];
+    const setting = settings.find((item: OrganisationSetting) => item.organisation_setting_type_id === OrganisationSettingType.CUSTOM_FIELDS);
+    this.customFields = this.decodeCustomFields(setting?.value);
+  }
+
+  /**
+   * Decode custom fields JSON from organisation setting value
+   */
+  private decodeCustomFields(value: any): any[] {
+    if (!value) {
+      return [];
+    }
+
+    try {
+      const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * Parse custom attributes from JSON string or object
+   */
+  private resolveCustomAttributes(attrs: any): any {
+    if (!attrs) {
+      return {};
+    }
+
+    try {
+      return typeof attrs === 'string' ? JSON.parse(attrs) : attrs;
+    } catch {
+      return {};
+    }
   }
 
   cancel() {

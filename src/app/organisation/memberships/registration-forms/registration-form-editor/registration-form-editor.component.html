@@ -121,8 +121,6 @@
                             <p class="fw-bold">{{ group.value.label }}</p>
                           </div>
                           <div class="">
-                            <button type="button" class="btn btn-xs px-2 py-1 btn-primary m-r-15" (click)="editCustomField(group.value, i)"><i
-                            class='fa fa-pencil fa-fw m-0'></i></button>
                             <button type="button" class="btn btn-xs px-2 py-1 btn-danger" (click)="removeCustomFieldGroup(i)"><i
                             class='fa fa-trash-o fa-fw m-0'></i></button>
                           </div>
@@ -141,9 +139,20 @@
             </div>
 
             <div class="col-sm-2 text-end">
-              <button type="button" class="btn btn-primary btn-sm pr-3 pl-3" (click)="addCustomField()">
-                <i class="fa fa-plus"></i> {{ 'Add Field' | translate }}
+              <select class="form-select mb-2" [(ngModel)]="selectedCustomFieldName" [ngModelOptions]="{standalone: true}">
+                <option value="">{{ 'Select Field' | translate }}</option>
+                @for (field of unselectedCustomFields; track field) {
+                  <option [value]="field.name">{{ field.label }}</option>
+                }
+              </select>
+
+              <button type="button" class="btn btn-primary btn-sm pr-3 pl-3" (click)="addCustomField()" [disabled]="!selectedCustomFieldName">
+                <i class="fa fa-plus"></i> {{ 'Add Existing' | translate }}
               </button>
+
+              <a class="btn btn-outline-secondary btn-sm mt-2 d-block" [routerLink]="['/organisation/memberships/custom-fields']">
+                <i class="fa fa-cogs"></i> {{ 'Manage Fields' | translate }}
+              </a>
             </div>
           </div>
         </div>
@@ -175,6 +184,3 @@
   </div>
 </div> -->
 </div>
-
-
-<app-custom-field-editor #customFieldEditor (create)="addCustomFieldGroup($event)" (update)="updateCustomFieldGroup($event)"></app-custom-field-editor>

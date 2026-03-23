@@ -1,0 +1,64 @@
+<div class="card">
+  <div class="card-header">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h5 class="mb-0">{{ 'Global Custom Fields' | translate }}</h5>
+        <small class="text-muted">{{ 'Create and manage reusable fields for registration forms' | translate }}</small>
+      </div>
+      <div class="col-md-4 text-end">
+        <button type="button" class="btn btn-sm btn-primary" (click)="openCreateModal()">
+          <i class="fa fa-plus"></i> {{ 'Add Field' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (customFields.length === 0) {
+    <div class="m-t-30 m-b-30 text-center">
+      <img src="/assets/images/icons/circle-document.svg" height="180" class="m-b-30" />
+      <h4 class="fw-bold">{{ 'No Custom Fields Added' | translate }}</h4>
+      <h6>{{ 'Create reusable custom fields to include in registration forms' | translate }}</h6>
+    </div>
+  }
+
+  @if (customFields.length > 0) {
+    <div class="card-body pt-0">
+      <div class="row mt-2">
+        @for (field of customFields; track field; let i = $index) {
+          <div class="col-12">
+            <div class="card shadow-sm mb-3">
+              <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                  <span class="icon px-3">
+                    <i class="fa fa-2x" [ngClass]="{
+                      'fa-font': field.type === 'text',
+                      'fa-calendar': field.type === 'date',
+                      'fa-clock-o': field.type === 'time',
+                      'fa-caret-square-o-down': field.type === 'select'
+                    }"></i>
+                  </span>
+
+                  <div class="flex-grow-1">
+                    <div class="fw-bold">{{ field.label }}</div>
+                    <small class="text-muted">{{ field.name }}</small>
+                  </div>
+
+                  <div class="text-end">
+                    <button type="button" class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="editCustomField(field, i)">
+                      <i class="fa fa-pencil fa-fw m-0"></i>
+                    </button>
+                    <button type="button" class="btn btn-xs px-2 py-1 btn-danger" (click)="removeCustomField(i)">
+                      <i class="fa fa-trash-o fa-fw m-0"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<app-custom-field-editor #customFieldEditor (create)="addCustomField($event)" (update)="updateCustomField($event)"></app-custom-field-editor>
