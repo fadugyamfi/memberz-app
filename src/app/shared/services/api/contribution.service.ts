@@ -39,7 +39,7 @@ export class ContributionService extends APIService<Contribution> {
 
   getAvailableYears() {
     const org = this.orgSerivce.getActiveOrganisation();
-    const cacheKey = `available_years_${org.id}`;
+    const cacheKey = `available_years_${org?.id}`;
 
     if ( this.storage.has(cacheKey) ) {
       return of(this.storage.get(cacheKey));

@@ -33,10 +33,13 @@ export class IncomeComponent implements OnInit, OnDestroy {
   readonly editorModal = viewChild<any>('incomeEditorModal');
 
   private subscriptions: Subscription[] = [];
-  public searchForm: UntypedFormGroup;
+  public searchForm!: UntypedFormGroup;
   public contributions: Contribution[] = [];
+  public incomeTotalsByCurrency: Array<{ currencyCode: string; total: number }> = [];
+  public totalUniqueContributors = 0;
+  public currentYear = new Date().getFullYear();
 
-  public years = null;
+  public years: number[] = [];
 
   constructor(
     public contributionService: ContributionService,
@@ -48,8 +51,9 @@ export class IncomeComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.fetchContributions();
     this.setupSearchForm();
+    this.fetchContributions(this.searchForm.value);
+    this.fetchAvailableYears();
     this.fetchContributionTypes();
     this.setupEvents();
   }
@@ -67,7 +71,18 @@ export class IncomeComponent implements OnInit, OnDestroy {
       limit,
       sort: 'latest',
       contain: ['organisation_member.member'].join()
-    }).subscribe(contributions => this.contributions = contributions);
+    }).subscribe(contributions => {
+      this.contributions = contributions;
+      this.updateSummaryWidgets();
+    });
+
+    this.subscriptions.push(sub);
+  }
+
+  fetchAvailableYears() {
+    const sub = this.contributionService.getAvailableYears().subscribe((years: number[]) => {
+      this.years = [...years].sort((a, b) => b - a);
+    });
 
     this.subscriptions.push(sub);
   }
@@ -81,24 +96,66 @@ export class IncomeComponent implements OnInit, OnDestroy {
    * Sets up the search form group and validations
    */
   setupSearchForm() {
+    const defaults = this.getDefaultSearchValues();
+
     this.searchForm = new UntypedFormGroup({
-      receipt_dt: new UntypedFormControl(''),
-      receipt_no: new UntypedFormControl(''),
-      description_like: new UntypedFormControl(''),
-      organisation_member_id: new UntypedFormControl(''),
-      module_contribution_type_id: new UntypedFormControl(''),
-      module_contribution_payment_type_id: new UntypedFormControl(''),
-      week: new UntypedFormControl(''),
-      month: new UntypedFormControl(''),
-      year: new UntypedFormControl(''),
-      currency_id: new UntypedFormControl(''),
-      bank_id: new UntypedFormControl(''),
-      cheque_number_like: new UntypedFormControl(),
-      cheque_status: new UntypedFormControl(''),
-      amount: new UntypedFormControl(),
-      created_gte: new UntypedFormControl(),
-      created_lte: new UntypedFormControl()
+      receipt_dt: new UntypedFormControl(defaults.receipt_dt),
+      receipt_no: new UntypedFormControl(defaults.receipt_no),
+      description_like: new UntypedFormControl(defaults.description_like),
+      organisation_member_id: new UntypedFormControl(defaults.organisation_member_id),
+      module_contribution_type_id: new UntypedFormControl(defaults.module_contribution_type_id),
+      module_contribution_payment_type_id: new UntypedFormControl(defaults.module_contribution_payment_type_id),
+      week: new UntypedFormControl(defaults.week),
+      month: new UntypedFormControl(defaults.month),
+      year: new UntypedFormControl(defaults.year),
+      currency_id: new UntypedFormControl(defaults.currency_id),
+      bank_id: new UntypedFormControl(defaults.bank_id),
+      cheque_number_like: new UntypedFormControl(defaults.cheque_number_like),
+      cheque_status: new UntypedFormControl(defaults.cheque_status),
+      amount: new UntypedFormControl(defaults.amount),
+      created_gte: new UntypedFormControl(defaults.created_gte),
+      created_lte: new UntypedFormControl(defaults.created_lte)
     });
+  }
+
+  getDefaultSearchValues() {
+    return {
+      receipt_dt: '',
+      receipt_no: '',
+      description_like: '',
+      organisation_member_id: '',
+      module_contribution_type_id: '',
+      module_contribution_payment_type_id: '',
+      week: '',
+      month: '',
+      year: this.currentYear,
+      currency_id: '',
+      bank_id: '',
+      cheque_number_like: '',
+      cheque_status: '',
+      amount: null,
+      created_gte: null,
+      created_lte: null
+    };
+  }
+
+  onQuickFilterChange() {
+    this.fetchContributions(this.searchForm.value);
+  }
+
+  resetQuickFilters() {
+    this.searchForm.patchValue({
+      year: this.currentYear,
+      currency_id: '',
+      module_contribution_type_id: ''
+    });
+
+    this.fetchContributions(this.searchForm.value);
+  }
+
+  resetSearchFilters() {
+    this.searchForm.reset(this.getDefaultSearchValues());
+    this.fetchContributions(this.searchForm.value);
   }
 
   /**
@@ -129,14 +186,48 @@ export class IncomeComponent implements OnInit, OnDestroy {
   }
 
   setupEvents() {
-    this.events.on('Contribution:created', (contribution) => this.contributions.unshift(contribution));
+    this.events.on('Contribution:created', (contribution: Contribution) => {
+      this.contributions.unshift(contribution);
+      this.updateSummaryWidgets();
+    });
 
-    this.events.on('Contribution:updated', (contribution) => {
+    this.events.on('Contribution:updated', (contribution: Contribution) => {
       const index = this.contributions.findIndex(c => c.id == contribution.id);
-      this.contributions[index] = contribution;
+      if (index !== -1) {
+        this.contributions[index] = contribution;
+      }
+
+      this.updateSummaryWidgets();
     });
 
     this.events.on('Contribution:deleted', () => Swal.close());
+  }
+
+  updateSummaryWidgets() {
+    const totals: Record<string, number> = {};
+    const uniqueContributors = new Set<number | string>();
+
+    for (const contribution of this.contributions) {
+      const currencyCode = contribution.currency_code || 'N/A';
+      const amount = Number(contribution.amount || 0);
+      const memberName = (contribution as unknown as { member_name?: string }).member_name;
+      totals[currencyCode] = (totals[currencyCode] || 0) + amount;
+
+      if (contribution.organisation_member_id) {
+        uniqueContributors.add(contribution.organisation_member_id);
+      } else if (memberName) {
+        uniqueContributors.add(memberName);
+      }
+    }
+
+    this.incomeTotalsByCurrency = Object.keys(totals)
+      .sort()
+      .map((currencyCode) => ({
+        currencyCode,
+        total: totals[currencyCode]
+      }));
+
+    this.totalUniqueContributors = uniqueContributors.size;
   }
 
   removeEvents() {
