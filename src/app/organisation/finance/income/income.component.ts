@@ -200,7 +200,11 @@ export class IncomeComponent implements OnInit, OnDestroy {
       this.updateSummaryWidgets();
     });
 
-    this.events.on('Contribution:deleted', () => Swal.close());
+    this.events.on('Contribution:deleted', (contribution: Contribution) => {
+      this.contributions = this.contributions.filter(c => c.id != contribution.id);
+      this.updateSummaryWidgets();
+      Swal.close()
+    });
   }
 
   updateSummaryWidgets() {
