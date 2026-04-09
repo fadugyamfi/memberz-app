@@ -22,7 +22,7 @@
                   }
                 </select>
 
-                @if (membershipForm.controls.organisation_member_category_id.errors?.required) {
+                @if (shouldShowError(membershipForm.get('organisation_member_category_id'), 'required')) {
                   <div class="messages text-danger"
                     >
                     <p class="m-b-0">{{'Membership Category Required' | translate}}</p>
@@ -60,7 +60,7 @@
                 <input type="text" class="form-control" placeholder="{{'Last Name' | translate }}" formControlName="last_name" />
                 <small class="form-text text-muted mt-1">{{'Surname/Family Name' | translate}}</small>
 
-                @if (profileForm.controls.last_name.errors?.required) {
+                @if (shouldShowError(profileForm.get('last_name'), 'required')) {
                   <div class="messages text-danger">
                     <p class="m-b-0">{{'Last Name Required' | translate}}</p>
                   </div>
@@ -71,7 +71,7 @@
                 <input type="text" class="form-control" placeholder="{{'First Name' | translate }}" formControlName="first_name" />
                 <small class="form-text text-muted mt-1">{{'First Name' | translate}}</small>
 
-                @if (profileForm.controls.first_name.errors?.required) {
+                @if (shouldShowError(profileForm.get('first_name'), 'required')) {
                   <div class="messages text-danger">
                     <p class="m-b-0">{{'First Name Required' | translate}}</p>
                   </div>
@@ -93,7 +93,7 @@
                   <option value="female">{{'Female' | translate}}</option>
                 </select>
 
-                @if (profileForm.controls.gender.errors?.required) {
+                @if (shouldShowError(profileForm.get('gender'), 'required')) {
                   <div class="messages text-danger">
                     <p class="m-b-0">{{'Gender Required' | translate}}</p>
                   </div>
@@ -122,9 +122,9 @@
                     formControlName="mobile_number">
                   </ngx-intl-tel-input>
 
-                  @if (profileForm.controls.mobile_number.errors?.required) {
+                  @if (shouldShowError(profileForm.get('mobile_number'))) {
                     <div class="messages text-danger">
-                      <p class="m-b-0">{{'Mobile Number Required' | translate}}</p>
+                      <p class="m-b-0">{{'Mobile Number Invalid' | translate}}</p>
                     </div>
                   }
                 </div>
@@ -136,13 +136,7 @@
                 <div class="col-sm-9">
                   <input type="email" class="form-control" placeholder="e.g. joe@mail.com" formControlName="email" />
 
-                  @if (profileForm.controls.email.errors?.required) {
-                    <div class="messages text-danger">
-                      <p class="m-b-0">{{'Email Required' | translate}}</p>
-                    </div>
-                  }
-
-                  @if (profileForm.controls.email.errors?.email) {
+                  @if (shouldShowError(profileForm.get('email'), 'email')) {
                     <div class="messages text-danger">
                       <p class="m-b-0">{{'Email Invalid' | translate}}</p>
                     </div>
@@ -156,11 +150,6 @@
                 <div class="col-sm-3">
                   <input type="date" class="form-control" formControlName="dob" />
 
-                  @if (profileForm.controls.dob.errors?.required) {
-                    <div class="messages text-danger">
-                      <p class="m-b-0">{{'Date of Birth Required' | translate}}</p>
-                    </div>
-                  }
                 </div>
               </div>
 
@@ -277,7 +266,7 @@
                                 }
                               }
 
-                              @if (membershipForm.get('custom_attributes').get(field.name).errors?.required) {
+                              @if (shouldShowError(membershipForm.get('custom_attributes')?.get(field.name), 'required')) {
                                 <div class="messages text-danger m-t-5">
                                   <p class="m-b-0">{{ field.label || field.name }} {{'Required' | translate}}</p>
                                 </div>
@@ -293,7 +282,7 @@
 
 
                 <div class="card-footer text-end">
-                  <button type="submit" class="btn btn-primary m-r-15"><i class="fa fa-save"></i> {{'Save Changes' | translate}}</button>
+                  <button type="submit" class="btn btn-primary m-r-15" [disabled]="cannotSave"><i class="fa fa-save"></i> {{'Save Changes' | translate}}</button>
                   <button type="button" class="btn btn-danger" (click)="cancel()">{{'Cancel' | translate}}</button>
                 </div>
               </div>

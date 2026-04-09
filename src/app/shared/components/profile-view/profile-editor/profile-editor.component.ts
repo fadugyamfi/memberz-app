@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, output } from '@angular/core';
-import { UntypedFormGroup, UntypedFormControl, Validators, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormControl, Validators, FormControl, FormsModule, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
@@ -36,6 +36,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
   public subscriptions: Subscription[] = [];
   public editorTitle = 'Add New Member Profile';
   public editorIcon = 'fa-user-plus';
+  public submitted = false;
 
   separateDialCode = true;
   SearchCountryField = SearchCountryField;
@@ -163,8 +164,11 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
 
   onSubmit(e: Event) {
     e.preventDefault();
+    this.submitted = true;
 
     if (this.profileForm.invalid || this.membershipForm.invalid) {
+      this.profileForm.markAllAsTouched();
+      this.membershipForm.markAllAsTouched();
       return;
     }
 
@@ -204,6 +208,24 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     Swal.showLoading();
 
     this.profileService.create(profile);
+  }
+
+  get cannotSave(): boolean {
+    return this.profileForm?.invalid || this.membershipForm?.invalid;
+  }
+
+  shouldShowError(control: AbstractControl | null, errorKey?: string): boolean {
+    if (!control) {
+      return false;
+    }
+
+    const show = this.submitted || control.touched || control.dirty;
+
+    if (!show) {
+      return false;
+    }
+
+    return errorKey ? !!control.errors?.[errorKey] : control.invalid;
   }
 
   setupEvents() {

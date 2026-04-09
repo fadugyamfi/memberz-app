@@ -28,6 +28,8 @@ import { OrganisationEditorComponent } from './organisation-editor/organisation-
 export class HomeComponent implements OnInit, OnDestroy {
 
   public organisations!: Organisation[];
+  public organisationFilter = '';
+  public organisationViewMode: 'list' | 'grid' = 'list';
 
   constructor(
     public authService: AuthService,
@@ -100,6 +102,20 @@ export class HomeComponent implements OnInit, OnDestroy {
     return this.organisations && this.organisations.length > 0;
   }
 
+  setOrganisationViewMode(mode: 'list' | 'grid') {
+    this.organisationViewMode = mode;
+  }
+
+  filteredOrganisations(): Organisation[] {
+    const query = this.organisationFilter.trim().toLowerCase();
+
+    if (!query) {
+      return this.organisations || [];
+    }
+
+    return (this.organisations || []).filter(org => (org?.name || '').toLowerCase().includes(query));
+  }
+
   fetchUserOrganisations(page = 1, limit = 15) {
     this.organisations = [];
     const user = this.authService.userData;
@@ -135,6 +151,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         });
       },
       error: (err) => {
+        console.log(err);
         console.error('Error fetching admin account for organisation', err);
         Swal.fire(
           this.translate.instant('Invalid Access'),

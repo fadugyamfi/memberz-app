@@ -3,6 +3,65 @@
   border-radius: 50px;
 }
 
+.portal-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #12213a;
+}
+
+.portal-subtitle {
+  color: #61708a;
+  font-size: 1rem;
+}
+
+.org-filter-input {
+  position: relative;
+  width: 250px;
+
+  i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8a98ad;
+    font-size: 12px;
+    pointer-events: none;
+  }
+
+  .form-control {
+    border-color: #d7deea;
+    padding-left: 30px;
+    color: #3d4b63;
+
+    &:focus {
+      border-color: #86b7fe;
+      box-shadow: 0 0 0 0.15rem rgba(13, 110, 253, 0.2);
+    }
+  }
+}
+
+.view-toggle {
+  .btn {
+    min-width: 38px;
+    border-color: #d7deea;
+    color: #5f6f88;
+    background-color: #fff;
+  }
+
+  .btn.active {
+    color: #ffffff;
+    background-color: #ecf1f8;
+    border-color: #d7deea;
+  }
+
+  .btn:hover {
+    color: #ffffff;
+    background-color: #ecf1f8;
+    border-color: #d7deea;
+  }
+}
+
 .f-13 {
   font-size: 13px;
 }
@@ -10,5 +69,62 @@
 .name-cell {
   &:hover {
     background-color: #fafafb;
+  }
+}
+
+.org-grid-wrap {
+  // font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  .org-grid-card {
+    border: 1px solid #dce3ee;
+    border-radius: 10px;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: #ccd6e6;
+      box-shadow: 0 8px 18px rgba(17, 33, 58, 0.08);
+
+      .grid-actions {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    }
+  }
+
+  .org-logo-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f4fa;
+  }
+
+  .grid-actions {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease;
+  }
+
+  .org-name {
+    font-size: 1rem;
+    line-height: 1.2;
+    color: #12213a;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .org-filter-input {
+    width: 100%;
+  }
+
+  .portal-title {
+    font-size: 1.6rem;
   }
 }
