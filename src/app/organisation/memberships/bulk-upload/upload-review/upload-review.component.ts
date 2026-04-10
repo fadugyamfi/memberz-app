@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, output } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, Input, OnDestroy, OnInit, output } from '@angular/core';
+import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { PageEvent, PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { OrganisationFileImport } from '../../../../shared/model/api/organisation-file-import';
@@ -8,16 +8,17 @@ import { OrganisationMemberImportService } from '../../../../shared/services/api
 import { EventsService } from '../../../../shared/services/events.service';
 
 import { TranslateModule } from '@ngx-translate/core';
+import { ViewProfileDirective } from '../../../../shared/directives/view-profile.directive';
 
 @Component({
     selector: 'app-upload-review',
     templateUrl: './upload-review.component.html',
     styleUrls: ['./upload-review.component.scss'],
-    imports: [RouterLink, PaginationComponent, TranslateModule]
+    imports: [PaginationComponent, TranslateModule, ViewProfileDirective]
 })
 export class UploadReviewComponent implements OnInit, OnDestroy {
 
-  public ofi: OrganisationFileImport;
+  public ofi!: OrganisationFileImport;
   private subscriptions: Subscription[] = [];
 
   public readonly clear = output();
@@ -76,5 +77,18 @@ export class UploadReviewComponent implements OnInit, OnDestroy {
    */
   viewProfile(profile: OrganisationMember) {
     this.router.navigate(['/organisation/memberships/view', profile.id]);
+  }
+
+  getImportTypeBadgeClass(importType: string) {
+    switch (importType) {
+      case 'linked':
+        return 'badge-success';
+      case 'imported':
+        return 'badge-primary';
+      case 'existing':
+        return 'badge-secondary';
+      default:
+        return 'badge-light';
+    }
   }
 }
