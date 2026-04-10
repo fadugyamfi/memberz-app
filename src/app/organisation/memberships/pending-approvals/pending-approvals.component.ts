@@ -150,22 +150,15 @@ export class PendingApprovalsComponent implements OnInit, AfterViewInit, OnDestr
   setupEvents() {
     this.events.on('OrganisationMember:updated', (profile: OrganisationMember) => {
       Swal.close();
-      this.members.forEach((g, index) => {
-        if (g.id === profile.id) {
-          this.members[index] = profile;
-          return false;
-        }
-      });
+      const index = this.members.findIndex(m => m.id === profile.id);
+      if (index !== -1) {
+        this.members[index] = profile;
+      }
     });
 
     this.events.on('OrganisationMember:deleted', (profile: OrganisationMember) => {
+      this.members = this.members.filter(m => m.id !== profile.id);
       Swal.close();
-      this.members.forEach((g, index) => {
-        if (g.id === profile.id) {
-          this.members.splice(index, 1);
-          return false;
-        }
-      });
     });
   }
 

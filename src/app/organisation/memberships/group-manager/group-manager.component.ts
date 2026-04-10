@@ -14,8 +14,8 @@ import { GroupMembersComponent } from './group-members/group-members.component';
 })
 export class GroupManagerComponent implements OnInit {
 
-  public selectedGroupType: OrganisationGroupType;
-  public selectedGroup: OrganisationGroup;
+  public selectedGroupType: OrganisationGroupType | null = null;
+  public selectedGroup: OrganisationGroup | null = null;
 
   constructor() { }
 

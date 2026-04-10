@@ -19,7 +19,7 @@ import { RouterLink } from '@angular/router';
 export class GroupMembersComponent implements OnInit, OnDestroy {
 
   readonly back = output();
-  private _group: OrganisationGroup;
+  private _group!: OrganisationGroup;
 
   constructor(
     public groupMemberService: OrganisationMemberGroupService,

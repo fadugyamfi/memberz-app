@@ -30,11 +30,11 @@ import { MemberControlComponent } from '../../../../shared/components/forms/memb
 export class GroupsComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription[] = [];
-  private _groupType: OrganisationGroupType;
+  private _groupType: OrganisationGroupType | null = null;
   public groups: OrganisationGroup[] = [];
   public isEditMode: boolean = false;
 
-  public editorForm: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
   readonly editorModal = viewChild<any>('editorModal');
   readonly viewGroupMembers = output<OrganisationGroup>();
 
@@ -78,7 +78,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
   }
 
   @Input()
-  set groupType(value: OrganisationGroupType) {
+  set groupType(value: OrganisationGroupType | null) {
     this._groupType = value;
 
     if (value) {
@@ -86,7 +86,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
     }
   }
 
-  get groupType(): OrganisationGroupType {
+  get groupType(): OrganisationGroupType | null {
     return this._groupType;
   }
 
@@ -113,7 +113,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
   createGroupFormGroup() {
     return new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
+      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation()?.id),
       organisation_group_type_id: new UntypedFormControl(this.groupType?.id, this.isEditMode ? [Validators.required] : []),
       name: new UntypedFormControl('', Validators.required),
       organisation_group_leaders: new UntypedFormArray([this.createLeaderFormGroup()])
@@ -123,7 +123,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
   createLeaderFormGroup() {
     return new UntypedFormGroup({
       id: new UntypedFormControl(''),
-      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
+      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation()?.id),
       organisation_member_id: new UntypedFormControl(''),
       role: new UntypedFormControl('')
     });
@@ -204,7 +204,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
       const groupTypeId = this.editorForm.value.organisation_group_type_id;
       
       // Create all groups
-      groupsData.forEach(groupData => {
+      groupsData.forEach((groupData: any) => {
         groupData.organisation_group_type_id = groupTypeId;
         const group = new OrganisationGroup(groupData);
         this.groupService.create(group);

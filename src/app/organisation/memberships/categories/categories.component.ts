@@ -44,8 +44,8 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 
   public subscriptions: Subscription[] = [];
   public categories: OrganisationMemberCategory[] | null = [];
-  public searchForm: UntypedFormGroup;
-  public editorForm: UntypedFormGroup;
+  public searchForm!: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
 
   constructor(
     public categoryService: OrganisationMemberCategoryService,

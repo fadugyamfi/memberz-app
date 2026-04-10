@@ -23,6 +23,7 @@ export class OrganisationMemberCategoryService extends APIService<OrganisationMe
       page,
       limit,
       sort: 'name:asc',
+      with_count: 'organisationMembers',
       active: 1
     });
 
