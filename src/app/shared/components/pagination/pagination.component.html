@@ -1,4 +1,4 @@
-@if (collectionSize) {
+@if (collectionSize || service()?.hasItems()) {
   <div class="row">
     <div class="{{ startColWidth() }}">
       <div class="input-group m-0">

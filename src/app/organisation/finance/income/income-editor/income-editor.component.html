@@ -31,13 +31,6 @@
           }
         </div>
 
-        <div class="col-12 col-md-6">
-          <label class="form-label small text-muted d-block">{{'Payment Method' | translate}}</label>
-          <div>
-            <app-select-payment-type-control formControlName="module_contribution_payment_type_id"></app-select-payment-type-control>
-          </div>
-        </div>
-
         @if (!receiptSettings.isReceiptModeAuto()) {
           <div class="col-12 col-md-6">
             <label class="form-label small text-muted d-block">{{'Receipt No.' | translate}}</label>
@@ -97,6 +90,13 @@
               <label class="form-label small text-muted d-block">{{'Description' | translate}} <span
                   class="text-muted small">({{ 'Optional' | translate }})</span></label>
               <input type="text" class="form-control" placeholder="e.g. From John" formControlName="description" />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small text-muted d-block">{{'Payment Method' | translate}}</label>
+              <div>
+                <app-select-payment-type-control formControlName="module_contribution_payment_type_id"></app-select-payment-type-control>
+              </div>
             </div>
           </div>
         </div>

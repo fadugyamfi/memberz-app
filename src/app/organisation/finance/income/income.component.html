@@ -114,8 +114,8 @@
       <tbody>
         @for (contribution of contributions; track contribution; let row = $index) {
           <tr>
-            <td class="text-end">{{ row + contributionService?.pagingMeta?.from }}.</td>
-            <td [noWrap]="true">{{ contribution.receipt_dt | date : 'short' }}</td>
+            <td class="text-end">{{ row + (contributionService?.pagingMeta?.from || 1) }}.</td>
+            <td [noWrap]="true">{{ contribution.receipt_dt | date : 'mediumDate' }}</td>
             <td [noWrap]="true">{{ contribution.receipt_no }}</td>
             <td>{{ contribution.contribution_type.name }}</td>
             <td>

@@ -26,7 +26,7 @@ export class PaginationComponent implements OnInit, OnDestroy {
   public pageLimit? = 15;
   public collectionSize? = 1;
   public currentPage? = 1;
-  public pagination_limits: Array<any>;
+  public pagination_limits!: Array<any>;
 
   readonly startColWidth = input('col-sm-3');
   readonly midColWidth = input('col-sm-6');
@@ -39,12 +39,11 @@ export class PaginationComponent implements OnInit, OnDestroy {
       throw new Error('[service] input is required');
     }
 
-    service.pagination.subscribe({
-      next: (meta: PagingMeta) => {
-        this.collectionSize = meta.total;
-        this.pageLimit = meta.per_page;
-        this.currentPage = meta.current_page;
-      }
+    service.pagination.subscribe((meta: unknown) => {
+      const paging = meta as PagingMeta;
+      this.collectionSize = paging.total;
+      this.pageLimit = paging.per_page;
+      this.currentPage = paging.current_page;
     })
 
     this.pagination_limits = [5, 10, 15, 20, 25, 30, 50, 100];
@@ -54,16 +53,17 @@ export class PaginationComponent implements OnInit, OnDestroy {
     this.events.off(this.service()?.model_name + ':paging');
   }
 
-  onPageChange(page) {
+  onPageChange(page: number | undefined) {
     this.currentPage = page;
     this.paginate.emit(this.formatParams());
   }
 
-  onLimitChangeEvent($event) {
-    this.onLimitChange($event.target.value);
+  onLimitChangeEvent($event: Event) {
+    const target = $event.target as HTMLSelectElement;
+    this.onLimitChange(Number(target.value));
   }
 
-  onLimitChange(limit) {
+  onLimitChange(limit: number) {
     this.pageLimit = limit;
     this.paginate.emit(this.formatParams());
   }
