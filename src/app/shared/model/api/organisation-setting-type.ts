@@ -1,6 +1,16 @@
 
 import { AppModel } from './app.model';
 
+export interface CustomField {
+  id: string;
+  name: string;
+  type: string;
+  label: string;
+  placeholder?: string;
+  required: boolean;
+  options?: Array<{ value: string; label: string }>;
+}
+
 export class OrganisationSettingType extends AppModel {
 
   static readonly AUTO_BIRTHDAY_MESSAGING = 12;

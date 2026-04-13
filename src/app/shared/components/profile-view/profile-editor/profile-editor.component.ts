@@ -14,7 +14,7 @@ import { OrganisationMemberService } from '../../../services/api/organisation-me
 import { OrganisationService } from '../../../services/api/organisation.service';
 import { EventsService } from '../../../services/events.service';
 import { OrganisationSettingService } from '../../../services/api/organisation-setting.services';
-import { OrganisationSettingType } from '../../../model/api/organisation-setting-type';
+import { CustomField, OrganisationSettingType } from '../../../model/api/organisation-setting-type';
 import { OrganisationSetting } from '../../../model/api/organisation-setting';
 import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModule } from 'ngx-intl-tel-input';
 
@@ -28,7 +28,7 @@ import { SearchCountryField, CountryISO, PhoneNumberFormat, NgxIntlTelInputModul
 export class ProfileEditorComponent implements OnInit, OnDestroy {
 
   public categories!: OrganisationMemberCategory[];
-  public customFields: any[] = [];
+  public customFields: CustomField[] = [];
   public profileForm!: UntypedFormGroup;
   public membershipForm!: UntypedFormGroup;
 

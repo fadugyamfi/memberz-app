@@ -234,7 +234,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     // Add custom attributes as a separate group
     const orgSettings = this.organisationSettingService.getOrganisationSettings();
 
-    if( orgSettings.length > 0 ) {
+    if( orgSettings && orgSettings.length > 0 ) {
       const customFieldSettings = orgSettings.find((setting: any) => setting.organisation_setting_type_id ===  OrganisationSettingType.CUSTOM_FIELDS);
       const customFields = customFieldSettings ? JSON.parse(customFieldSettings.value) : [];
       
