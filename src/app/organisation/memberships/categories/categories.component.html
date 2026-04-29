@@ -180,6 +180,45 @@
           </div>
         </div>
 
+        <hr />
+
+        <div class="form-group row">
+          <label class="col-sm-3 col-form-label">{{'Category Settings' | translate}}</label>
+          <div class="col-sm-9">
+            @if (categorySettings.length === 0) {
+              <div class="alert alert-light m-b-0">
+                {{'No category settings available yet. Save this category first to configure settings.' | translate}}
+              </div>
+            }
+
+            @for (setting of categorySettings; track setting.member_category_setting_id) {
+              <div class="border rounded p-3 m-b-10">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <div>
+                    <div class="fw-bold">{{ getSettingLabel(setting) }}</div>
+                    <!-- <small class="text-muted">{{ getSettingHint(setting) }}</small> -->
+                  </div>
+
+                  @if (isFlagSetting(setting)) {
+                    <ui-switch [formControlName]="getSettingControlName(setting)"></ui-switch>
+                  }
+                </div>
+
+                @if (!isFlagSetting(setting)) {
+                  <div class="m-t-10">
+                    <input
+                      type="text"
+                      class="form-control"
+                      [placeholder]="setting?.setting_type?.default || ''"
+                      [formControlName]="getSettingControlName(setting)"
+                    />
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
       </div>
 
       <div class="modal-footer">

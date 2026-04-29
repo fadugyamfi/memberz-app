@@ -10,6 +10,8 @@ import Swal from 'sweetalert2';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { AdminHasPermissionDirective } from '../../../shared/directives/admin-has-permission.directive';
+import { MemberCategorySettingService } from '../../../shared/services/api/member-category-setting.service';
+import { MemberCategorySetting } from '../../../shared/model/api/member-category-setting';
 
 import { UiSwitchModule } from 'ngx-ui-switch';
 
@@ -46,9 +48,12 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   public categories: OrganisationMemberCategory[] | null = [];
   public searchForm!: UntypedFormGroup;
   public editorForm!: UntypedFormGroup;
+  public categorySettings: any[] = [];
+  public settingTypes: MemberCategorySetting[] = [];
 
   constructor(
     public categoryService: OrganisationMemberCategoryService,
+    public memberCategorySettingService: MemberCategorySettingService,
     public events: EventsService,
     public modalService: NgbModal,
     public translate: TranslateService
@@ -58,6 +63,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
     this.setupEditorForm();
     this.setupSearchForm();
     this.setupEvents();
+    this.fetchSettingTypes();
     // this.showSearchModal();
     this.findCategories();
   }
@@ -72,6 +78,17 @@ export class CategoriesComponent implements OnInit, OnDestroy {
 
     const sub = this.categoryService.findCategories(options, page, limit).subscribe(categories => {
       this.categories = categories;
+    });
+
+    this.subscriptions.push(sub);
+  }
+
+  fetchSettingTypes(onLoaded?: () => void) {
+    const sub = this.memberCategorySettingService.getAll({ sort: 'position:asc', active: 1 }).subscribe((types: MemberCategorySetting[]) => {
+      this.settingTypes = types;
+      if (onLoaded) {
+        onLoaded();
+      }
     });
 
     this.subscriptions.push(sub);
@@ -120,6 +137,8 @@ export class CategoriesComponent implements OnInit, OnDestroy {
    *
    */
   setupEditorForm() {
+    this.categorySettings = [];
+
     this.editorForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
       name: new UntypedFormControl('', [Validators.required]),
@@ -129,6 +148,73 @@ export class CategoriesComponent implements OnInit, OnDestroy {
       id_prefix: new UntypedFormControl(),
       id_next_increment: new UntypedFormControl(1, [Validators.pattern('[0-9]*')]),
       id_suffix: new UntypedFormControl('')
+    });
+  }
+
+  setupSettingControls(category: OrganisationMemberCategory | null = null) {
+    const categorySettings = ((category as any)?.settings || []) as any[];
+    const settingsByTypeId = categorySettings.reduce((results: any, setting: any) => {
+      if (setting?.member_category_setting_id) {
+        results[setting.member_category_setting_id] = setting;
+      }
+
+      return results;
+    }, {});
+
+    this.categorySettings = this.settingTypes.map((settingType: MemberCategorySetting) => {
+      const existingSetting = settingsByTypeId[settingType.id] || {};
+
+      return {
+        ...existingSetting,
+        member_category_setting_id: settingType.id,
+        setting_type: settingType,
+      };
+    });
+
+    this.categorySettings.forEach(setting => {
+      const controlName = this.getSettingControlName(setting);
+      const value = this.getSettingControlValue(setting);
+      this.editorForm.addControl(controlName, new UntypedFormControl(value));
+    });
+  }
+
+  getSettingControlName(setting: any) {
+    return `setting_${setting?.member_category_setting_id}`;
+  }
+
+  isFlagSetting(setting: any) {
+    return setting?.setting_type?.type === 'flag';
+  }
+
+  getSettingLabel(setting: any) {
+    return setting?.setting_type?.description || setting?.setting_type?.name || '';
+  }
+
+  getSettingHint(setting: any) {
+    return setting?.setting_type?.name || '';
+  }
+
+  getSettingControlValue(setting: any) {
+    const value = setting?.value ?? setting?.setting_type?.default;
+
+    if (this.isFlagSetting(setting)) {
+      return value === true || value === 1 || value === '1' || value === 'true';
+    }
+
+    return value || '';
+  }
+
+  buildSettingsPayload(data: any) {
+    return this.categorySettings.map(setting => {
+      const controlName = this.getSettingControlName(setting);
+      const value = data[controlName];
+
+      return {
+        id: setting?.id,
+        organisation_member_category_id: data?.id,
+        member_category_setting_id: setting.member_category_setting_id,
+        value: this.isFlagSetting(setting) ? (value ? '1' : '0') : (value ?? '')
+      };
     });
   }
 
@@ -145,7 +231,12 @@ export class CategoriesComponent implements OnInit, OnDestroy {
    *
    */
   showEditorModal(category: OrganisationMemberCategory | null = null) {
+    if (!this.settingTypes.length) {
+      return this.fetchSettingTypes(() => this.showEditorModal(category));
+    }
+
     this.setupEditorForm();
+    this.setupSettingControls(category);
 
     if (category) {
       this.editorForm.patchValue(category);
@@ -164,7 +255,18 @@ export class CategoriesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const category = new OrganisationMemberCategory(this.editorForm.value);
+    const data = this.editorForm.value;
+    const category = new OrganisationMemberCategory({
+      id: data.id,
+      name: data.name,
+      description: data.description,
+      default: data.default,
+      auto_gen_ids: data.auto_gen_ids,
+      id_prefix: data.id_prefix,
+      id_next_increment: data.id_next_increment,
+      id_suffix: data.id_suffix,
+      settings: this.buildSettingsPayload(data)
+    });
 
     this.resetFlags(category);
 
@@ -176,7 +278,7 @@ export class CategoriesComponent implements OnInit, OnDestroy {
   }
 
   resetFlags(category: OrganisationMemberCategory) {
-    if (category.default === 1 && this.categories) {
+    if ((category.default as any) == 1 && this.categories) {
       this.categories.forEach(cat => {
         if (cat.id !== category.id) {
           cat.default = 0;

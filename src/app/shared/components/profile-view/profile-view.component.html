@@ -33,32 +33,38 @@
               </ng-template>
             </li>
             <!-- Groups Tab -->
-            <li [ngbNavItem]="2">
-              <a ngbNavLink><i class="fa fa-users"></i>
-                <span>{{ 'Groups' | translate }}</span>
-              </a>
-              <ng-template ngbNavContent>
-                <app-profile-groups [membership]="membership"></app-profile-groups>
-              </ng-template>
-            </li>
+            @if (isCategorySettingEnabled(categorySettingOption.GROUP_INFO)) {
+              <li [ngbNavItem]="2">
+                <a ngbNavLink><i class="fa fa-users"></i>
+                  <span>{{ 'Groups' | translate }}</span>
+                </a>
+                <ng-template ngbNavContent>
+                  <app-profile-groups [membership]="membership"></app-profile-groups>
+                </ng-template>
+              </li>
+            }
             <!-- Family -->
-            <li [ngbNavItem]="3">
-              <a ngbNavLink><i class="fa fa-link"></i> 
-                <span>{{ 'Family' | translate }}</span>
-              </a>
-              <ng-template ngbNavContent>
-                <app-profile-family [membership]="membership"></app-profile-family>
-              </ng-template>
-            </li>
+            @if (isCategorySettingEnabled(categorySettingOption.FAMILY_INFO)) {
+              <li [ngbNavItem]="3">
+                <a ngbNavLink><i class="fa fa-link"></i> 
+                  <span>{{ 'Family' | translate }}</span>
+                </a>
+                <ng-template ngbNavContent>
+                  <app-profile-family [membership]="membership"></app-profile-family>
+                </ng-template>
+              </li>
+            }
             <!-- Anniversaries -->
-            <li [ngbNavItem]="6">
-              <a ngbNavLink><i class="fa fa-birthday-cake"></i> 
-                <span>{{ 'Anniversaries' | translate }}</span>
-              </a>
-              <ng-template ngbNavContent>
-                <app-profile-anniversaries [membership]="membership"></app-profile-anniversaries>
-              </ng-template>
-            </li>
+            @if (isCategorySettingEnabled(categorySettingOption.ANNIVERSARY_INFO)) {
+              <li [ngbNavItem]="6">
+                <a ngbNavLink><i class="fa fa-birthday-cake"></i> 
+                  <span>{{ 'Anniversaries' | translate }}</span>
+                </a>
+                <ng-template ngbNavContent>
+                  <app-profile-anniversaries [membership]="membership"></app-profile-anniversaries>
+                </ng-template>
+              </li>
+            }
             <!-- Messages -->
             <li [ngbNavItem]="4">
               <a ngbNavLink><i class="fa fa-envelope"></i> 
