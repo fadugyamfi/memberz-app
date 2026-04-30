@@ -24,19 +24,56 @@ import { EventsService } from "../../../services/events.service";
       style="z-index: 1030;"
     >
       <div class="row">
-        <div class="col-10 offset-1 col-lg-8 offset-md-2 col-xl-6 offset-xl-3">
-          <div class="alert alert-primary p-3 dark rounded" role="alert">
+        <div class="col-10 offset-1 col-lg-8 offset-md-2 col-xl-7 offset-xl-3">
+          <div class="alert alert-dark p-2 dark rounded" role="alert">
             <div class="row d-flex align-items-center">
-              <span class="col-12 col-md-6 mb-2 mb-md-0">
-                <i class="fa fa-info-circle me-2"></i>
-                {{
-                  selectedMembers.length + " Profiles Selected For Bulk Actions"
-                    | translate
-                }}
+
+              <span class="col-12 col-md-3 mb-2 mb-md-0">
+                <section class="ms-3">
+                  <span class="badge bg-light text-dark me-2">{{ selectedMembers.length }}</span>
+                  
+                  {{ "Selected" | translate }}
+                </section>
               </span>
 
-              <span class="col-12 col-md-6 text-md-end">
-                <div
+              <span class="col-10 col-md-9 text-md-end">
+                <span>|</span>
+                <button
+                      class="btn px-3 text-light"
+                      (click)="showChangeCategoryModal()"
+                    >
+                      <i class="fa fa-fw fa-repeat"></i>
+                      {{ "Change Category" | translate }}
+                    </button>
+
+                    <button
+                      class="btn px-3 text-light"
+                      (click)="showAssignGroupsModal()"
+                    >
+                      <i class="fa fa-fw fa-users"></i>
+                      {{ "Assign Group(s)" | translate }}
+                    </button>
+
+                    <button
+                      class="btn px-3 text-light"
+                      (click)="deleteSelected()"
+                    >
+                      <i class="fa fa-fw fa-trash-o"></i>
+                      {{ "Delete" | translate }}
+                    </button>
+
+                    <span>|</span>
+
+                    <button
+                    class="btn ms-3 px-1"
+                    (click)="clearSelections()"
+                    [disabled]="selectedMembers.length === 0"
+                  >
+                    <i class="fa fa-fw fa-times text-white"></i>
+                  </button>
+
+
+                <!-- <div
                   ngbDropdown
                   class="d-inline-block m-r-15"
                   placement="top-left"
@@ -87,7 +124,7 @@ import { EventsService } from "../../../services/events.service";
                   >
                     <i class="fa fa-fw fa-times text-white"></i>
                   </button>
-                </div>
+                </div> -->
               </span>
             </div>
           </div>
