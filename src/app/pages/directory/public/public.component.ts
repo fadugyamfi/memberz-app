@@ -22,9 +22,9 @@ import { AvatarModule } from 'ngx-avatars';
 })
 export class PublicComponent implements OnInit {
 
-  public organisation: Organisation;
+  public organisation!: Organisation;
   public subscriptions: Subscription[] = [];
-  public memberships$: Observable<OrganisationMember[]>;
+  public memberships$!: Observable<OrganisationMember[]>;
 
   constructor(
     public organisationService: OrganisationService,
@@ -44,6 +44,12 @@ export class PublicComponent implements OnInit {
 
   loadOrganisation() {
     const slug = this.route.snapshot.paramMap.get('org_slug');
+
+    if( !slug ) {
+      this.router.navigate(['/']);
+      return;
+    }
+
     const sub = this.organisationService.getBySlug(slug).subscribe(organisation => {
       this.organisation = organisation;
       this.organisationService.setSelectedModel(this.organisation);

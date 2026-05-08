@@ -53,11 +53,11 @@ export class OrganisationService extends APIService<Organisation> {
 
   refreshActiveOrganisation() {
     const slug = this.getActiveOrganisation()?.slug;
-    this.getById(slug as string).subscribe((org: Organisation) => this.setActiveOrganisation(org));
+    this.getBySlug(slug as string).subscribe((org: Organisation) => this.setActiveOrganisation(org));
   }
 
   getBySlug(slug: string, params = {}): Observable<Organisation> {
-    const url = `/organisations/${slug}`;
+    const url = `/organisations/by-slug/${slug}`;
 
     return this.get(url, params).pipe(map((res: any) => new this.model(res['data'])));
   }

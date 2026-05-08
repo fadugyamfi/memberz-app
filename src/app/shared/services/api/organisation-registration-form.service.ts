@@ -21,8 +21,8 @@ export class OrganisationRegistrationFormService extends APIService<Organisation
   }
 
   getBySlugs(org_slug: string, slug: string, params = {}, headers = {}) {
-    const url = `/organisations/${org_slug}/organisation_registration_forms/${slug}`;
+    const url = `/organisations/by-slug/${org_slug}/organisation_registration_forms/${slug}`;
 
-    return this.get(url, params, headers).pipe(map(res => new this.model(res['data'])));
+    return this.get(url, params, headers).pipe(map((res: any) => new this.model(res['data'])));
   }
 }

@@ -18,9 +18,9 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class RegisterSuccessComponent implements OnInit, OnDestroy {
 
-  public organisation: Organisation;
-  public membership: OrganisationMember;
-  public registrationFormConfig: OrganisationRegistrationForm;
+  public organisation!: Organisation;
+  public membership!: OrganisationMember;
+  public registrationFormConfig!: OrganisationRegistrationForm;
   public subscriptions: Subscription[] = [];
   public tenantHeaders = {};
 
@@ -41,7 +41,7 @@ export class RegisterSuccessComponent implements OnInit, OnDestroy {
   }
 
   loadOrganisationAndThenFormBySlugs() {
-    const onOrganisationLoaded = (organisation) => {
+    const onOrganisationLoaded = (organisation: Organisation) => {
       this.organisation = organisation;
 
       this.tenantHeaders = {
@@ -57,7 +57,7 @@ export class RegisterSuccessComponent implements OnInit, OnDestroy {
       return onOrganisationLoaded(org);
     }
 
-    const orgSlug = this.route.snapshot.paramMap.get('org_slug');
+    const orgSlug = this.route.snapshot.paramMap.get('org_slug') as string;
 
     const sub = this.organisationService.getBySlug(orgSlug).subscribe({
       next: (organisation) => {
@@ -82,7 +82,7 @@ export class RegisterSuccessComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const slug = this.route.snapshot.paramMap.get('slug');
+    const slug = this.route.snapshot.paramMap.get('slug') as string;
 
     const sub2 = this.registrationFormService.getBySlugs(this.organisation.slug, slug, {}, this.tenantHeaders).subscribe(form => {
       this.registrationFormConfig = form;
@@ -102,9 +102,9 @@ export class RegisterSuccessComponent implements OnInit, OnDestroy {
     const membership_id = this.route.snapshot.paramMap.get('membership_id');
 
     const sub = this.membershipService
-      .get(`/organisations/${orgSlug}/organisation_members/${membership_id}`, {}, this.tenantHeaders)
+      .get(`/organisations/by-slug/${orgSlug}/organisation_members/${membership_id}`, {}, this.tenantHeaders)
       .subscribe({
-        next: (response) => this.membership = new OrganisationMember(response['data']),
+        next: (response: any) => this.membership = new OrganisationMember(response['data']),
         error: () => Swal.fire('Membership Not Found', 'Invalid registration link provided', 'error')
       });
 

@@ -89,7 +89,7 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
   }
 
   publicDirectory(orgSlug: string, options = {}, headers = {}) {
-    return this.get(`/organisations/${orgSlug}/organisation_members`, options, headers)
+    return this.get(`/organisations/by-slug/${orgSlug}/organisation_members`, options, headers)
       .pipe(map((response: any) => {
         return response['data'].map((result: any) => new OrganisationMember(result));
       }))

@@ -46,7 +46,7 @@ export class OrganisationControlComponent {
   ) { }
 
 
-  setValue(value) {
+  setValue(value: any) {
     this.value = value;
     this.onChange(this.value);
   }
@@ -82,7 +82,7 @@ export class OrganisationControlComponent {
         };
 
         return this.organisationService.get(`${this.organisationService.url}/list`, params).pipe(
-          map((res) => {
+          map((res: any) => {
             return res['data'].map((data: object) => new Organisation(data))
           }),
           tap(() => this.searchFailed = false),
@@ -95,7 +95,7 @@ export class OrganisationControlComponent {
       tap(() => this.searching = false)
     )
 
-  setSelectedOrganisation(data, input) {
+  setSelectedOrganisation(data: any, input: any) {
     this.inputEl = input;
     this.organisation.set(data.item);
     const organisation = this.organisation();
