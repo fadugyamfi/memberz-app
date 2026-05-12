@@ -1,0 +1,39 @@
+<section class="org-selector">
+  <div class="org-selector__search-wrap">
+    <i class="fa fa-search"></i>
+    <input
+      type="text"
+      class="form-control"
+      [formControl]="searchControl"
+      [placeholder]="'Search organisations on the platform...' | translate"
+    />
+  </div>
+
+  <div class="org-selector__results">
+    @if (loading) {
+      <div class="org-selector__empty">
+        <i class="fa fa-spin fa-circle-o-notch text-primary me-2"></i>
+        {{ 'Loading organisations...' | translate }}
+      </div>
+    } @else if (!organisations.length) {
+      <div class="org-selector__empty">{{ 'No organisations found' | translate }}</div>
+    } @else {
+      @for (organisation of organisations; track organisation.id) {
+        <button
+          type="button"
+          class="org-selector__item"
+          [class.org-selector__item--selected]="isSelected(organisation)"
+          (click)="selectOrganisation(organisation)"
+        >
+          <div class="org-selector__avatar">
+            <ngx-avatars [src]="organisation.logo" [name]="organisation.name" size="30"></ngx-avatars>
+          </div>
+          <div class="org-selector__info">
+            <p class="org-selector__name">{{ organisation.name }}</p>
+            <p class="org-selector__meta">{{ getOrganisationMeta(organisation) }}</p>
+          </div>
+        </button>
+      }
+    }
+  </div>
+</section>

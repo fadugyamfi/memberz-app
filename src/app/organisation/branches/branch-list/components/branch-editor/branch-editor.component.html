@@ -1,0 +1,230 @@
+<ng-template #editorModal let-modal>
+  <form (submit)="onSubmit($event)" class="branch-editor-modal" [formGroup]="editorForm">
+    <div class="modal-header branch-editor-modal__header">
+      <div>
+        <h5 class="modal-title" id="modal-basic-title">
+          @if (hasBranchId()) {
+            <i class="fa fa-building-o me-2 text-primary"></i>{{'Edit Branch' | translate}}
+          } @else {
+            <i class="fa fa-building-o me-2 text-primary"></i>{{'Add New Branch' | translate}}
+          }
+        </h5>
+        <p class="branch-editor-modal__subtitle">
+          @if (hasBranchId()) {
+            {{'Update branch details and manage contacts.' | translate}}
+          } @else {
+            {{'Connect an existing organisation as a branch, or create one from scratch.' | translate}}
+          }
+        </p>
+      </div>
+      <button type="button" class="btn-close" aria-label="Close" (click)="hideModal()"></button>
+    </div>
+
+    <div class="modal-body branch-editor-modal__body">
+
+      @if (!hasBranchId()) {
+        <!-- Create mode: org selector with mode toggle -->
+        <div class="branch-editor-modal__modes mb-4">
+          <button
+            type="button"
+            class="btn"
+            [class.branch-editor-modal__mode--active]="isConnecting()"
+            (click)="setModeToConnecting()"
+          >
+            <i class="fa fa-search me-2"></i>{{'Connect Existing' | translate}}
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.branch-editor-modal__mode--active]="isCreating()"
+            (click)="setModeToCreating()"
+          >
+            <i class="fa fa-magic me-2"></i>{{'Create New' | translate}}
+          </button>
+        </div>
+
+        @if (isCreating()) {
+          <div class="alert alert-info mt-3 mb-0">
+            {{'Create new branch organisation flow will be enabled in the next iteration.' | translate}}
+          </div>
+        }
+
+        @if (isConnecting()) {
+          <app-branch-organisation-selector
+            [selectedOrganisationId]="editorForm.value.branch_organisation_id"
+            (selected)="setSelectedBranch($event)"
+          ></app-branch-organisation-selector>
+        }
+      } @else {
+        <!-- Edit mode: editable branch name + location -->
+        <div class="row g-3 mb-1">
+          <div class="col-md-7">
+            <label class="form-label">{{'Branch Name' | translate}}</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="name"
+              [placeholder]="'e.g. Charismatic Baptist Church, Taifa' | translate"
+            />
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">{{'Location' | translate}}</label>
+            <input
+              type="text"
+              class="form-control"
+              formControlName="location"
+              [placeholder]="'e.g. Accra, Greater Accra' | translate"
+            />
+          </div>
+        </div>
+      }
+
+      @if (hasBranchId() || isConnecting()) {
+        <div class="branch-editor-modal__divider"></div>
+
+        <!-- Unlimited contacts section -->
+        <div class="branch-editor-contacts">
+          <div class="branch-editor-contacts__header">
+            <div>
+              <h6 class="branch-editor-contacts__title">{{'Branch Contacts' | translate}}</h6>
+              <p class="branch-editor-contacts__subtitle">
+                {{'Add as many contacts as needed. Mark one as the primary contact.' | translate}}
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm" (click)="addContact()">
+              <i class="fa fa-plus me-1"></i>{{'Add Contact' | translate}}
+            </button>
+          </div>
+
+          <div class="branch-editor-contacts__list" formArrayName="contacts">
+            @for (contact of contactsArray.controls; track $index; let i = $index) {
+              <div class="branch-editor-contact-card" [formGroupName]="i">
+
+                <div class="branch-editor-contact-card__header">
+                  <div class="branch-editor-contact-card__avatar">?</div>
+                  <span class="branch-editor-contact-card__label">{{ 'Contact' | translate }} #{{ i + 1 }}</span>
+                  <div class="branch-editor-contact-card__header-actions">
+                    <button
+                      type="button"
+                      class="branch-editor-contact-card__primary-btn"
+                      [class.branch-editor-contact-card__primary-btn--active]="isPrimaryContact(i)"
+                      (click)="setPrimaryContact(i)"
+                    >
+                      <i class="fa fa-star me-1"></i>{{ 'Primary' | translate }}
+                    </button>
+                    @if (contactsArray.length > 1) {
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-link text-danger p-0 ms-2"
+                        (click)="removeContact(i)"
+                      >
+                        <i class="fa fa-times"></i>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="branch-editor-contact-card__picker-row">
+                  @if (contactSelections[i]?.selecting) {
+                    <section class="d-flex flex-grow-1 align-items-center">
+                      <app-member-control
+                        [membership]="contactSelections[i].membership"
+                        (selected)="setMemberForContact(i, $event)"
+                        class="flex-grow-1"
+                      ></app-member-control>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary btn-sm ms-2"
+                        (click)="clearMemberForContact(i)"
+                        [disabled]="!isMemberSetForContact(i)"
+                      >
+                        {{ 'Clear' | translate }}
+                      </button>
+                    </section>
+                  }
+                  <section class="branch-editor-contact-card__picker-toggle">
+                    <button
+                      type="button"
+                      class="btn btn-link btn-sm text-decoration-none p-0"
+                      (click)="toggleMemberSelector(i)"
+                    >
+                      <i class="fa fa-user me-1"></i>
+                      {{ (contactSelections[i]?.selecting ? 'Cancel' : 'Select Profile') | translate }}
+                    </button>
+                  </section>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">{{'Full Name' | translate}}</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="name"
+                      placeholder="John Doe"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{'Role / Designation' | translate}}</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      formControlName="role"
+                      placeholder="Senior Pastor"
+                    />
+                  </div>
+                  <div class="col-md-6 d-flex flex-column">
+                    <label class="form-label">{{'Phone' | translate}}</label>
+                    <ngx-intl-tel-input
+                      [preferredCountries]="preferredCountries"
+                      [enableAutoCountrySelect]="true"
+                      [enablePlaceholder]="true"
+                      [searchCountryFlag]="true"
+                      [searchCountryField]="[SearchCountryField.Iso2, SearchCountryField.Name]"
+                      [selectFirstCountry]="true"
+                      [selectedCountryISO]="CountryISO.Ghana"
+                      [maxLength]="15"
+                      [phoneValidation]="false"
+                      [separateDialCode]="separateDialCode"
+                      [numberFormat]="PhoneNumberFormat.National"
+                      [attr.name]="'phone_' + i"
+                      formControlName="phone"
+                    ></ngx-intl-tel-input>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">{{'Email' | translate}}</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      formControlName="email"
+                      placeholder="name@example.com"
+                    />
+                  </div>
+                </div>
+
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+    </div>
+
+    <div class="modal-footer branch-editor-modal__footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="hideModal()">
+        {{'Cancel' | translate}}
+      </button>
+
+      <button type="submit" class="btn btn-primary" [disabled]="branchService.requesting">
+        @if (branchService?.requesting) {
+          <i class="fa fa-spin fa-circle-o-notch m-r-5"></i>
+        }
+        @if (hasBranchId()) {
+          {{'Save Changes' | translate}}
+        } @else {
+          {{'Add Branch' | translate}}
+        }
+      </button>
+    </div>
+  </form>
+</ng-template>

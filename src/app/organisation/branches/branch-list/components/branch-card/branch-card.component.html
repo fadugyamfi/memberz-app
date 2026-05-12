@@ -1,0 +1,94 @@
+<article class="branch-card">
+  <section class="branch-card__header">
+    <div class="branch-card__heading">
+      <div class="branch-card__identity">
+        <div class="branch-card__logo">
+          <ngx-avatars [src]="getBranchLogo()" [name]="getBranchName()" class="img-30"></ngx-avatars>
+        </div>
+        <div class="branch-card__meta">
+          <p class="branch-card__index">#{{ rowNumber }}</p>
+          <h5 class="branch-card__title">{{ getBranchName() }}</h5>
+          @if (getBranchLocation(); as branchLocation) {
+            <p class="branch-card__location"><i class="fa fa-map-marker"></i> {{ branchLocation }}</p>
+          }
+          @if (getBranchPhone(); as branchPhone) {
+            <a class="branch-card__phone" href="tel:{{ branchPhone }}">
+              <i class="fa fa-phone"></i> {{ branchPhone }}
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="branch-card__actions" ngbDropdown placement="bottom-end">
+      <button
+        class="btn btn-sm branch-card__menu-btn"
+        type="button"
+        ngbDropdownToggle
+        [attr.aria-label]="'Branch actions' | translate"
+      >
+        <i class="fa fa-ellipsis-v"></i>
+      </button>
+      <div class="dropdown-menu" ngbDropdownMenu>
+        <button type="button" ngbDropdownItem (click)="onEdit()">
+          <i class="fa fa-pencil me-2"></i> {{ 'Edit Branch' | translate }}
+        </button>
+        <button type="button" ngbDropdownItem class="text-danger" (click)="onDelete()">
+          <i class="fa fa-trash me-2"></i> {{ 'Delete' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="branch-card__stats">
+    <div class="stat-pill stat-pill--metric">
+      <span class="stat-pill__label">{{'Members' | translate}}</span>
+      <strong>{{ getMembershipCount() | number:'1.0-0' }}</strong>
+    </div>
+    <div class="stat-pill stat-pill--metric">
+      <span class="stat-pill__label">{{'Upcoming Events' | translate}}</span>
+      <strong>{{ getUpcomingEventsCount() | number:'1.0-0' }}</strong>
+    </div>
+
+    <div class="branch-card__contributions">
+      <p class="stat-pill__label m-0">{{'Contributions YTD' | translate}}</p>
+      @if (getContributions().length) {
+        <div class="contribution-list">
+          @for (contribution of getContributions(); track $index) {
+            <span class="contribution-item">
+              {{ contribution.currency_code }} {{ contribution.total | number:'1.2-2' }}
+            </span>
+          }
+        </div>
+      } @else {
+        <span class="contribution-item contribution-item--empty">{{'No contributions yet' | translate}}</span>
+      }
+    </div>
+  </section>
+
+  <section class="branch-card__contacts">
+    @if (getContacts(); as contacts) {
+      <div class="branch-card__contacts-header">
+        <p class="branch-card__contacts-title">{{'Contacts' | translate}}</p>
+        <span class="branch-card__contacts-badge">{{ contacts.length }}</span>
+      </div>
+
+      <div class="branch-card__contacts-list">
+        @if (contacts.length) {
+          @for (contact of contacts; track getContactTrackId(contact, $index)) {
+            <div class="branch-card__contact-item">
+              <app-branch-contact
+                [label]="getContactLabel(contact)"
+                [contact]="contact"
+                [emptyText]="'No contact assigned'"
+              ></app-branch-contact>
+            </div>
+          }
+        } @else {
+          <p class="branch-card__contacts-empty">{{'No contacts assigned' | translate}}</p>
+        }
+      </div>
+    }
+  </section>
+
+  
+</article>

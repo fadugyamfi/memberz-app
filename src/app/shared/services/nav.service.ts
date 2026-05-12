@@ -167,20 +167,17 @@ export class NavService {
           { path: '/organisation/events/birthday', title: 'Birthdays', type: 'link', permission: 'events:birthdays:view' },
         ]
       },
-      // {
-      //   title: 'Branches',
-      //   icon: 'calendar',
-      //   type: 'sub',
-      //   active: false,
-      //   bookmark: true,
-      //   path: '/organisation/branches',
-      //   children: [
-      //     { path: '/organisation/branches', title: 'Branch List', type: 'link' },
-      //     // { path: '/organisation/branches/add', title: 'Add Branch', type: 'link', permission: 'events:manage:add' },
-      //     // { path: '/organisation/events/calendar', title: 'Calendar', type: 'link', permission: 'events:calendar:view' },
-      //     // { path: '/organisation/events/birthday', title: 'Birthdays', type: 'link', permission: 'events:birthdays:view' },
-      //   ]
-      // },
+      {
+        title: 'Branches',
+        icon: 'map-pin',
+        type: 'sub',
+        active: false,
+        bookmark: true,
+        path: '/organisation/branches',
+        children: [
+          { path: '/organisation/branches', title: 'Manage', type: 'link' },
+        ]
+      },
       {
         title: 'Finance',
         icon: 'credit-card',

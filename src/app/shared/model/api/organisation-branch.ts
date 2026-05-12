@@ -2,18 +2,22 @@
 import { AppModel } from './app.model';
 import { Member } from './member';
 import { Organisation } from './organisation';
+import { OrganisationBranchContact } from './organisation-branch-contact';
 import { Tag } from './tag';
 
 export class OrganisationBranch extends AppModel {
 
   public organisation_id!: number;
-  public organisation_branch_id!: number;
+  public branch_organisation_id!: number;
+  public name!: string;
+  public location!: string;
   public member_id!: number;
   public _organisation!: Organisation | null;
-  public _organisation_branch!: Organisation | null;
+  public _branch_organisation!: Organisation | null;
   public _primary_contact!: Member | null;
   public _secondary_contact!: Member | null;
   public _tags!: Tag[] | null;
+  public _contacts?: OrganisationBranchContact[];
 
   constructor(data: object) {
     super(data);
@@ -27,12 +31,12 @@ export class OrganisationBranch extends AppModel {
     this._organisation = value ? new Organisation(value) : null;
   }
 
-  public get organisation_branch(): Organisation | null {
-    return this._organisation_branch;
+  public get branch_organisation(): Organisation | null {
+    return this._branch_organisation;
   }
 
-  public set organisation_branch(value: any) {
-    this._organisation_branch = value ? new Organisation(value) : null;
+  public set branch_organisation(value: any) {
+    this._branch_organisation = value ? new Organisation(value) : null;
   }
 
   public get primary_contact(): Member | null {
@@ -57,5 +61,13 @@ export class OrganisationBranch extends AppModel {
 
   public set tags(value: Array<object> | null) {
     this._tags = Array.isArray(value) ? value.map(v => new Tag(v)) : null;
+  }
+
+  public get contacts(): OrganisationBranchContact[] {
+    return this._contacts || [];
+  }
+
+  public set contacts(value: Array<object> | null) {
+    this._contacts = Array.isArray(value) ? value.map(v => new OrganisationBranchContact(v)) : [];
   }
 }

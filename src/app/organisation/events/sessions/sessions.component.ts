@@ -24,12 +24,12 @@ export class SessionsComponent implements OnInit, OnDestroy {
 
   readonly editorModal = viewChild<any>('sessionsModal');
 
-  public modal: NgbModalRef;
+  public modal!: NgbModalRef;
   private subscriptions: Subscription[] = [];
 
-  private _event: OrganisationEvent;
+  private _event!: OrganisationEvent;
   public showEditor = false;
-  public editorForm: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
 
   constructor(
     public eventService: OrganisationEventService,
@@ -131,7 +131,7 @@ export class SessionsComponent implements OnInit, OnDestroy {
     this.subscriptions.push(sub);
   }
 
-  onSubmit(e) {
+  onSubmit(e: Event) {
     e.preventDefault();
 
     const sessionData = this.editorForm.value;

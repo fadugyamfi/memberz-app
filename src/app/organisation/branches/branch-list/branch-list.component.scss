@@ -1,1 +1,41 @@
+.branch-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem;
+    padding: 1rem;
+}
+
+.branch-actions {
+	.input-group {
+		margin: 0;
+	}
+
+	.form-control-sm {
+		font-size: 0.875rem;
+		padding: 0.375rem 0.75rem;
+		height: 31px;
+	}
+
+	.btn-sm {
+		height: 31px;
+		padding: 0.375rem 0.75rem;
+		font-size: 0.875rem;
+	}
+}
+
+@media (max-width: 1199.98px) {
+	.branch-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 767.98px) {
+	.branch-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.branch-actions .col-md-9 {
+		margin-top: 0.5rem;
+	}
+}
 

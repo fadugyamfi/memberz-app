@@ -47,14 +47,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.setupEvents();
     const activeOrganisation = this.organisationService.getActiveOrganisation();
-    if ( activeOrganisation ) {
-      try {
-        this.loadOrganisation(activeOrganisation);
-      } catch (error) {
-        console.error('Error loading active organisation', error);
-        this.fetchUserOrganisations();
-      }
+    
+    // Only auto-load organisation if user is authenticated
+    if (activeOrganisation && this.authService.userData?.id) {
+      this.loadOrganisation(activeOrganisation);
     } else {
+      // Fall back to fetching user organisations
       this.fetchUserOrganisations();
     }
   }
@@ -123,25 +121,23 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   loadOrganisation(org: Organisation): void {
-    Swal.fire(`Switching To ${org.name}`, '', 'info');
-    Swal.showLoading();
-
-    this.events.trigger('switching_organisation');
+    // Ensure user is authenticated and loaded
     const user = this.authService.userData;
-
-    if( !user ) {
+    if (!user || !user.id) {
       Swal.fire(
         this.translate.instant('Invalid Access'),
-        this.translate.instant('No authenticated user found to access this organisation\'s data'),
+        this.translate.instant('Authentication required. Please log in again.'),
         'error'
       ).then(() => {
         this.authService.clearAndRedirect();
       });
-
-      Swal.hideLoading();
       return;
     }
-    
+
+    Swal.fire(`Switching To ${org.name}`, '', 'info');
+    Swal.showLoading();
+    this.events.trigger('switching_organisation');
+
     this.orgAccountService.fetchAdminAccount(org.id, user.id).subscribe({
       next: () => {
         this.organisationService.setActiveOrganisation(org);
@@ -151,18 +147,22 @@ export class HomeComponent implements OnInit, OnDestroy {
         });
       },
       error: (err) => {
-        console.log(err);
         console.error('Error fetching admin account for organisation', err);
+        
+        // Clear stale cached organisation if auth fails
+        this.organisationService.clearActiveOrganisation();
+        
         Swal.fire(
           this.translate.instant('Invalid Access'),
           this.translate.instant('Could not retrieve a valid account to access this organisation\'s data'),
           'error'
-        );
+        ).then(() => {
+          // Redirect to organisations list instead of staying stuck
+          this.fetchUserOrganisations();
+        });
         Swal.hideLoading();
-
-        throw err;
       }
-    })
+    });
   }
 
   deleteOrganisation(organisation: Organisation) {

@@ -1,0 +1,29 @@
+<div class="contact-block">
+  <p class="contact-block__label">{{ label | translate }}</p>
+
+  @if (contact) {
+    <div class="contact-row">
+      <app-profile-image
+        [name]="getContactName()"
+        [profileImageUrl]="$any(contact)?.photo?.thumbnail"
+        [size]="36"
+        [thumbnail]="true"
+        class="me-2"
+      ></app-profile-image>
+      <div class="contact-meta">
+        <p class="contact-meta__name">{{ getContactName() }}</p>
+        @if (getContactRole(); as role) {
+          <p class="contact-meta__role">{{ role }}</p>
+        }
+        @if (getContactPhone(); as phone) {
+          <a href="tel:{{ phone }}" class="contact-meta__detail"><i class="fa fa-phone"></i> {{ phone }}</a>
+        }
+        @if (getContactEmail(); as email) {
+          <a href="mailto:{{ email }}" class="contact-meta__detail"><i class="fa fa-envelope"></i> {{ email }}</a>
+        }
+      </div>
+    </div>
+  } @else {
+    <p class="contact-block__empty">{{ emptyText | translate }}</p>
+  }
+</div>
