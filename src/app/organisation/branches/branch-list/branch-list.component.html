@@ -1,18 +1,18 @@
 <div class="card">
   <div class="card-header">
     <div class="branch-actions row g-2 align-items-center">
-      <div class="col-md-6 col-sm-12">
+      <div class="col-lg-4 col-sm-12">
         <button class="btn btn-primary btn-sm m-r-10" (click)="showEditorModal()">
           <i class="fa fa-plus"></i> {{'Add Branch' | translate}}
         </button>
       </div>
 
-      <div class="col-md-6 col-sm-12">
+      <div class="col-lg-8 col-sm-12 d-flex align-items-center justify-content-lg-end">
         <div class="input-group">
           <input 
             type="text" 
             class="form-control form-control-sm" 
-            placeholder="{{'Search by branch name...' | translate}}"
+            placeholder="{{'Search by branch name, location or contact...' | translate}}"
             [formControl]="searchTerm"
           />
           @if (searchTerm.value) {
@@ -20,6 +20,55 @@
               <i class="fa fa-times"></i>
             </button>
           }
+        </div>
+
+        <div class="branch-controls d-flex align-items-center ms-3">
+          <div class="branch-controls__sort">
+            <select
+              class="form-select form-select-sm"
+              [ngModel]="sortBy"
+              (ngModelChange)="setSortBy($event)"
+              aria-label="Sort branches"
+            >
+              <option value="name">{{ 'Sort by Name' | translate }}</option>
+              <option value="members">{{ 'Sort by Total Members' | translate }}</option>
+              <option value="contributions">{{ 'Sort by Contributions YTD' | translate }}</option>
+            </select>
+          </div>
+
+          <div class="btn-group" role="group" aria-label="Branch view toggle">
+            <button
+              class="btn btn-sm btn-outline-primary"
+              [class.active]="viewMode === 'grid'"
+              (click)="setViewMode('grid')"
+              type="button"
+            >
+              <i class="fa fa-th-large"></i>
+            </button>
+            <button
+              class="btn btn-sm btn-outline-primary"
+              [class.active]="viewMode === 'table'"
+              (click)="setViewMode('table')"
+              type="button"
+            >
+              <i class="fa fa-list"></i>
+            </button>
+          </div>
+
+          <div ngbDropdown placement="bottom-end" class="d-inline-block">
+            <button class="btn btn-outline-primary btn-sm" type="button" ngbDropdownToggle>
+              <i class="fa fa-download"></i>
+              <span class="ms-1">{{ 'Export' | translate }}</span>
+            </button>
+            <div class="dropdown-menu" ngbDropdownMenu>
+              <button class="dropdown-item" type="button" (click)="exportAsCsv()">
+                {{ 'Export as CSV' | translate }}
+              </button>
+              <button class="dropdown-item" type="button" (click)="exportAsExcel()">
+                {{ 'Export as Excel' | translate }}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -29,17 +78,21 @@
 
   @if (branchService.fetching) {
     <app-loading-rotate-dashed></app-loading-rotate-dashed>
-  } @else if (filteredBranches.length) {
-      <div class="branch-grid">
-        @for (orgBranch of filteredBranches; track $index; let row = $index) {
-          <app-branch-card
-            [orgBranch]="orgBranch"
-            [rowNumber]="row + branchService?.pagingMeta?.from"
-            (edit)="showEditorModal($event)"
-            (delete)="deleteBranch($event)"
-          ></app-branch-card>
-        }
-      </div>
+  } @else if (displayedBranches.length) {
+      @if (viewMode === 'grid') {
+        <app-branch-grid-view
+          [branches]="displayedBranches"
+          [rowOffset]="rowOffset"
+          (edit)="showEditorModal($event)"
+          (delete)="deleteBranch($event)"
+        ></app-branch-grid-view>
+      } @else {
+        <app-branch-table-view
+          [branches]="displayedBranches"
+          (edit)="showEditorModal($event)"
+          (delete)="deleteBranch($event)"
+        ></app-branch-table-view>
+      }
   } @else {
     <div class="m-t-30 m-b-30 text-center">
       <img src="/assets/images/icons/circle-document.svg" height="180" class="m-b-30" />

@@ -43,17 +43,34 @@
           </button>
         </div>
 
-        @if (isCreating()) {
-          <div class="alert alert-info mt-3 mb-0">
-            {{'Create new branch organisation flow will be enabled in the next iteration.' | translate}}
-          </div>
-        }
-
         @if (isConnecting()) {
           <app-branch-organisation-selector
             [selectedOrganisationId]="editorForm.value.branch_organisation_id"
             (selected)="setSelectedBranch($event)"
           ></app-branch-organisation-selector>
+        }
+
+        @if (isCreating()) {
+          <div class="row g-3 mb-1">
+            <div class="col-md-7">
+              <label class="form-label">{{'Organisation Name' | translate}}</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="name"
+                [placeholder]="'e.g. CBC Tema Branch' | translate"
+              />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">{{'Location' | translate}}</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="location"
+                [placeholder]="'City, Region' | translate"
+              />
+            </div>
+          </div>
         }
       } @else {
         <!-- Edit mode: editable branch name + location -->
@@ -79,7 +96,7 @@
         </div>
       }
 
-      @if (hasBranchId() || isConnecting()) {
+      @if (hasBranchId() || isConnecting() || isCreating()) {
         <div class="branch-editor-modal__divider"></div>
 
         <!-- Unlimited contacts section -->
@@ -97,7 +114,7 @@
           </div>
 
           <div class="branch-editor-contacts__list" formArrayName="contacts">
-            @for (contact of contactsArray.controls; track $index; let i = $index) {
+            @for (contact of contactsArray.controls; track contact; let i = $index) {
               <div class="branch-editor-contact-card" [formGroupName]="i">
 
                 <div class="branch-editor-contact-card__header">

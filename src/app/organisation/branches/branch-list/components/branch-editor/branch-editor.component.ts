@@ -213,6 +213,10 @@ export class BranchEditorComponent {
 
   setModeToCreating() {
     this.mode = 'creating';
+    this.branchOrganisation = undefined;
+    this.editorForm.patchValue({
+      branch_organisation_id: null,
+    });
   }
 
   isConnecting() {
@@ -234,6 +238,22 @@ export class BranchEditorComponent {
         name: organisation.name,
         location: this.resolveBranchLocation(organisation),
     });
+
+    // Clear contacts atomically so row components fully rebind to new controls.
+    this.contactsArray.clear();
+    this.contactSelections = [];
+
+    // If no contacts have been added yet, initialize with a primary contact from the organisation's owner
+    const ownerMembership = this.resolveOwnerMembership(organisation);
+    if (ownerMembership) {
+      this.addContact(this.contactFromSource(ownerMembership, true));
+      const ownerContactIndex = this.contactsArray.length - 1;
+      if (ownerContactIndex >= 0) {
+        this.contactSelections[ownerContactIndex].membership = ownerMembership;
+      }
+    } else {
+      this.addContact();
+    }
   }
 
   onSubmit(_event: Event) {
@@ -242,7 +262,7 @@ export class BranchEditorComponent {
 
     const isEdit = this.hasBranchId();
 
-    if (!isEdit && !this.editorForm.value.branch_organisation_id) {
+    if (!isEdit && this.isConnecting() && !this.editorForm.value.branch_organisation_id) {
       return;
     }
 
@@ -255,7 +275,7 @@ export class BranchEditorComponent {
     const payload: any = {
       id: formValue.id,
       organisation_id: formValue.organisation_id,
-      branch_organisation_id: formValue.branch_organisation_id,
+      branch_organisation_id: this.isCreating() && !isEdit ? null : formValue.branch_organisation_id,
       name: formValue.name,
       location: formValue.location,
       contacts,
@@ -286,13 +306,28 @@ export class BranchEditorComponent {
     return [city, region].filter(Boolean).join(', ');
   }
 
+  private resolveOwnerMembership(organisation: any): OrganisationMember | null {
+    const owner = organisation?.membership
+      || organisation?.owner_membership
+      || organisation?.default_owner_membership
+      || organisation?.owner?.membership
+      || null;
+
+    if (!owner) {
+      return null;
+    }
+
+    return owner instanceof OrganisationMember ? owner : new OrganisationMember(owner);
+  }
+
   private contactFromSource(source: any, isPrimary: boolean): any {
+    const member = source?.member || null;
     return {
-      member_id: source?.id || source?.member_id || null,
-      name: this.resolveContactName(source),
-      role: source?.occupation || '',
-      phone: source?.mobile_number || source?.phone || '',
-      email: source?.email || '',
+      member_id: source?.member_id || member?.id || null,
+      name: this.resolveContactName(source) || this.resolveContactName(member),
+      role: source?.occupation || member?.occupation || '',
+      phone: source?.mobile_number || source?.phone || member?.mobile_number || member?.phone || '',
+      email: source?.email || member?.email || '',
       is_primary: isPrimary,
     };
   }

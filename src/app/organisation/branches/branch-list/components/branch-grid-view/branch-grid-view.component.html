@@ -1,0 +1,10 @@
+<div class="branch-grid">
+  @for (orgBranch of branches; track $index; let row = $index) {
+    <app-branch-card
+      [orgBranch]="orgBranch"
+      [rowNumber]="row + rowOffset"
+      (edit)="onEdit($event)"
+      (delete)="onDelete($event)"
+    ></app-branch-card>
+  }
+</div>

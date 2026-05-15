@@ -1,0 +1,57 @@
+<div class="branch-table-wrapper table-responsive">
+  <table class="table table-hover align-middle branch-table mb-0">
+    <thead>
+      <tr>
+        <th colspan="2">{{ 'Branch Name' | translate }}</th>
+        <th>{{ 'Location' | translate }}</th>
+        <th>{{ 'Primary Contact' | translate }}</th>
+        <th class="text-end">{{ 'Members' | translate }}</th>
+        <th class="text-end">{{ 'Events' | translate }}</th>
+        <th class="text-end">{{ 'Contributions YTD' | translate }}</th>
+        <th class="text-end">{{ 'Actions' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (orgBranch of branches; track $index) {
+        <tr>
+          <!-- row numbers -->
+          <td class="text-end">{{ branchService.pagingMeta.from + $index }}.</td>
+          <td class="fw-semibold">{{ getBranchName(orgBranch) }}</td>
+          <td>{{ getLocation(orgBranch) }}</td>
+          <td>
+            <div class="contact-cell">
+              <p class="contact-cell__name mb-0">{{ getPrimaryContactName(orgBranch) }}</p>
+              <small class="contact-cell__role">
+                {{ getPrimaryContactRole(orgBranch) }} 
+                @if( getPrimaryContactPhone(orgBranch) !== 'N/A') {
+                  | 
+                  <a href="tel:{{ getPrimaryContactPhone(orgBranch) }}">
+                    {{ getPrimaryContactPhone(orgBranch) }}
+                  </a>
+                }
+              </small>
+            </div>
+          </td>
+          <td class="text-end">{{ getMembershipCount(orgBranch) | number:'1.0-0' }}</td>
+          <td class="text-end">{{ getUpcomingEventsCount(orgBranch) | number:'1.0-0' }}</td>
+          <td class="text-end">{{ getContributionsLabel(orgBranch) }}</td>
+          <td class="text-end">
+            <div ngbDropdown placement="bottom-end" class="d-inline-block">
+              <button class="btn btn-sm btn-outline-secondary" type="button" ngbDropdownToggle>
+                <i class="fa fa-ellipsis-v"></i>
+              </button>
+              <div class="dropdown-menu" ngbDropdownMenu>
+                <button type="button" ngbDropdownItem (click)="onEdit(orgBranch)">
+                  <i class="fa fa-pencil me-2"></i> {{ 'Edit Branch' | translate }}
+                </button>
+                <button type="button" ngbDropdownItem class="text-danger" (click)="onDelete(orgBranch)">
+                  <i class="fa fa-trash me-2"></i> {{ 'Delete Branch' | translate }}
+                </button>
+              </div>
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,27 @@
+.branch-table {
+  min-width: 960px;
+
+  th {
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #5f6b7a;
+    white-space: nowrap;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+}
+
+.contact-cell {
+  min-width: 180px;
+}
+
+.contact-cell__name {
+  font-weight: 600;
+}
+
+.contact-cell__role {
+  color: #7a8594;
+}
