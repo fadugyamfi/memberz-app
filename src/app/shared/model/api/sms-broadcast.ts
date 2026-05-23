@@ -73,4 +73,8 @@ export class SmsBroadcast extends AppModel {
       ? this.sendAttempt.reason
       : '';
   }
+
+  get sendAttemptCount(): number {
+    return this.sendAttempt?.attempts || 0;
+  }
 }

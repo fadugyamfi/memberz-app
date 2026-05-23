@@ -60,9 +60,12 @@
               @if (broadcast.sent) {
                 <div class="badge badge-success">{{ 'Sent' | translate }}</div>
               }
-              <!-- <span *ngIf="broadcast.sent">
-              {{ 'to' | translate }} {{ broadcast.sent_count }} of {{ broadcast.total_contacts }} {{ 'Contacts' | translate }}
-            </span> -->
+              
+              @if (broadcast.sendAttemptCount > 0) {
+                <div class="text-muted small m-t-5">
+                  {{ broadcast.sendAttemptCount }} {{ 'Attempt(s)' | translate }}
+                </div>
+              }
           </td>
           <td [noWrap]="true" class="text-center">
             <button
