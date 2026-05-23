@@ -17,7 +17,7 @@ import { ViewProfileDirective } from '../../../../shared/directives/view-profile
 })
 export class BroadcastHistoryViewComponent implements OnInit, OnDestroy {
 
-  public broadcasts: SmsBroadcast[];
+  public broadcasts: SmsBroadcast[] = [];
   readonly newBroadcast = output();
   readonly editBroadcast = output<SmsBroadcast>();
 

@@ -1,4 +1,4 @@
-import { AfterContentChecked, AfterViewInit, Component, ElementRef, OnDestroy, OnInit, output, viewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, output, viewChild } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
@@ -29,9 +29,9 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   readonly messageField = viewChild('messageField');
   readonly composerModal = viewChild<any>('composerModal');
 
-  public broadcastForm: UntypedFormGroup;
-  public broadcastLists: SmsBroadcastList[];
-  public broadcast: SmsBroadcast;
+  public broadcastForm!: UntypedFormGroup;
+  public broadcastLists: SmsBroadcastList[] = [];
+  public broadcast!: SmsBroadcast;
   public subscriptions: Subscription[] = [];
 
   private messageCharLimit = 160;
@@ -39,8 +39,11 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   public maxSmsChars = 480;
   public charsEntered = 0;
   public selectedList?: SmsBroadcastList;
-  public modalRef: NgbModalRef;
+  public modalRef!: NgbModalRef;
   public saveBtnText = "Send Broadcast";
+
+  private isEditMode = false;
+  private formChangesSubscription?: Subscription;
 
   constructor(
     public organisationService: OrganisationService,
@@ -62,36 +65,45 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.formChangesSubscription?.unsubscribe();
     this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 
-  setupBroadcastForm() {
-    const organisation = this.organisationService.getActiveOrganisation();
+  setupBroadcastForm(values: Partial<SmsBroadcast> = {}) {
     const smsAccount = this.smsAccountService.getOrganisationAccount();
+
+    this.formChangesSubscription?.unsubscribe();
 
     this.broadcastForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
       module_sms_account_id: new UntypedFormControl(smsAccount.id, Validators.required),
-      module_sms_broadcast_list_id: new UntypedFormControl(''),
-      organisation_member_category_id: new UntypedFormControl(''),
+      module_sms_broadcast_list_id: new UntypedFormControl(null),
+      organisation_member_category_id: new UntypedFormControl(null),
       message: new UntypedFormControl('', Validators.required),
       send_at_date: new UntypedFormControl('', [Validators.required]),
       send_at_time: new UntypedFormControl('', [Validators.required]),
       send_at: new UntypedFormControl(),
     });
 
-    this.broadcastForm.valueChanges.subscribe(values => {
-      const message = this.smsTagService.processMessageTags(values.message);
-      this.previews = this.chunkMessageStrings(message, this.messageCharLimit);
-      this.charsEntered  = values.message.length;
+    this.broadcastForm.patchValue(values, { emitEvent: false });
 
-      if( values.module_sms_broadcast_list_id ) {
-        this.selectedList = this.broadcastListService.getItem(values.module_sms_broadcast_list_id);
+    this.formChangesSubscription = this.broadcastForm.valueChanges.subscribe((formValues) => {
+      const rawMessage = formValues.message || '';
+      const message = this.smsTagService.processMessageTags(rawMessage);
+      this.previews = this.chunkMessageStrings(message, this.messageCharLimit);
+      this.charsEntered  = rawMessage.length;
+
+      if( formValues.module_sms_broadcast_list_id ) {
+        this.selectedList = this.broadcastListService.getItem(formValues.module_sms_broadcast_list_id);
+      } else {
+        this.selectedList = undefined;
       }
     });
+
+    this.broadcastForm.updateValueAndValidity({ emitEvent: true });
   }
 
-  private chunkMessageStrings(str, size) {
+  private chunkMessageStrings(str: string, size: number): string[] {
     const numChunks = Math.ceil(str.length / size)
     const chunks = new Array(numChunks)
 
@@ -138,13 +150,17 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   }
 
   cancelCompose() {
+    this.isEditMode = false;
     this.cancel.emit();
-    this.modalRef.close();
+    this.modalRef?.close();
   }
 
   show() {
-    this.setupBroadcastForm();
-    this.saveBtnText = "Send Broadcast";
+    if (!this.isEditMode) {
+      this.saveBtnText = "Send Broadcast";
+      this.setupBroadcastForm();
+    }
+
     this.modalRef = this.modalService.open(this.composerModal(), { size: 'xl'});
   }
 
@@ -195,15 +211,20 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
     this.broadcast = broadcast;
 
     if( broadcast ) {
+      this.isEditMode = true;
       this.saveBtnText = "Save Changes";
-      this.setupBroadcastForm();
+      const sendAtValue = broadcast.send_at || [broadcast.send_at_date, broadcast.send_at_time].filter(Boolean).join(' ');
+      const sendAt = moment(sendAtValue);
 
       const values = Object.assign({}, broadcast, {
-        send_at_date: moment(broadcast.send_at).format('YYYY-MM-DD'),
-        send_at_time: moment(broadcast.send_at).format('HH:mm')
+        module_sms_broadcast_list_id: broadcast.module_sms_broadcast_list_id || null,
+        organisation_member_category_id: broadcast.organisation_member_category_id || null,
+        message: (broadcast as any).message || '',
+        send_at_date: sendAt.isValid() ? sendAt.format('YYYY-MM-DD') : (broadcast.send_at_date || ''),
+        send_at_time: sendAt.isValid() ? sendAt.format('HH:mm') : (broadcast.send_at_time || '')
       });
 
-      this.broadcastForm.patchValue(values);
+      this.setupBroadcastForm(values);
     }
   }
 

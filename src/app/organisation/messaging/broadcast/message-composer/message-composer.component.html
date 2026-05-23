@@ -2,7 +2,7 @@
   <div class="modal-header">
     <h6 class="m-b-0"><i class="fa fa-pencil"></i> {{'Compose New Message' | translate}}</h6>
 
-    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+    <button type="button" class="btn-close" aria-label="Close" (click)="cancelCompose()">
 
     </button>
   </div>
@@ -14,9 +14,9 @@
         <label class="col-xl-3 fw-bold">{{'Broadcast List' | translate}}</label>
         <div class="col-xl-4">
           <select class="form-select" formControlName="module_sms_broadcast_list_id">
-            <option value="">{{'Select Broadcast List' | translate}}</option>
+            <option [ngValue]="null">{{'Select Broadcast List' | translate}}</option>
             @for (list of broadcastLists; track list) {
-              <option [value]="list.id">{{ list.name }}</option>
+              <option [ngValue]="list.id">{{ list.name }}</option>
             }
           </select>
 
@@ -29,9 +29,9 @@
         </div>
         <div class="col-xl-4">
           <select class="form-select" formControlName="organisation_member_category_id">
-            <option value="">{{'Select Membership Category' | translate}}</option>
+            <option [ngValue]="null">{{'Select Membership Category' | translate}}</option>
             @for (category of categoryService.getItems(); track category) {
-              <option [value]="category.id">{{ category.name }}</option>
+              <option [ngValue]="category.id">{{ category.name }}</option>
             }
           </select>
         </div>
