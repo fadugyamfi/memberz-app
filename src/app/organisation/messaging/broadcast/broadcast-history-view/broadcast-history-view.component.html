@@ -50,7 +50,11 @@
               }
             </td>
             <td [noWrap]="true" class="text-center">
-              @if (!broadcast.sent) {
+              @if (broadcast.sendAttemptFailed) {
+                <div class="badge badge-danger">{{ 'Failed' | translate }}</div>
+                <div class="text-danger small m-t-5">{{ broadcast.sendAttemptFailureReason }}</div>
+              }
+              @if (!broadcast.sent && !broadcast.sendAttemptFailed) {
                 <div class="badge badge-warning">{{ 'Pending' | translate }}</div>
               }
               @if (broadcast.sent) {
