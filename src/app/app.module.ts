@@ -23,6 +23,7 @@ import { AvatarModule, AvatarSource } from 'ngx-avatars';
 import { OrganisationInterceptor } from './shared/services/interceptors/organisation-interceptor.service';
 import { RequestErrorHandler } from './shared/services/interceptors/request-error-handler.service';
 import { RequestInterceptor } from './shared/services/interceptors/request-interceptor.service';
+import { MarkdownModule } from 'ngx-markdown';
 const avatarSourcesOrder = [AvatarSource.CUSTOM, AvatarSource.INITIALS];
 
 // AoT requires an exported function for factories
@@ -52,6 +53,7 @@ export function HttpLoaderFactory(http: HttpClient) {
                 deps: [HttpClient]
             },
         }),
+        MarkdownModule.forRoot(),
         LoaderComponent
     ], providers: [
         UserLoggedInGuard,

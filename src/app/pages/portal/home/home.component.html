@@ -2,8 +2,8 @@
   <div class="p-3">
     <div class="row align-items-start g-3">
       <div class="col-lg-6 ps-0">
-        <h2 class="portal-title mb-1">{{ 'Your Organisations' | translate }}</h2>
-        <p class="portal-subtitle mb-0">{{ 'Manage your tenant organizations and subscriptions' | translate }}</p>
+        <!-- <h2 class="portal-title mb-1">{{ 'Your Organisations' | translate }}</h2>
+        <p class="portal-subtitle mb-0">{{ 'Manage your tenant organizations and subscriptions' | translate }}</p> -->
 
         @if (systemSettingService.isNewExperienceTrialEnabled()) {
           <div class="p-3 bg-white rounded text-dark mt-3">
@@ -17,35 +17,18 @@
       </div>
 
       <div class="col-lg-6 text-lg-end">
-        <div class="d-inline-flex align-items-center gap-2">
+        <div class="d-inline-flex align-items-center justify-content-end gap-2 w-100">
           <div class="org-filter-input">
             <i class="fa fa-search"></i>
-            <input type="text" class="form-control form-control-sm" [value]="organisationFilter"
+            <input type="text" class="form-control" [value]="organisationFilter"
               (input)="organisationFilter = $any($event.target).value"
               [placeholder]="'Filter organisations by name' | translate" />
           </div>
 
-          <!-- <div class="btn-group view-toggle" role="group" [attr.aria-label]="'Organisation View' | translate">
-            <button
-              type="button"
-              class="btn btn-outline-primary btn-sm"
-              [class.active]="organisationViewMode === 'list'"
-              (click)="setOrganisationViewMode('list')"
-            >
-              <i class="fa fa-list-ul"></i>
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-primary btn-sm"
-              [class.active]="organisationViewMode === 'grid'"
-              (click)="setOrganisationViewMode('grid')"
-            >
-              <i class="fa fa-th-large"></i>
-            </button>
-          </div> -->
-
-          <button class="btn btn-primary btn-sm" (click)="editorModal.show()">
-            <i class="fa fa-plus"></i> {{'Create Organisation' | translate}}
+          <button class="btn btn-primary" (click)="editorModal.show()">
+            <i class="fa fa-plus me-1"></i> 
+            <!-- hide text for smaller screens -->
+            <span class="d-none d-sm-inline">{{'Create Organisation' | translate}}</span>
           </button>
         </div>
       </div>
@@ -76,112 +59,24 @@
   }
 
   @if (dataAvailable() && !memberAccountService.requesting) {
-    <section>
-      @if (organisationViewMode === 'list') {
-        <div class="card mb-3">
-          <div class="card-body p-2">
-            <table class="table table-borderless mb-0">
-              <thead>
-                <tr class="fw-semibold">
-                  <td width="50%">{{ 'Name' | translate }}</td>
-                  <td width="15%" class="text-center">{{ 'Subscription' | translate }}</td>
-                  <td width="15%" class="text-center">{{ 'Status' | translate }}</td>
-                  <td class="text-center">{{ 'Actions' | translate}}</td>
-                </tr>
-              </thead>
-            </table>
-          </div>
-        </div>
-
-        @for (organisation of filteredOrganisations(); track organisation) {
-          <div class="card mb-3 shadow-sm">
-            <div class="card-body p-3">
-              <table class="table table-borderless mb-0">
-                <thead>
-                  <tr>
-                    <td width="50%" (click)="loadOrganisation(organisation)" class="name-cell" style="cursor: pointer;">
-                      <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0 p-r-20">
-                          <ngx-avatars [src]="organisation?.logo" class="img-30"
-                            [name]="organisation?.name"></ngx-avatars>
-                        </div>
-                        <div class="flex-grow-1">
-                          <div>
-                            <a href="javascript:void(0)" class="f-16 fw-bold text-dark">{{ organisation.name }}</a>
-                          </div>
-                          <small class="text-muted f-13">{{ organisation?.organisation_type?.name }}</small>
-                        </div>
-                      </div>
-                    </td>
-                    <td width="15%" valign="middle" class="text-center">
-                      <span class="f-16 fw-semibold text-blink mb-1">
-                        {{ organisation?.active_subscription?.subscription_type?.description }}
-                      </span>
-                      <div class="text-muted f-13">
-                        {{ (organisation.organisation_members_count || 0) | number }} {{ 'Members' | translate }}
-                      </div>
-                    </td>
-                    <td width="15%" valign="middle" class="text-center">
-
-                      <span class="f-13 fw-semibold badge rounded-pill mb-1" [ngClass]="{
-                            'badge-danger': organisation?.active_subscription?.isExpired(),
-                            'badge-success': !organisation?.active_subscription?.isExpired()
-                          }">
-                        {{ organisation?.active_subscription?.isExpired() ? 'Expired' : 'Active' }}
-                      </span>
-                      <div class="f-13">
-                        @if (organisation?.active_subscription?.isExpired()) {
-                          <span class="text-muted">
-                            {{ organisation?.active_subscription?.expiresOn() }}
-                          </span>
-                        }
-                        @if (!organisation?.active_subscription?.isExpired()) {
-                          <span class="text-muted f-13">
-                            {{ organisation?.active_subscription?.expiresOn() }}
-                          </span>
-                        }
-                      </div>
-                    </td>
-                    <td valign="middle" [noWrap]="true" class="text-center">
-                      <a href="javascript:void(0)" class="fw-semibold px-3 btn btn-outline-primary me-3"
-                        (click)="loadOrganisation(organisation)">
-                        <i class="fa fa-sign-in"></i> {{'Manage' | translate}}
-                      </a>
-
-                      <a href="javascript:void(0)" class="px-2 btn btn-outline-primary fw-semibold border-0 me-2"
-                        (click)="editorModal.show(organisation)">
-                        <i class="fa fa-fw fa-edit"></i>
-                      </a>
-                      <a href="javascript:void(0)" class="px-2 btn btn-outline-danger fw-semibold border-0"
-                        (click)="deleteOrganisation(organisation)">
-                        <i class="fa fa-fw fa-trash-o"></i>
-                      </a>
-                    </td>
-                  </tr>
-                </thead>
-              </table>
-            </div>
-          </div>
-        }
-      }
-
-      @if (organisationViewMode === 'grid') {
+    <section class="portal-content-layout">
+      <div class="portal-org-section">
         <div class="row g-3 org-grid-wrap">
           @for (organisation of filteredOrganisations(); track organisation) {
-            <div class="col-xl-4 col-lg-6 col-md-6">
+            <div class="col-12 col-md-6 col-xxl-4">
               <article class="card org-grid-card h-100 shadow-sm">
-                <div class="card-body p-3">
+                <div class="card-body p-3 d-flex flex-column">
                   <div class="d-flex align-items-start justify-content-between mb-3">
                     <div class="org-logo-wrap">
                       <ngx-avatars [src]="organisation?.logo" class="img-30" [name]="organisation?.name"></ngx-avatars>
                     </div>
 
-                    <div class="grid-actions">
-                      <button type="button" class="btn btn-lg btn-link text-primary p-0 me-2"
+                    <div class="grid-actions" aria-label="Organisation card actions">
+                      <button type="button" class="btn btn-link btn-lg text-primary p-0 me-2"
                         (click)="editorModal.show(organisation)">
                         <i class="fa fa-fw fa-edit"></i>
                       </button>
-                      <button type="button" class="btn btn-lg btn-link text-danger p-0"
+                      <button type="button" class="btn btn-link btn-lg text-danger p-0"
                         (click)="deleteOrganisation(organisation)">
                         <i class="fa fa-fw fa-trash-o"></i>
                       </button>
@@ -193,7 +88,7 @@
                     <div class="small text-muted">{{ organisation?.organisation_type?.name }}</div>
                   </div>
 
-                  <div class="d-flex align-items-center gap-3 f-13 fw-semibold mb-3">
+                  <div class="d-flex align-items-center gap-3 f-13 fw-semibold mb-3 flex-wrap">
                     <span class="text-muted"><i
                         class="fa fa-users m-r-5"></i>{{ (organisation.organisation_members_count || 0) | number }}</span>
                     <span>{{ organisation?.active_subscription?.subscription_type?.description }}</span>
@@ -209,7 +104,7 @@
                     <span class="text-muted">{{ organisation?.active_subscription?.expiresOn() }}</span>
                   </div>
 
-                  <div class="pt-3 border-top">
+                  <div class="pt-3 border-top mt-auto">
                     <button type="button" class="btn btn-outline-primary w-100 fw-semibold"
                       (click)="loadOrganisation(organisation)">
                       <i class="fa fa-cog m-r-5"></i> {{'Manage' | translate}}
@@ -220,23 +115,26 @@
             </div>
           }
         </div>
-      }
 
-      @if (filteredOrganisations().length === 0) {
-        <div class="card shadow-sm mt-5">
-          <div class="card-body text-center text-muted py-4">
-            {{ 'No organisations match your search' | translate }}
+        @if (filteredOrganisations().length === 0) {
+          <div class="card shadow-sm mt-5">
+            <div class="card-body text-center text-muted py-4">
+              {{ 'No organisations match your search' | translate }}
+            </div>
+          </div>
+        }
+
+        <div class="card mt-4">
+          <div class="card-body p-3">
+            <app-pagination [service]="memberAccountService" (paginate)="onPaginate($event)"></app-pagination>
           </div>
         </div>
-      }
-    </section>
-
-    <div class="card mt-4">
-
-      <div class="card-body p-3">
-        <app-pagination [service]="memberAccountService" (paginate)="onPaginate($event)"></app-pagination>
       </div>
-    </div>
+
+      <aside class="portal-whats-new-aside">
+        <app-whats-new-sidebar></app-whats-new-sidebar>
+      </aside>
+    </section>
   }
 
 </main>

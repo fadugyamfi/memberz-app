@@ -1,0 +1,103 @@
+.whats-new-card,
+.news-feed-card {
+  border: 1px solid #dce3ee;
+  border-radius: 12px;
+}
+
+.icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #e8f5ff;
+  color: #0d9ee7;
+}
+
+.whats-new-item {
+  border-top: 1px solid #edf2f8;
+}
+
+.whats-new-item:first-child {
+  border-top: 0;
+}
+
+.badge-pill {
+  border-radius: 20px;
+  padding: 0.2rem 0.55rem;
+  background-color: #edf2f8;
+  color: #50617f;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.item-title {
+  color: #1a2942;
+  font-size: 1.06rem;
+  line-height: 1.45;
+}
+
+.item-summary {
+  line-height: 1.45;
+}
+
+.sidebar-link {
+  color: #1f7ac9;
+  text-decoration: none;
+}
+
+.sidebar-link:hover {
+  color: #0e68b6;
+  text-decoration: underline;
+}
+
+.whats-new-modal-body {
+  max-height: 70vh;
+  overflow-y: auto;
+  font-family: "Segoe UI", sans-serif;
+  padding-top: 1rem;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown h1,
+::ng-deep .whats-new-modal-body .whats-new-markdown h2,
+::ng-deep .whats-new-modal-body .whats-new-markdown h3 {
+  color: #1a2942;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown h1 {
+  font-size: 1.65rem;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown h2 {
+  font-size: 1.12rem;
+  line-height: 1.35;
+  margin-top: 1.4rem;
+  margin-bottom: 0.6rem;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown p,
+::ng-deep .whats-new-modal-body .whats-new-markdown li {
+  color: #4c5d7a;
+  line-height: 1.45;
+  font-size: 0.98rem;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown ul {
+  margin: 0 0 1rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown ul li {
+  margin-bottom: 0.3rem;
+}
+
+::ng-deep .whats-new-modal-body .whats-new-markdown ul li strong {
+  color: #30405c;
+  font-weight: 700;
+}

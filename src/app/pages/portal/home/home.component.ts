@@ -18,12 +18,21 @@ import { environment } from '../../../../environments/environment';
 import { NgClass, DecimalPipe } from '@angular/common';
 import { AvatarModule } from 'ngx-avatars';
 import { OrganisationEditorComponent } from './organisation-editor/organisation-editor.component';
+import { WhatsNewSidebarComponent } from './whats-new-sidebar/whats-new-sidebar.component';
 
 @Component({
     selector: 'app-home',
     templateUrl: './home.component.html',
     styleUrls: ['./home.component.scss'],
-    imports: [AvatarModule, NgClass, PaginationComponent, OrganisationEditorComponent, DecimalPipe, TranslateModule]
+    imports: [
+      AvatarModule,
+      NgClass,
+      PaginationComponent,
+      OrganisationEditorComponent,
+      WhatsNewSidebarComponent,
+      DecimalPipe,
+      TranslateModule
+    ]
 })
 export class HomeComponent implements OnInit, OnDestroy {
 

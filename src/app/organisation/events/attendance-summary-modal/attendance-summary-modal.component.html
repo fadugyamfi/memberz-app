@@ -1,0 +1,176 @@
+<ng-template #attendanceSummaryModal let-modal>
+  <div class="modal-header summary-header">
+    <div>
+      <h5 class="modal-title m-b-0">{{ 'Summary Attendance' | translate }}</h5>
+      @if (eventName) {
+        <small class="text-muted">{{ eventName }}</small>
+      }
+    </div>
+    <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body summary-body">
+
+    @if (!hasSessions) {
+      <div class="alert alert-warning m-b-0">
+        {{ 'No sessions available for this event. Please add sessions first.' | translate }}
+      </div>
+    } @else {
+      <div class="summary-topbar m-b-15">
+        <div class="btn-group summary-tabs" role="group">
+          <button type="button" class="btn btn-sm" [class.btn-primary]="activeTab === 'edit'" [class.btn-outline-primary]="activeTab !== 'edit'" (click)="setActiveTab('edit')">
+            <i class="fa fa-pencil"></i> {{ 'Edit' | translate }}
+          </button>
+          <button type="button" class="btn btn-sm" [class.btn-primary]="activeTab === 'formatted'" [class.btn-outline-primary]="activeTab !== 'formatted'" (click)="setActiveTab('formatted')">
+            <i class="fa fa-table"></i> {{ 'View Formatted' | translate }}
+          </button>
+        </div>
+        <div class="overall-total-wrap">
+          <span class="text-muted">{{ 'Overall Total' | translate }}:</span>
+          <span class="fw-bold m-l-5">{{ computedOverallTotal }}</span>
+        </div>
+      </div>
+
+      @if (activeTab === 'edit') {
+        <div class="summary-edit-screen">
+          <div class="compact-group mb-3">
+            <label class="form-label fw-bold m-b-6">{{ 'Session' | translate }}</label>
+            <select class="form-select" [ngModel]="selectedSessionId" (ngModelChange)="onSessionChange($event)">
+              <option value="">{{ 'Select Session' | translate }}</option>
+              @for (session of sessions; track session) {
+                <option [value]="session.id">{{ session.name || session.session_name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="card summary-card m-b-12">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="m-b-0">{{ 'Breakdown' | translate }}</h6>
+              <span class="text-muted">{{ 'Session total' | translate }}: <strong>{{ currentSessionTotal }}</strong></span>
+            </div>
+            <div class="card-body p-3">
+              @for (row of breakdownRows; track row; let i = $index) {
+                <div class="row g-2 align-items-end compact-row mb-2">
+                  <div class="col-md-7">
+                    @if (i === 0) {
+                      <label class="form-label m-b-4">{{ 'Label' | translate }}</label>
+                    }
+                    <input
+                      type="text"
+                      class="form-control"
+                      [placeholder]="'e.g. Men, Women, Children' | translate"
+                      [(ngModel)]="row.label"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="onBreakdownChange()"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    @if (i === 0) {
+                      <label class="form-label m-b-4">{{ 'Value' | translate }}</label>
+                    }
+                    <input
+                      type="number"
+                      min="0"
+                      class="form-control"
+                      [(ngModel)]="row.value"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="onBreakdownChange()"
+                    />
+                  </div>
+                  <div class="col-md-1 text-end">
+                    <button type="button" class="btn text-danger" (click)="removeRow(i)">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              }
+
+              <button type="button" class="btn btn-outline-primary btn-sm add-row-btn" (click)="addRow()">
+                <i class="fa fa-plus"></i> {{ 'Add row' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'formatted') {
+        <div class="summary-formatted-screen">
+          <div class="card summary-card m-b-12">
+            <div class="card-header">
+              <h6 class="m-b-0">{{ 'Overall Summary' | translate }}</h6>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm m-b-0">
+                <thead>
+                  <tr>
+                    <th>{{ 'Category' | translate }}</th>
+                    <th class="text-end">{{ 'Count' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entry of computedOverallBreakdown | keyvalue; track entry) {
+                    <tr>
+                      <td>{{ entry.key }}</td>
+                      <td class="text-end">{{ entry.value }}</td>
+                    </tr>
+                  }
+                  <tr class="summary-total-row">
+                    <td><strong>{{ 'Total' | translate }}</strong></td>
+                    <td class="text-end"><strong>{{ computedOverallTotal }}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card summary-card m-b-0">
+            <div class="card-header">
+              <h6 class="m-b-0">{{ 'Per Session Breakdown' | translate }}</h6>
+            </div>
+            <div class="session-blocks">
+              @if (liveSessionSummaries.length === 0) {
+                <div class="text-muted text-center p-2">
+                  {{ 'No session breakdown data available.' | translate }}
+                </div>
+              }
+
+              @for (session of liveSessionSummaries; track session.id) {
+                <div class="session-block">
+                  <div class="session-block-header d-flex justify-content-between align-items-center">
+                    <strong>{{ session.name }}</strong>
+                    <span class="text-muted">{{ 'Total' | translate }}: <strong>{{ session.total }}</strong></span>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-sm m-b-0">
+                      <thead>
+                        <tr>
+                          <th>{{ 'Category' | translate }}</th>
+                          <th class="text-end">{{ 'Count' | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (entry of session.breakdown | keyvalue; track entry) {
+                          <tr>
+                            <td>{{ entry.key }}</td>
+                            <td class="text-end">{{ entry.value }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="modal-footer summary-footer">
+    <button type="button" class="btn btn-primary" [disabled]="hasSessions && liveSessionSummaries.length === 0" (click)="submitSummary()">
+      {{ 'Save Summary' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="close()">{{ 'Cancel' | translate }}</button>
+  </div>
+</ng-template>

@@ -1,0 +1,72 @@
+<div class="card whats-new-card shadow-sm">
+  <div class="card-header bg-white d-flex align-items-center p-3">
+    <span class="icon-wrap me-2"><i class="fa fa-file-text-o"></i></span>
+    <h5 class="mb-0 fw-bold">{{ 'What\'s New' | translate }}</h5>
+  </div>
+
+  <div class="card-body p-0">
+    @if (loading) {
+      <div class="p-3 text-muted">{{ 'Loading updates' | translate }}...</div>
+    }
+
+    @if (!loading && loadingError) {
+      <div class="p-3 text-danger">{{ loadingError }}</div>
+    }
+
+    @for (article of topArticles; track article.id) {
+      <article class="whats-new-item p-3">
+        <div class="d-flex align-items-center gap-2 text-muted small fw-semibold text-uppercase mb-2">
+          <span class="badge-pill">{{ article.category }}</span>
+          <span><i class="fa fa-clock-o"></i> {{ article.readTime }}</span>
+        </div>
+
+        <h6 class="mb-2 item-title">{{ article.title }}</h6>
+        <p class="mb-2 text-muted item-summary">{{ article.summary }}</p>
+        <div class="small text-muted">{{ article.publishedOn }}</div>
+      </article>
+    }
+
+    @if (!loading && !loadingError && topArticles.length === 0) {
+      <div class="p-3 text-muted">{{ 'No updates available yet.' | translate }}</div>
+    }
+  </div>
+
+  <div class="card-footer bg-white p-3">
+    <a href="#" class="fw-semibold sidebar-link" (click)="showAllArticles($event)">
+      See all articles <i class="fa fa-arrow-right ms-2"></i>
+    </a>
+  </div>
+</div>
+
+<div class="card news-feed-card shadow-sm mt-3">
+  <div class="card-body p-3 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center">
+      <span class="icon-wrap me-2"><i class="fa fa-facebook"></i></span>
+      <div>
+        <div class="fw-bold">{{ 'News Feed' | translate }}</div>
+        <small class="text-muted">&#64;Memberz.Org on Facebook</small>
+      </div>
+    </div>
+    <a href="https://www.facebook.com/Memberz.Org" class="text-dark" target="_blank" rel="noopener noreferrer" aria-label="Open news feed"><i class="fa fa-external-link"></i></a>
+  </div>
+</div>
+
+<ng-template #allArticlesModal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ 'What\'s New' | translate }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="closeModal()"></button>
+  </div>
+  <div class="modal-body whats-new-modal-body">
+    @if (loading) {
+      <div class="text-muted">{{ 'Loading updates' | translate }}...</div>
+    }
+
+    @if (!loading && loadingError) {
+      <div class="text-danger">{{ loadingError }}</div>
+    }
+
+    @if (!loading && !loadingError && remainingMarkdownContent) {
+      <markdown class="whats-new-markdown" [data]="remainingMarkdownContent"></markdown>
+    }
+  </div>
+</ng-template>

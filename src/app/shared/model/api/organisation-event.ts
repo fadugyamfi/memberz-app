@@ -18,7 +18,9 @@ export class OrganisationEvent extends AppModel {
   public sessions: any;
   public session_count!: number;
   public attendee_count!: number;
+  public organisation_event_attendee_count!: number;
   public venue!: string;
+  public _metadata: any;
 
 
   constructor(data: object) {
@@ -31,6 +33,28 @@ export class OrganisationEvent extends AppModel {
 
   get organisation_calendar(): OrganisationCalendar | null {
     return this._organisation_calendar;
+  }
+
+  set metadata(value: any) {
+    if (!value) {
+      this._metadata = null;
+      return;
+    }
+
+    if (typeof value === 'string') {
+      try {
+        this._metadata = JSON.parse(value);
+      } catch (error) {
+        this._metadata = null;
+      }
+      return;
+    }
+
+    this._metadata = value;
+  }
+
+  get metadata(): any {
+    return this._metadata;
   }
 
   get dates() {

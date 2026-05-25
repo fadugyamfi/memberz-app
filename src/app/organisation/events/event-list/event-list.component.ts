@@ -16,17 +16,19 @@ import { AdminHasPermissionDirective } from '../../../shared/directives/admin-ha
 import { LoadingRotateDashedComponent } from '../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { RouterLink } from '@angular/router';
 import { EventEditorModalComponent } from '../calendar/event-editor-modal.component';
+import { AttendanceSummaryModalComponent } from '../attendance-summary-modal/attendance-summary-modal.component';
 
 @Component({
     selector: 'app-event-list',
     templateUrl: './event-list.component.html',
     styleUrls: ['./event-list.component.scss'],
-    imports: [AdminHasPermissionDirective, LoadingRotateDashedComponent, NgbDropdownModule, RouterLink, PaginationComponent, ReactiveFormsModule, SessionsComponent, TranslateModule, EventEditorModalComponent]
+  imports: [AdminHasPermissionDirective, LoadingRotateDashedComponent, NgbDropdownModule, RouterLink, PaginationComponent, ReactiveFormsModule, SessionsComponent, TranslateModule, EventEditorModalComponent, AttendanceSummaryModalComponent]
 })
 export class EventListComponent implements OnInit {
 
   readonly searchModal = viewChild<any>('searchModal');
   readonly eventEditorModal = viewChild<EventEditorModalComponent>('eventEditorModal');
+  readonly attendanceSummaryModal = viewChild<AttendanceSummaryModalComponent>('attendanceSummaryModal');
   readonly sessions = viewChild<SessionsComponent>('sessions');
 
   public orgEvents$!: Observable<OrganisationEvent[]>;
@@ -136,6 +138,16 @@ export class EventListComponent implements OnInit {
 
   onEventSaved() {
     this.fetchEvents(this.searchForm.value);
+  }
+
+  showAttendanceSummaryModal(event: OrganisationEvent) {
+    const modal = this.attendanceSummaryModal();
+
+    if (!modal) {
+      return;
+    }
+
+    modal.open(event);
   }
 
 

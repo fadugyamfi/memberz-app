@@ -17,7 +17,7 @@
 
 .org-filter-input {
   position: relative;
-  width: 250px;
+  width: 350px;
 
   i {
     position: absolute;
@@ -66,21 +66,28 @@
   font-size: 13px;
 }
 
-.name-cell {
-  &:hover {
-    background-color: #fafafb;
-  }
+.portal-content-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.portal-org-section {
+  min-width: 0;
+}
+
+.portal-whats-new-aside {
+  min-width: 0;
 }
 
 .org-grid-wrap {
-  // font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-
   .org-grid-card {
     border: 1px solid #dce3ee;
     border-radius: 10px;
     transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 
-    &:hover {
+    &:hover,
+    &:focus-within {
       transform: translateY(-2px);
       border-color: #ccd6e6;
       box-shadow: 0 8px 18px rgba(17, 33, 58, 0.08);
@@ -106,6 +113,10 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity .18s ease;
+
+    .btn {
+      line-height: 1;
+    }
   }
 
   .org-name {
@@ -119,6 +130,13 @@
   }
 }
 
+@media (min-width: 1200px) {
+  .portal-content-layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
 @media (max-width: 767.98px) {
   .org-filter-input {
     width: 100%;
@@ -126,5 +144,10 @@
 
   .portal-title {
     font-size: 1.6rem;
+  }
+
+  .org-grid-wrap .grid-actions {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
