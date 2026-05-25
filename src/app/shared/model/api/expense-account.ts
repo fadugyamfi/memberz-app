@@ -9,11 +9,10 @@ export class ExpenseAccount extends AppModel {
   public organisation_id!: number;
   public name!: string;
   public description!: string;
-  public account_type!: 'Current' | 'Savings' | 'Investment' | 'Cash' | string;
+  public account_type!: 'Current' | 'Savings' | 'Investment' | 'Other' | string;
   public bank_id!: number;
-  public amount!: number;
   public currency_id!: number;
-  public deleted!: boolean;
+  public balance!: number;
 
   public _organisation!: Organisation | null;
   public _country!: Country | null;

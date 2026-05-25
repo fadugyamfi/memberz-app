@@ -1,0 +1,73 @@
+<ng-template #expenseModal let-modal>
+  <form (submit)="onSave($event)" class="form form-horizontal theme-form" [formGroup]="form">
+    <div class="modal-header">
+      <h5 class="modal-title">{{'Record Expense' | translate}}</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warning">{{ 'This entry will DEBIT funds from a selected expense account.' | translate }}</div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{'Date' | translate}}</label>
+        <div class="col-sm-4">
+          <input type="date" class="form-control" formControlName="transaction_dt" />
+        </div>
+        <label class="col-sm-2 col-form-label text-end">{{'Reference' | translate}}</label>
+        <div class="col-sm-3">
+          <input type="text" class="form-control" formControlName="cheque_number" placeholder="Ref / Cheque" />
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{'Account' | translate}}</label>
+        <div class="col-sm-9">
+          <select class="form-select" formControlName="account_id">
+            <option value="">{{ 'Select Account' | translate }}</option>
+            @for (account of accounts; track account) {
+              <option [value]="account.id">{{ account.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{'Expense Type' | translate}}</label>
+        <div class="col-sm-9">
+          <select class="form-select" formControlName="expense_type_id">
+            <option value="">{{ 'Select Type' | translate }}</option>
+            @for (type of expenseTypes; track type) {
+              <option [value]="type.id">{{ type.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{'Amount' | translate}}</label>
+        <div class="col-sm-3">
+          <select class="form-select" formControlName="currency_id">
+            <option value="">{{ 'Select Currency' | translate }}</option>
+            @for (currency of currencies; track currency) {
+              <option [value]="currency.id">{{ currency.currency_code }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-sm-6">
+          <input type="number" class="form-control" formControlName="amount" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{'Description' | translate}}</label>
+        <div class="col-sm-9">
+          <input type="text" class="form-control" formControlName="description" placeholder="e.g. Utility bill" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="submit" class="btn btn-primary">{{'Save Expense' | translate}}</button>
+      <button type="button" class="btn btn-outline-danger" (click)="modal.close('cancel')">{{'Cancel' | translate}}</button>
+    </div>
+  </form>
+</ng-template>

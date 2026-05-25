@@ -20,6 +20,22 @@ const routes: Routes = [
       breadcrumb: 'Income Sources'
     }
   },
+  {
+    path: 'expense-types',
+    loadComponent: () => import('./expense-types/expense-types.component').then(m => m.ExpenseTypesComponent),
+    data: {
+      title: 'Expense Types',
+      breadcrumb: 'Expense Types'
+    }
+  },
+  {
+    path: 'expense-accounts',
+    loadComponent: () => import('./expense-accounts/expense-accounts.component').then(m => m.ExpenseAccountsComponent),
+    data: {
+      title: 'Expense Accounts',
+      breadcrumb: 'Expense Accounts'
+    }
+  },
 ];
 
 @NgModule({

@@ -1,0 +1,171 @@
+<div class="row">
+  <div class="col-10 offset-1">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="row">
+          <div class="col-5">
+            <button class="btn btn-primary" (click)="showEditorModal()">
+              <i class="fa fa-plus-circle"></i> {{ 'Add Expense Account' | translate }}
+            </button>
+          </div>
+          <div class="col-7 text-end"></div>
+        </div>
+      </div>
+
+      @if (!expenseAccountService.fetching && !expenseAccountService.hasItems()) {
+        <div class="m-t-30 m-b-30 text-center">
+          <img src="/assets/images/icons/circle-document.svg" height="180" class="m-b-30" />
+          <h4 class="fw-bold">{{'No Expense Accounts Defined' | translate}}</h4>
+          <h6>{{'Please create expense accounts to display them here' | translate}}</h6>
+        </div>
+      }
+
+      @if (expenseAccountService.fetching) {
+        <div class="loader-box m-auto">
+          <span class="rotate dashed colored"></span>
+        </div>
+      }
+
+      @if (expenseAccountService.hasItems() && !expenseAccountService.fetching) {
+        <table class="table table-striped table-bordered">
+          <thead>
+            <tr>
+              <th colspan="2">{{ 'Name' | translate }}</th>
+              <th>{{ 'Bank' | translate }}</th>
+              <th>{{ 'Account Type' | translate }}</th>
+              <th class="text-end">{{ 'Balance' | translate }}</th>
+              <th class="text-center">{{ 'Actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (account of expenseAccountService.getItems(); track account; let row = $index) {
+              <tr>
+                <td>{{ expenseAccountService.pagingMeta.from + row }}.</td>
+                <td>
+                  <div class="fw-bold">{{ account.name }}</div>
+                  <div class="small text-muted">{{ account.description || '-' }}</div>
+                </td>
+                <td>{{ account.bank?.name || 'N/A' }}</td>
+                <td>{{ account.account_type || 'N/A' }}</td>
+                <td class="text-end">
+                    {{ account.currency?.currency_code || 'N/A' }}
+                    {{ account.balance || 0 | number:'1.2-2' }}
+                </td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showEditorModal(account)">
+                    <i class="fa fa-pencil"></i> {{ 'Edit' | translate }}
+                  </button>
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteAccount(account)">
+                    <i class="fa fa-trash"></i> {{ 'Delete' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <div class="card-footer">
+        <app-pagination [service]="expenseAccountService" (paginate)="onPaginate($event)"></app-pagination>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<ng-template #editorModal let-modal>
+  <form (submit)="onSubmit($event)" class="form form-horizontal theme-form" [formGroup]="editorForm">
+    <div class="modal-header">
+      <h5 class="modal-title" id="modal-basic-title">{{'Expense Account Editor' | translate}}</h5>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{ 'Name' | translate}}</label>
+        <div class="col-sm-9">
+          <input type="text" class="form-control" placeholder="e.g. Main Current Account" formControlName="name" />
+          @if (editorForm.controls.name?.errors?.required) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Name Required' | translate}}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{ 'Description' | translate}}</label>
+        <div class="col-sm-9">
+          <input type="text" class="form-control" placeholder="e.g. Account used for operational expenses" formControlName="description" />
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{ 'Account Type' | translate}}</label>
+        <div class="col-sm-9">
+          <select class="form-select" formControlName="account_type">
+            <option value="">{{ 'Select Account Type' | translate }}</option>
+            @for (accountType of accountTypes; track accountType) {
+              <option [value]="accountType">{{ accountType | translate }}</option>
+            }
+          </select>
+          @if (editorForm.controls.account_type?.errors?.required) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Account Type Required' | translate}}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{ 'Bank' | translate}}</label>
+        <div class="col-sm-9">
+          <select class="form-select" formControlName="bank_id">
+            <option value="">{{ 'Select Bank' | translate }}</option>
+            @for (bank of bankService.getItems(); track bank) {
+              <option [value]="bank.id">{{ bank.name }}</option>
+            }
+          </select>
+          @if (editorForm.controls.bank_id?.errors?.required) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Bank Required' | translate}}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-group row">
+        <label class="col-sm-3 col-form-label">{{ 'Balance' | translate}}</label>
+        <div class="col-sm-3">
+          <select class="form-select" formControlName="currency_id">
+            <option value="">{{ 'Select Currency' | translate }}</option>
+            @for (currency of currencyService.getItems(); track currency) {
+              <option [value]="currency.id">{{ currency.currency_code }}</option>
+            }
+          </select>
+          @if (editorForm.controls.currency_id?.errors?.required) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Currency Required' | translate}}</p>
+            </div>
+          }
+        </div>
+        <div class="col-sm-6">
+          <input type="number" class="form-control" formControlName="balance" placeholder="0.00" />
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      @if (expenseAccountService?.requesting) {
+        <span class="m-r-20"><i class="fa fa-spin fa-circle-o-notch"></i>
+          {{'Saving' | translate}}...
+        </span>
+      }
+
+      <button type="submit" class="btn btn-primary">{{'Save Changes' | translate}}</button>
+      <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">{{'Cancel' | translate}}</button>
+    </div>
+  </form>
+</ng-template>

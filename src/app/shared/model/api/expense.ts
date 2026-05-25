@@ -16,6 +16,8 @@ export class Expense extends AppModel {
   public description!: string;
   public account_id!: number;
   public cheque_number!: string;
+  public transaction_dt!: string;
+  public transaction_type!: 'Debit' | 'Credit' | string;
   public amount!: number;
   public currency_id!: number;
   public organisation_file_import_id!: number | null;

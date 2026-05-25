@@ -1,0 +1,24 @@
+<div class="expenditure-overview">
+  <div class="overview-widget movement-widget">
+    <div class="widget-label">{{ 'Funds Movement (Filtered)' | translate }}</div>
+
+    @if (expenseTotalsByCurrency.length > 0) {
+      <div class="currency-totals">
+        @for (summary of expenseTotalsByCurrency; track summary.currencyCode) {
+          <div class="currency-total-item">
+            <span class="currency-code">{{ summary.currencyCode }}</span>
+            <div>
+              <small class="text-success">+ {{ summary.credit | number:'1.2-2' }}</small>
+              <small class="text-danger m-l-10">- {{ summary.debit | number:'1.2-2' }}</small>
+              <strong class="d-block">{{ 'Net' | translate }}: {{ summary.net | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (expenseTotalsByCurrency.length === 0) {
+      <div class="widget-empty">{{ 'No totals to show yet' | translate }}</div>
+    }
+  </div>
+</div>

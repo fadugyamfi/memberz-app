@@ -12,6 +12,8 @@ import { TopContributorsComponent } from './reports/top-contributors/top-contrib
 import { NonContributingMembersComponent } from './reports/non-contributing-members/non-contributing-members.component';
 import { YearlySummaryReportComponent } from './reports/yearly-summary-report/yearly-summary-report.component';
 import { ContributorsByTypeComponent } from './reports/contributors-by-type/contributors-by-type.component';
+import { ExpenseTypesComponent } from './settings/expense-types/expense-types.component';
+import { ExpenseAccountsComponent } from './settings/expense-accounts/expense-accounts.component';
 
 @NgModule({
     imports: [
@@ -22,6 +24,8 @@ import { ContributorsByTypeComponent } from './reports/contributors-by-type/cont
         IncomeComponent,
         ReceiptsComponent,
         IncomeSourcesComponent,
+        ExpenseTypesComponent,
+        ExpenseAccountsComponent,
         IncomeEditorComponent,
         IncomeSummaryComponent,
         TopContributorsComponent,

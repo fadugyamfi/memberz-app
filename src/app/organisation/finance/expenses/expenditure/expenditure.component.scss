@@ -1,0 +1,38 @@
+.form-group {
+  margin-bottom: 15px;
+}
+
+.expenditure-toolbar {
+  margin-top: 8px;
+}
+
+.quick-filter-bar {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.quick-filter-item {
+  min-width: 130px;
+
+  input[type="number"] {
+    max-width: 100px;
+  }
+}
+
+.quick-filter-item label {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 991px) {
+  .quick-filter-item {
+    min-width: 120px;
+    flex: 1 1 120px;
+  }
+}

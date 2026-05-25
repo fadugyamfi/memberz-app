@@ -37,6 +37,14 @@ const routes: Routes = [
       breadcrumb: 'Reports'
     }
   },
+  {
+    path: 'expenses',
+    loadChildren: () => import('./expenses/expenses.module').then(m => m.ExpensesModule),
+    data: {
+      title: 'Expenditure',
+      breadcrumb: 'Expenditure'
+    }
+  },
 ];
 
 @NgModule({

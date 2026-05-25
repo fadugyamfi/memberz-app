@@ -1,0 +1,49 @@
+.expenditure-overview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.overview-widget {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+.widget-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.currency-totals {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.currency-total-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #eef2ff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #1e293b;
+}
+
+.currency-code {
+  font-size: 11px;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.widget-empty {
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 6px;
+}

@@ -1,0 +1,173 @@
+<div class="card">
+  <div class="card-header">
+    <app-expenditure-overview-widget [expenseTotalsByCurrency]="expenseTotalsByCurrency"></app-expenditure-overview-widget>
+
+    <div class="row expenditure-toolbar g-2 align-items-end">
+      <div class="col-12 col-lg-auto">
+        <div ngbDropdown class="d-inline-block">
+          <button class="btn btn-primary btn-sm" id="expenditure-actions" ngbDropdownToggle>
+            <i class="fa fa-bolt"></i> {{'Actions' | translate}}
+          </button>
+          <div ngbDropdownMenu aria-labelledby="expenditure-actions">
+            <button ngbDropdownItem type="button" (click)="showDepositModal()">
+              <i class="fa fa-plus-circle text-success m-r-10"></i> {{'Record Deposit' | translate}}
+            </button>
+            <button ngbDropdownItem type="button" (click)="showExpenseModal()">
+              <i class="fa fa-minus-circle text-primary m-r-10"></i> {{'Record Expense' | translate}}
+            </button>
+            <button ngbDropdownItem type="button" (click)="showTransferModal()">
+              <i class="fa fa-exchange text-warning m-r-10"></i> {{'Transfer Funds' | translate}}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg">
+        <div class="quick-filter-bar" [formGroup]="searchForm">
+          <div class="quick-filter-item">
+            <label>{{ 'Year' | translate }}</label>
+            <input class="form-control form-control-sm" type="number" formControlName="year" (change)="onQuickFilterChange()" />
+          </div>
+
+          <div class="quick-filter-item">
+            <label>{{ 'Expense Type' | translate }}</label>
+            <select class="form-select form-select-sm" formControlName="expense_type_id" (change)="onQuickFilterChange()">
+              <option value="">{{ 'All' | translate }}</option>
+              @for (type of expenseTypeService.getItems(); track type) {
+                <option [value]="type.id">{{ type.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="quick-filter-item">
+            <label>{{ 'Expense Account' | translate }}</label>
+            <select class="form-select form-select-sm" formControlName="account_id" (change)="onQuickFilterChange()">
+              <option value="">{{ 'All' | translate }}</option>
+              @for (account of expenseAccountService.getItems(); track account) {
+                <option [value]="account.id">{{ account.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="quick-filter-item">
+            <label>{{ 'Transaction Type' | translate }}</label>
+            <select class="form-select form-select-sm" formControlName="transaction_type" (change)="onQuickFilterChange()">
+              <option value="">{{ 'All' | translate }}</option>
+              <option value="Credit">{{ 'Credit' | translate }}</option>
+              <option value="Debit">{{ 'Debit' | translate }}</option>
+            </select>
+          </div>
+
+          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="resetQuickFilters()">
+            {{ 'Reset' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-auto text-lg-end">
+        <button class="btn btn-outline-info btn-sm m-r-10" (click)="showSearchModal()">
+          <i class="fa fa-search"></i> {{'Search Records' | translate}}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (expenseService.hasZeroItems() && !expenseService.fetching) {
+    <div class="m-t-30 m-b-30 text-center">
+      <img src="/assets/images/icons/circle-document.svg" height="180" class="m-b-30" />
+      <h4 class="fw-bold">{{'No Expenditure Records Found' | translate}}</h4>
+      <h6>{{'Please search for records or add a new one to display results here' | translate}}</h6>
+    </div>
+  }
+
+  @if (expenseService.fetching) {
+    <div class="loader-box m-auto">
+      <span class="rotate dashed colored"></span>
+    </div>
+  }
+
+  @if (!expenseService.fetching && expenseService.hasItems()) {
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th colspan="2">{{'Date' | translate}}</th>
+          <th>{{'Expense Account' | translate}}</th>
+          <th>{{'Bank' | translate}}</th>
+          <th>{{'Type' | translate}}</th>
+          <th>{{'Category' | translate}}</th>
+          <th>{{'Description' | translate}}</th>
+          <th class="text-end fw-bold">{{'Amount' | translate}}</th>
+          <th class="text-center">{{'Actions' | translate}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (expense of expenses; track expense; let row = $index) {
+          <tr>
+            <td class="text-end">{{ row + (expenseService?.pagingMeta?.from || 1) }}.</td>
+            <td [noWrap]="true">{{ (expense.transaction_dt || expense.created_at || expense.created) | date : 'mediumDate' }}</td>
+            <td>{{ expense.account?.name || 'N/A' }}</td>
+            <td>{{ expense.account?.bank?.short_code || expense.account?.bank?.name || 'N/A' }}</td>
+            <td>
+              @if ((expense.transaction_type || '').toLowerCase() === 'credit') {
+                <span class="badge bg-success">{{ 'Credit' | translate }}</span>
+              }
+              @if ((expense.transaction_type || '').toLowerCase() !== 'credit') {
+                <span class="badge bg-danger">{{ 'Debit' | translate }}</span>
+              }
+            </td>
+            <td>{{ expense.expense_type?.name || 'N/A' }}</td>
+            <td>{{ expense.description || '-' }}</td>
+            <td [noWrap]="true" class="text-end fw-bold">{{ expense.amount | number:'1.2-2' }} {{ expense.currency?.currency_code || '' }}</td>
+            <td class="text-center" [noWrap]="true">
+              @if ((expense.transaction_type || '').toLowerCase() === 'credit') {
+                <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showDepositModal(expense)">
+                  <i class="fa fa-pencil"></i>
+                </button>
+              }
+              @if ((expense.transaction_type || '').toLowerCase() !== 'credit') {
+                <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showExpenseModal(expense)">
+                  <i class="fa fa-pencil"></i>
+                </button>
+              }
+              <button class="btn btn-xs px-2 py-1 btn-danger" (click)="deleteExpense(expense)">
+                <i class="fa fa-trash-o"></i>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  <div class="card-footer">
+    <app-pagination [service]="expenseService" (paginate)="onPaginate($event)"></app-pagination>
+  </div>
+</div>
+
+<app-expenditure-search-modal
+  [currentYear]="currentYear"
+  [expenseAccounts]="expenseAccountService.getItems()"
+  [expenseTypes]="expenseTypeService.getItems()"
+  [banks]="bankService.getItems()"
+  [currencies]="currencyService.getItems()"
+  (search)="onSearch($event)"
+></app-expenditure-search-modal>
+
+<app-expenditure-deposit-modal
+  [accounts]="expenseAccountService.getItems()"
+  [currencies]="currencyService.getItems()"
+  (save)="onSave($event)"
+></app-expenditure-deposit-modal>
+
+<app-expenditure-expense-modal
+  [accounts]="expenseAccountService.getItems()"
+  [expenseTypes]="expenseTypeService.getItems()"
+  [currencies]="currencyService.getItems()"
+  (save)="onSave($event)"
+></app-expenditure-expense-modal>
+
+<app-expenditure-transfer-modal
+  [accounts]="expenseAccountService.getItems()"
+  [currencies]="currencyService.getItems()"
+  (transfer)="onTransferFunds($event)"
+></app-expenditure-transfer-modal>

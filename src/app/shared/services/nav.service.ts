@@ -188,7 +188,7 @@ export class NavService {
         children: [
           { path: '/organisation/finance/dashboard', title: 'Dashboard', type: 'link', icon: 'dashboard', permission: 'finance:dashboard:view' },
           { path: '/organisation/finance/income', title: 'Income', type: 'link', permission: 'finance:income:view' },
-          // { path: '/organisation/finance/expenses', title: 'Expenditure', type: 'link' },
+          { path: '/organisation/finance/expenses', title: 'Expenditure', type: 'link' },
           {
             title: 'Reports',
             type: 'sub',
@@ -244,6 +244,8 @@ export class NavService {
             children: [
               { path: '/organisation/finance/settings/income-sources', title: 'Income Sources', type: 'link', icon: 'cash' },
               { path: '/organisation/finance/settings/receipts', title: 'Receipts', type: 'link', icon: 'cogs' },
+              { path: '/organisation/finance/settings/expense-types', title: 'Expense Types', type: 'link', icon: 'layers' },
+              { path: '/organisation/finance/settings/expense-accounts', title: 'Expense Accounts', type: 'link', icon: 'credit-card' },
             ]
           },
           {
