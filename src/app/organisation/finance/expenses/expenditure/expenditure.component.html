@@ -87,9 +87,9 @@
       <thead>
         <tr>
           <th colspan="2">{{'Date' | translate}}</th>
-          <th>{{'Expense Account' | translate}}</th>
-          <th>{{'Bank' | translate}}</th>
           <th>{{'Type' | translate}}</th>
+          <th>{{'Expense Account' | translate}}</th>
+          <!-- <th>{{'Bank' | translate}}</th> -->
           <th>{{'Category' | translate}}</th>
           <th>{{'Description' | translate}}</th>
           <th class="text-end fw-bold">{{'Amount' | translate}}</th>
@@ -101,8 +101,6 @@
           <tr>
             <td class="text-end">{{ row + (expenseService?.pagingMeta?.from || 1) }}.</td>
             <td [noWrap]="true">{{ (expense.transaction_dt || expense.created_at || expense.created) | date : 'mediumDate' }}</td>
-            <td>{{ expense.account?.name || 'N/A' }}</td>
-            <td>{{ expense.account?.bank?.short_code || expense.account?.bank?.name || 'N/A' }}</td>
             <td>
               @if ((expense.transaction_type || '').toLowerCase() === 'credit') {
                 <span class="badge bg-success">{{ 'Credit' | translate }}</span>
@@ -111,9 +109,25 @@
                 <span class="badge bg-danger">{{ 'Debit' | translate }}</span>
               }
             </td>
+            <td>
+                {{ expense.account?.name || 'N/A' }} - 
+                {{ expense.account?.bank?.short_code || expense.account?.bank?.name || 'N/A' }}
+            </td>
+            <!-- <td></td> -->
+            
             <td>{{ expense.expense_type?.name || 'N/A' }}</td>
-            <td>{{ expense.description || '-' }}</td>
-            <td [noWrap]="true" class="text-end fw-bold">{{ expense.amount | number:'1.2-2' }} {{ expense.currency?.currency_code || '' }}</td>
+            <td>
+                @if( expense.expense_request_id && expense.description ) {
+                    <a href="javascript:void(0)" (click)="showExpenseRequestDetails(expense.expense_request_id)">
+                        {{ expense.description }}
+                    </a>
+                } @else {
+                    {{ expense.description || '-' }}
+                }
+            </td>
+            <td [noWrap]="true" class="text-end fw-bold">
+                {{ expense.amount | number:'1.2-2' }} {{ expense.currency?.currency_code || '' }}
+            </td>
             <td class="text-center" [noWrap]="true">
               @if ((expense.transaction_type || '').toLowerCase() === 'credit') {
                 <button class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showDepositModal(expense)">
@@ -167,3 +181,5 @@
   [currencies]="currencyService.getItems()"
   (transfer)="onTransferFunds($event)"
 ></app-expenditure-transfer-modal>
+
+<app-request-review-modal [readOnly]="true"></app-request-review-modal>

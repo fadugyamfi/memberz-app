@@ -16,6 +16,8 @@ import { ExpenditureDepositModalComponent } from './expenditure-deposit-modal/ex
 import { ExpenditureExpenseModalComponent } from './expenditure-expense-modal/expenditure-expense-modal.component';
 import { ExpenditureSearchModalComponent } from './expenditure-search-modal/expenditure-search-modal.component';
 import { ExpenditureTransferModalComponent } from './expenditure-transfer-modal/expenditure-transfer-modal.component';
+import { RequestReviewModalComponent } from '../expense-requests/request-review-modal/request-review-modal.component';
+import { ExpenseRequestService } from '../../../../shared/services/api/expense-request.service';
 
 @Component({
   selector: 'app-expenditure',
@@ -29,6 +31,7 @@ export class ExpenditureComponent implements OnInit, OnDestroy {
   readonly depositModal = viewChild(ExpenditureDepositModalComponent);
   readonly expenseModal = viewChild(ExpenditureExpenseModalComponent);
   readonly transferModal = viewChild(ExpenditureTransferModalComponent);
+  readonly requestReviewModal = viewChild(RequestReviewModalComponent);
 
   private subscriptions: Subscription[] = [];
   public searchForm!: UntypedFormGroup;
@@ -47,6 +50,7 @@ export class ExpenditureComponent implements OnInit, OnDestroy {
     public organisationService: OrganisationService,
     public events: EventsService,
     public modalService: NgbModal,
+    public expenseRequestService: ExpenseRequestService,
   ) { }
 
   ngOnInit(): void {
@@ -148,6 +152,16 @@ export class ExpenditureComponent implements OnInit, OnDestroy {
 
   showTransferModal() {
     this.transferModal()?.open();
+  }
+
+  showExpenseRequestDetails(expenseRequestId: number) {
+    const sub = this.expenseRequestService.getById(expenseRequestId, {
+      contain: ['currency', 'requester.member', 'items'].join()
+    }).subscribe(request => {
+      this.requestReviewModal()?.open(request);
+    });
+
+    this.subscriptions.push(sub);
   }
 
   onSearch(filters: any) {

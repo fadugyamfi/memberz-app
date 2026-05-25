@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.review-body {
+  padding-top: 0.5rem;
+}
+
+.request-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+}
+
+.review-card {
+  border: 1px solid #dbe3ee;
+  box-shadow: none;
+}
+
+.review-card .card-header {
+  background: #f8fafc;
+  padding: 0.7rem 0.9rem;
+}
+
+.review-footer {
+  gap: 0.5rem;
+}
+
+@media (max-width: 767px) {
+  .request-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}

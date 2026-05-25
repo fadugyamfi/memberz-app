@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, viewChild } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { Expense } from '../../../../../shared/model/api/expense';
 
 @Component({
@@ -19,10 +19,11 @@ export class ExpenditureExpenseModalComponent {
   @Output() save = new EventEmitter<any>();
 
   public form!: UntypedFormGroup;
+  public modalRef: NgbModalRef | null = null;
 
   constructor(private modalService: NgbModal) {}
 
-  open(expense: Expense | null = null) {
+  open(expense: Expense | null = null, presetValues: any = null) {
     this.setupForm();
 
     const defaultValues = {
@@ -40,12 +41,21 @@ export class ExpenditureExpenseModalComponent {
       });
     }
 
-    this.modalService.open(this.modalTpl(), { size: 'lg' });
+    if (presetValues) {
+      this.form.patchValue(presetValues);
+    }
+
+    this.modalRef = this.modalService.open(this.modalTpl(), { size: 'lg' });
+  }
+
+  close() {
+    this.modalRef?.close();
   }
 
   setupForm() {
     this.form = new UntypedFormGroup({
       id: new UntypedFormControl(),
+      expense_request_id: new UntypedFormControl(''),
       expense_type_id: new UntypedFormControl('', Validators.required),
       organisation_member_id: new UntypedFormControl(''),
       description: new UntypedFormControl('', Validators.required),

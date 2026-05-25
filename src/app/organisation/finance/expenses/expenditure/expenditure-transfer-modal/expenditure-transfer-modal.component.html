@@ -19,6 +19,11 @@
               <option [value]="account.id">{{ account.name }}</option>
             }
           </select>
+          @if(form.controls.source_account_id.invalid && form.controls.source_account_id.touched) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Source account is required.' | translate}}</p>
+            </div>
+          }
         </div>
       </div>
 
@@ -31,6 +36,11 @@
               <option [value]="account.id">{{ account.name }}</option>
             }
           </select>
+          @if(form.controls.destination_account_id.invalid && form.controls.destination_account_id.touched) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Destination account is required.' | translate}}</p>
+            </div>
+          }
         </div>
       </div>
 
@@ -43,7 +53,7 @@
 
       <div class="form-group row">
         <label class="col-sm-4 col-form-label">{{'Amount' | translate}}</label>
-        <div class="col-sm-4">
+        <div class="col-sm-3">
           <select class="form-select" formControlName="currency_id">
             <option value="">{{ 'Select currency' | translate }}</option>
             @for (currency of currencies; track currency) {
@@ -51,7 +61,7 @@
             }
           </select>
         </div>
-        <div class="col-sm-4">
+        <div class="col-sm-5">
           <input type="number" class="form-control" formControlName="amount" placeholder="0.00" />
         </div>
       </div>
@@ -72,7 +82,7 @@
     </div>
 
     <div class="modal-footer">
-      <button type="submit" class="btn btn-info">{{'Transfer' | translate}}</button>
+      <button type="submit" class="btn btn-primary">{{'Transfer' | translate}}</button>
       <button type="button" class="btn btn-outline-danger" (click)="modal.close('cancel')">{{'Cancel' | translate}}</button>
     </div>
   </form>

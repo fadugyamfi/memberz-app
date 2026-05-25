@@ -1,9 +1,131 @@
 <div class="card">
-  <div class="card-body text-center p-5">
-    <img src="/assets/images/icons/circle-document.svg" height="140" class="m-b-20" />
-    <h4 class="fw-bold">{{ 'Expense Requests (Upcoming)' | translate }}</h4>
-    <p class="text-muted m-b-0">
-      {{ 'This screen will be used to create and approve expense requests before expenditure entries are posted.' | translate }}
-    </p>
+  <div class="card-header">
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-lg-auto">
+        <button type="button" class="btn btn-primary btn-sm" (click)="showCreateModal()">
+          <i class="fa fa-plus-circle"></i> {{ 'Create Request' | translate }}
+        </button>
+      </div>
+
+      <div class="col-12 col-lg">
+        <div class="status-chip-group">
+          <button type="button" class="btn btn-sm" [class.btn-primary]="selectedStatus === 'all'" [class.btn-outline-primary]="selectedStatus !== 'all'" (click)="setStatusFilter('all')">
+            {{ 'All' | translate }} ({{ requests.length }})
+          </button>
+          <button type="button" class="btn btn-sm" [class.btn-warning]="selectedStatus === 'pending'" [class.btn-outline-warning]="selectedStatus !== 'pending'" (click)="setStatusFilter('pending')">
+            {{ 'Pending' | translate }} ({{ countByStatus('pending') }})
+          </button>
+          <button type="button" class="btn btn-sm" [class.btn-success]="selectedStatus === 'approved'" [class.btn-outline-success]="selectedStatus !== 'approved'" (click)="setStatusFilter('approved')">
+            {{ 'Approved' | translate }} ({{ countByStatus('approved') }})
+          </button>
+          <button type="button" class="btn btn-sm" [class.btn-info]="selectedStatus === 'posted'" [class.btn-outline-info]="selectedStatus !== 'posted'" (click)="setStatusFilter('posted')">
+            {{ 'Posted' | translate }} ({{ countByStatus('posted') }})
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (expenseRequestService.fetching) {
+    <div class="loader-box m-auto">
+      <span class="rotate dashed colored"></span>
+    </div>
+  }
+
+  @if (!expenseRequestService.fetching && filteredRequests.length === 0) {
+    <div class="m-t-30 m-b-30 text-center">
+      <img src="/assets/images/icons/circle-document.svg" height="180" class="m-b-30" />
+      <h4 class="fw-bold">{{ 'No Expense Requests Found' | translate }}</h4>
+      <h6>{{ 'Create a request or change status filter to view entries.' | translate }}</h6>
+    </div>
+  }
+
+  @if (!expenseRequestService.fetching && filteredRequests.length > 0) {
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th colspan="2">{{ 'Request' | translate }}</th>
+            <th>{{ 'Date' | translate }}</th>
+            <th>{{ 'Requester' | translate }}</th>
+            <th class="text-end">{{ 'Amount' | translate }}</th>
+            <th class="text-center">{{ 'Items' | translate }}</th>
+            <th>{{ 'Status' | translate }}</th>
+            <th class="text-center">{{ 'Actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (request of filteredRequests; track request; let row = $index) {
+            <tr>
+              <td class="text-end">{{ row + (expenseRequestService.pagingMeta.from || 1) }}.</td>
+              <td>
+                <div class="fw-bold">{{ request.voucher_no || ('Unassigned' | translate) }}</div>
+                <small class="text-muted">{{ (request.created_at || request.created) | date : 'medium' }}</small>
+              </td>
+              <td>{{ request.request_dt | date : 'mediumDate' }}</td>
+              <td>{{ request.requested_by || '-' }}</td>
+              <td class="text-end fw-bold">
+                {{ getRequestTotal(request) | number : '1.2-2' }} {{ request.currency?.currency_code || '' }}
+              </td>
+              <td class="text-center">{{ getRequestItemCount(request) }}</td>
+              <td>
+                @if (getRequestStatus(request) === 'pending') {
+                  <span class="badge bg-warning text-dark">{{ 'Pending' | translate }}</span>
+                }
+                @if (getRequestStatus(request) === 'approved') {
+                  <span class="badge bg-success">{{ 'Approved' | translate }}</span>
+                }
+                @if (getRequestStatus(request) === 'rejected') {
+                  <span class="badge bg-danger">{{ 'Rejected' | translate }}</span>
+                }
+                @if (getRequestStatus(request) === 'posted') {
+                  <span class="badge bg-info">{{ 'Posted' | translate }}</span>
+                }
+              </td>
+              <td class="text-center" [noWrap]="true">
+                @if (getRequestStatus(request) === 'pending') {
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-warning m-r-5" (click)="showReviewModal(request)">
+                    <i class="fa fa-check"></i> {{ 'Approve' | translate }}
+                  </button>
+                }
+
+                @if (getRequestStatus(request) === 'approved') {
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-success m-r-5" (click)="showPublishModal(request)">
+                    <i class="fa fa-upload"></i> {{ 'Publish' | translate }}
+                  </button>
+                }
+
+                @if (getRequestStatus(request) === 'approved' || getRequestStatus(request) === 'pending') {
+                  <button type="button" class="btn btn-xs px-2 py-1 btn-primary" (click)="showEditModal(request)">
+                    <i class="fa fa-pencil"></i>
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="card-footer">
+    <app-pagination [service]="expenseRequestService" (paginate)="onPaginate($event)"></app-pagination>
   </div>
 </div>
+
+<app-request-review-modal
+  (approve)="onApproveReview($event)"
+  (reject)="onRejectReview($event)"
+></app-request-review-modal>
+
+<app-request-editor-modal
+  [currencies]="currencyService.getItems()"
+  (save)="onRequestSave($event)"
+></app-request-editor-modal>
+
+<app-expenditure-expense-modal
+  [accounts]="expenseAccountService.getItems()"
+  [expenseTypes]="expenseTypeService.getItems()"
+  [currencies]="currencyService.getItems()"
+  (save)="onPublish($event)"
+></app-expenditure-expense-modal>

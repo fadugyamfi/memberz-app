@@ -27,6 +27,11 @@
               <option [value]="account.id">{{ account.name }}</option>
             }
           </select>
+          @if(form.controls.account_id.invalid && form.controls.account_id.touched) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Expense account is required.' | translate}}</p>
+            </div>
+          }
         </div>
       </div>
 
@@ -39,6 +44,11 @@
               <option [value]="type.id">{{ type.name }}</option>
             }
           </select>
+          @if(form.controls.expense_type_id.invalid && form.controls.expense_type_id.touched) {
+            <div class="messages text-danger">
+              <p class="m-b-0 m-t-5">{{'Expense type is required.' | translate}}</p>
+            </div>
+          }
         </div>
       </div>
 

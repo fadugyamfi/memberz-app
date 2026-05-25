@@ -13,6 +13,10 @@ export class ExpenseRequest extends AppModel {
   public requested_by_id!: number | null;
   public approved_by_id!: number | null;
   public approved_at!: string | null;
+  public requested_by!: string | null;
+  public approved_by!: string | null;
+  public rejected_at!: string | null;
+  public notes!: string | null;
 
   public _organisation!: Organisation | null;
   public _currency!: Currency | null;

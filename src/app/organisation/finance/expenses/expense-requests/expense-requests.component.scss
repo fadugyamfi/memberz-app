@@ -1,0 +1,16 @@
+.status-chip-group {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+
+.table td,
+.table th {
+	vertical-align: middle;
+}
+
+@media (max-width: 767px) {
+	.status-chip-group {
+		width: 100%;
+	}
+}

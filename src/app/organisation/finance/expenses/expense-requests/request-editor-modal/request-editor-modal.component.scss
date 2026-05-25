@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+.editor-body {
+  padding-top: 0.5rem;
+}
+
+.editor-card {
+  border: 1px solid #dbe3ee;
+  box-shadow: none;
+}
+
+.editor-card .card-header {
+  background: #f8fafc;
+  padding: 0.7rem 0.9rem;
+}
+
+.compact-row .form-label {
+  font-size: 0.82rem;
+  color: #5f6f84;
+}
+
+.add-row-btn {
+  margin-top: 0.5rem;
+}
+
+.editor-footer {
+  gap: 0.5rem;
+}

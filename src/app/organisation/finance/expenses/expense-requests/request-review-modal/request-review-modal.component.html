@@ -1,0 +1,102 @@
+<ng-template #reviewModalTpl let-modal>
+  <div class="modal-header review-header">
+    <div>
+      <h5 class="modal-title m-b-0">{{ 'Review Expense Request' | translate }}</h5>
+      <small class="text-muted">
+        {{ request?.voucher_no || ('Unassigned Voucher' | translate) }}
+      </small>
+    </div>
+    <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body review-body">
+    @if (request) {
+      <div class="request-meta-grid mb-4">
+        <div>
+          <span class="text-muted">{{ 'Request Date' | translate }}:</span>
+          <strong class="m-l-5">{{ request.request_dt | date : 'mediumDate' }}</strong>
+        </div>
+        <div>
+          <span class="text-muted">{{ 'Requester' | translate }}:</span>
+          <strong class="m-l-5">{{ request.requested_by || '-' }}</strong>
+        </div>
+        <div>
+          <span class="text-muted">{{ 'Total Amount' | translate }}:</span>
+          <strong class="m-l-5">
+            {{ request.currency?.currency_code || '-' }}
+            {{ totalAmount | number : '1.2-2' }}
+          </strong>
+        </div>
+        <div>
+          <span class="text-muted">{{ 'Approver' | translate }}:</span>
+          <strong class="m-l-5">{{ request.approved_by || '-' }}</strong>
+        </div>
+      </div>
+
+      <div class="card review-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="m-b-0">{{ 'Line Items' | translate }}</h6>
+          <span class="text-muted">{{ 'Items' | translate }}: <strong>{{ lineItems.length }}</strong></span>
+        </div>
+        <div class="table-responsive">
+          <table class="table m-b-0">
+            <thead>
+              <tr>
+                <th>{{ 'Description' | translate }}</th>
+                <th class="text-end">{{ 'Qty' | translate }}</th>
+                <th class="text-end">{{ 'Unit Price' | translate }}</th>
+                <th class="text-end">{{ 'Total' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (lineItems.length === 0) {
+                <tr>
+                  <td colspan="4" class="text-center text-muted p-3">{{ 'No line items found for this request.' | translate }}</td>
+                </tr>
+              }
+              @for (item of lineItems; track item) {
+                <tr>
+                  <td>{{ item.description || '-' }}</td>
+                  <td class="text-end">{{ item.quantity || 0 }}</td>
+                  <td class="text-end">{{ item.unit_price | number : '1.2-2' }}</td>
+                  <td class="text-end fw-bold">{{ item.total | number : '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (!readOnly) {
+        <div class="form-group m-b-0">
+          <label class="form-label fw-bold m-b-6">{{ 'Review Notes (Optional)' | translate }}</label>
+          <textarea
+            class="form-control"
+            rows="3"
+            [formControl]="form.controls.notes"
+            [placeholder]="'Add comments for this decision' | translate"
+          ></textarea>
+        </div>
+      }
+    }
+  </div>
+
+  @if (!readOnly) {
+    <div class="modal-footer review-footer d-flex justify-content-between">
+      <button type="button" class="btn btn-danger" (click)="onReject()">
+          <i class="fa fa-times"></i> {{ 'Reject Request' | translate }}
+      </button>
+
+      <section>
+          <button type="button" class="btn btn-success me-3" (click)="onApprove()">
+            <i class="fa fa-check"></i> {{ 'Approve Request' | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" (click)="close()">{{ 'Cancel' | translate }}</button>
+      </section>
+    </div>
+  } @else {
+    <div class="modal-footer review-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="close()">{{ 'Close' | translate }}</button>
+    </div>
+  }
+</ng-template>
