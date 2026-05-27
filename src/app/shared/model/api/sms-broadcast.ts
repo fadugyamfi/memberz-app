@@ -68,6 +68,10 @@ export class SmsBroadcast extends AppModel {
     return this.sendAttempt?.status === 'failed';
   }
 
+  get sendAttemptBlocked(): boolean {
+    return this.sendAttempt?.status === 'blocked';
+  }
+
   get sendAttemptFailureReason(): string {
     return this.sendAttemptFailed && this.sendAttempt?.reason
       ? this.sendAttempt.reason

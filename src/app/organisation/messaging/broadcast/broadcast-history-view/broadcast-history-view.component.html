@@ -54,7 +54,11 @@
                 <div class="badge badge-danger">{{ 'Failed' | translate }}</div>
                 <div class="text-danger small m-t-5">{{ broadcast.sendAttemptFailureReason }}</div>
               }
-              @if (!broadcast.sent && !broadcast.sendAttemptFailed) {
+              @if (broadcast.sendAttemptBlocked) {
+                <div class="badge badge-danger">{{ 'Blocked' | translate }}</div>
+                <div class="text-danger small m-t-5">{{ broadcast.sendAttemptFailureReason }}</div>
+              }
+              @if (!broadcast.sent && !broadcast.sendAttemptFailed && !broadcast.sendAttemptBlocked) {
                 <div class="badge badge-warning">{{ 'Pending' | translate }}</div>
               }
               @if (broadcast.sent) {
