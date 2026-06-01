@@ -19,7 +19,7 @@ export class FinanceReportingService extends APIService<MemberAccount> {
   }
 
 
-  getNonContributingMembers(year) {
+  getNonContributingMembers(year: number) {
     const params = {
       year
     };
@@ -28,7 +28,7 @@ export class FinanceReportingService extends APIService<MemberAccount> {
   }
 
 
-  getIncomeSummary(data) {
+  getIncomeSummary(data: { start_date: string, end_date: string, currency_id: number }) {
     const params = {
       start_date: data.start_date,
       end_date: data.end_date,
@@ -38,7 +38,7 @@ export class FinanceReportingService extends APIService<MemberAccount> {
     return this.get(`${this.url}/income_summary`, params);
   }
 
-  getTopContributors(year, currency_id) {
+  getTopContributors(year: number, currency_id: number) {
     const params = {
       year,
       currency_id
@@ -47,7 +47,7 @@ export class FinanceReportingService extends APIService<MemberAccount> {
     return this.get(`${this.url}/top_contributors`, params);
   }
 
-  getYearlySummaryReport(data) {
+  getYearlySummaryReport(data: { year: number, currency_id: number }) {
     const params = {
       year: data.year,
       currency_id: data.currency_id
@@ -64,5 +64,26 @@ export class FinanceReportingService extends APIService<MemberAccount> {
     end_date: string
   }) {
     return this.get(`${this.url}/contributors_by_type`, params);
+  }
+
+  getIncomeAndExpenditureReport(params: {
+    year?: number,
+    years?: number[],
+    currency_id: number,
+    start_date?: string,
+    end_date?: string
+  }) {
+    const queryParams: any = {
+      year: params.year,
+      currency_id: params.currency_id,
+      start_date: params.start_date,
+      end_date: params.end_date
+    };
+
+    if (Array.isArray(params.years) && params.years.length > 0) {
+      queryParams['years[]'] = params.years;
+    }
+
+    return this.get(`${this.url}/income_and_expenditure_report`, queryParams);
   }
 }

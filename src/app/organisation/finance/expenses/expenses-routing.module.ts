@@ -8,8 +8,8 @@ const routes: Routes = [
     path: '',
     component: ExpenditureComponent,
     data: {
-      title: 'Expenditure',
-      breadcrumb: 'Expenditure'
+      title: 'Expense',
+      breadcrumb: 'Expense'
     }
   },
   {

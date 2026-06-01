@@ -8,6 +8,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
 import { IncomeSourcesComponent } from './settings/income-sources/income-sources.component';
 import { IncomeEditorComponent } from './income/income-editor/income-editor.component';
 import { IncomeSummaryComponent } from './reports/income-summary/income-summary.component';
+import { IncomeAndExpenditureReportComponent } from './reports/income-and-expenditure-report/income-and-expenditure-report.component';
 import { TopContributorsComponent } from './reports/top-contributors/top-contributors.component';
 import { NonContributingMembersComponent } from './reports/non-contributing-members/non-contributing-members.component';
 import { YearlySummaryReportComponent } from './reports/yearly-summary-report/yearly-summary-report.component';
@@ -28,6 +29,7 @@ import { ExpenseAccountsComponent } from './settings/expense-accounts/expense-ac
         ExpenseAccountsComponent,
         IncomeEditorComponent,
         IncomeSummaryComponent,
+        IncomeAndExpenditureReportComponent,
         TopContributorsComponent,
         NonContributingMembersComponent,
         YearlySummaryReportComponent,

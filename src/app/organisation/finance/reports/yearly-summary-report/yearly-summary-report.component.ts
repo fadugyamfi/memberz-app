@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { FinanceReportingService } from 'src/app/shared/services/api/finance-reporting.services';
-import { ContributionReceiptSettingService } from 'src/app/shared/services/api/contribution-receipt-setting.service';
+import { FinanceReportingService } from '../../../../shared/services/api/finance-reporting.services';
+import { ContributionReceiptSettingService } from '../../../../shared/services/api/contribution-receipt-setting.service';
 import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ContributionReceiptSetting } from 'src/app/shared/model/api/contribution-receipt-setting';
+import { ContributionReceiptSetting } from '../../../../shared/model/api/contribution-receipt-setting';
 import { Subscription } from 'rxjs';
 import { CurrencyService } from '../../../../shared/services/api/currency.service';
 import { SelectYearControlComponent } from '../../../../shared/components/forms/select-year-control/select-year-control.component';
@@ -25,10 +25,10 @@ export class YearlySummaryReportComponent implements OnInit {
   public reportData = [];
   public subscriptions: Subscription[] = [];
   public yearValue: number = new Date().getFullYear();
-  public settings: ContributionReceiptSetting;
-  public default_currency: number;
-  public default_currency_code: string;
-  public selected_currency_code: string;
+  public settings!: ContributionReceiptSetting;
+  public default_currency!: number;
+  public default_currency_code!: string;
+  public selected_currency_code!: string | undefined;
   public showData = false;
 
   public contributionTypesData: any[] = [];
@@ -41,7 +41,7 @@ export class YearlySummaryReportComponent implements OnInit {
     'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  public searchForm: UntypedFormGroup;
+  public searchForm!: UntypedFormGroup;
 
 
   constructor(
@@ -65,37 +65,39 @@ export class YearlySummaryReportComponent implements OnInit {
     });
 
     this.searchForm.valueChanges.subscribe(values => {
-      this.selected_currency_code = this.currencyService.getItem(values.currency_id).currency_code;
+      this.selected_currency_code = this.currencyService.getItem(values.currency_id)?.currency_code;
     });
   }
 
   fetchReportData() {
     this.showData = false;
 
-    const sub = this.reportingService.getYearlySummaryReport(this.searchForm.value).subscribe((data: { contributionTypesData: any[], paymentTypesData: any[] }) => {
-      this.showData = true;
+    const sub = this.reportingService
+      .getYearlySummaryReport(this.searchForm.value)
+      .subscribe((data: any) => {
+        this.showData = true;
 
-      const unique = (value, index, self) => self.indexOf(value) === index;
+        const unique = (value: any, index: number, self: any[]) => self.indexOf(value) === index;
 
-      this.contributionTypeNames = data.contributionTypesData
-        .map(record => record.contribution_type_name)
-        .filter(unique);
+        this.contributionTypeNames = data.contributionTypesData
+          .map((record: any) => record.contribution_type_name)
+          .filter(unique);
 
-      this.contributionTypesData = data.contributionTypesData;
-      this.default_currency_code = data.contributionTypesData[0]?.currency_code;
+        this.contributionTypesData = data.contributionTypesData;
+        this.default_currency_code = data.contributionTypesData[0]?.currency_code;
 
-      this.paymentTypesData = data.paymentTypesData;
-      this.paymentTypeNames = data.paymentTypesData
-        .map(record => record.payment_type_name)
-        .filter(unique);
-    });
+        this.paymentTypesData = data.paymentTypesData;
+        this.paymentTypeNames = data.paymentTypesData
+          .map((record: any) => record.payment_type_name)
+          .filter(unique);
+      });
 
     this.subscriptions.push(sub);
   }
 
 
   fetchReceiptSettings() {
-    const sub = this.receiptSettingService.fetchSettings().subscribe(settings => {
+    const sub = this.receiptSettingService.fetchSettings().subscribe((settings: ContributionReceiptSetting) => {
       this.default_currency = settings.default_currency;
       this.default_currency_code = settings.default_currency_code;
       this.searchForm.patchValue({
@@ -142,13 +144,13 @@ export class YearlySummaryReportComponent implements OnInit {
     return this.paymentTypesData.find(record => record.payment_type_name == typeName && record.month == month)
   }
 
-  getTotalPaymentByMonth(month) {
+  getTotalPaymentByMonth(month: number) {
     return this.paymentTypesData
       .filter(record => record.month == month)
       .reduce((acc, record) => acc + record.amount, 0);
   }
 
-  getTotalByPaymentType(typeName) {
+  getTotalByPaymentType(typeName: string) {
     return this.paymentTypesData
       .filter(record => record.payment_type_name == typeName)
       .reduce((acc, record) => acc + record.amount, 0);

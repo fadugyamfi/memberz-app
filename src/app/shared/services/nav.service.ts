@@ -188,7 +188,7 @@ export class NavService {
         children: [
           { path: '/organisation/finance/dashboard', title: 'Dashboard', type: 'link', icon: 'dashboard', permission: 'finance:dashboard:view' },
           { path: '/organisation/finance/income', title: 'Income', type: 'link', permission: 'finance:income:view' },
-          { path: '/organisation/finance/expenses', title: 'Expenditure', type: 'link' },
+          { path: '/organisation/finance/expenses', title: 'Expense', type: 'link' },
           { path: '/organisation/finance/expenses/requests', title: 'Expense Requests', type: 'link' },
           {
             title: 'Reports',
@@ -197,6 +197,7 @@ export class NavService {
             permission: 'finance:reports:view',
             children: [
               { path: '/organisation/finance/reports/income-summary', title: 'Income Summary', type: 'link' },
+              { path: '/organisation/finance/reports/income-and-expenditure', title: 'Income & Expense', type: 'link' },
               { path: '/organisation/finance/reports/yearly-summary', title: 'Yearly Summary', type: 'link' },
               { path: '/organisation/finance/reports/contributors-by-type', title: 'Contributor Summary', type: 'link' },
               { path: '/organisation/finance/reports/top-contributors', title: 'Top Contributors', type: 'link' },

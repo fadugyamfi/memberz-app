@@ -16,6 +16,14 @@ const routes: Routes = [
     }
   },
   {
+    path: 'income-and-expenditure',
+    loadComponent: () => import('./income-and-expenditure-report/income-and-expenditure-report.component').then(m => m.IncomeAndExpenditureReportComponent),
+    data: {
+      title: 'Income & Expense',
+      breadcrumb: 'Income & Expense'
+    }
+  },
+  {
     path: 'yearly-summary',
     loadComponent: () => import('./yearly-summary-report/yearly-summary-report.component').then(m => m.YearlySummaryReportComponent),
     data: {
