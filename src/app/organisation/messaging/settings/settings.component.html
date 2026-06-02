@@ -93,34 +93,48 @@
                       <p>{{'11 Characters Maximum' | translate}}</p>
                     </div>
                   }
-                </div>
               </div>
             </div>
-            <div class="card-footer text-end">
-              @if (smsAccountService.requesting) {
-                <span class="m-r-15">
-                  <i class="fa fa-spin fa-circle-o-notch"></i> {{'Saving Changes' | translate}}
-                </span>
-              }
-              <button class="btn btn-sm btn-primary m-r-15">{{'Save Changes' | translate}}</button>
-              <button class="btn btn-sm btn-danger" (click)="this.editingAccount = false">{{'Cancel' | translate}}</button>
+
+            <div class="form-group row">
+              <div class="col-sm-3 col-form-label">{{'Sender Name' | translate}}</div>
+              <div class="col-sm-9">
+                <input type="text" class="form-control" placeholder="Name to appear in some messages in place of sender ID"
+                  formControlName="sender_name" />
+                  @if (accountForm.controls?.sender_name.errors?.required) {
+                    <div class="text-danger">
+                      <p>{{'Sender Name is Required' | translate}}</p>
+                    </div>
+                  }
+
+              </div>
             </div>
           </div>
-        </form>
-      </div>
+          <div class="card-footer text-end">
+            @if (smsAccountService.requesting) {
+              <span class="m-r-15">
+                <i class="fa fa-spin fa-circle-o-notch"></i> {{'Saving Changes' | translate}}
+              </span>
+            }
+            <button class="btn btn-sm btn-primary m-r-15">{{'Save Changes' | translate}}</button>
+            <button class="btn btn-sm btn-danger" (click)="this.editingAccount = false">{{'Cancel' | translate}}</button>
+          </div>
+        </div>
+      </form>
     </div>
-  }
+  </div>
+}
 
 
-  @if (!editingAccount) {
-    <div class="row">
-      <div class="col-md-6">
-        <app-sms-summary></app-sms-summary>
-      </div>
-      <div class="col-md-6">
-        @if (smsAccount) {
-          <app-sms-transaction-history></app-sms-transaction-history>
-        }
-      </div>
+@if (!editingAccount) {
+  <div class="row">
+    <div class="col-md-6">
+      <app-sms-summary></app-sms-summary>
     </div>
-  }
+    <div class="col-md-6">
+      @if (smsAccount) {
+        <app-sms-transaction-history></app-sms-transaction-history>
+      }
+    </div>
+  </div>
+}

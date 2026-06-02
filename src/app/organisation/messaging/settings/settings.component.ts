@@ -18,8 +18,8 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class SettingsComponent implements OnInit {
 
-  public smsAccount: SmsAccount;
-  public accountForm: UntypedFormGroup;
+  public smsAccount!: SmsAccount;
+  public accountForm!: UntypedFormGroup;
   public editingAccount = false;
 
   constructor(
@@ -65,8 +65,9 @@ export class SettingsComponent implements OnInit {
 
     this.accountForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(organisation.id),
+      organisation_id: new UntypedFormControl(organisation?.id),
       sender_id: new UntypedFormControl('', [Validators.required, Validators.maxLength(11)]),
+      sender_name: new UntypedFormControl('', [Validators.required]),
       active: new UntypedFormControl(1)
     });
   }
