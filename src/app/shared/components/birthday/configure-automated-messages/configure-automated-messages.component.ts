@@ -56,9 +56,9 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.setupEventListeners();
     this.fetchOrganisationSetting();
     this.setupMessageForm();
-    this.setupEventListeners();
   }
 
   /**
