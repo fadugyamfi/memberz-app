@@ -219,8 +219,11 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
   }
 
   fetchOrganisationSetting() {
-    this.orgSettings =
-      this.organisationSettingService.getOrganisationSettings();
+    this.orgSettings = this.organisationSettingService.getOrganisationSettings();
+
+    if( !this.orgSettings || this.orgSettings.length === 0 ) {
+      this.organisationSettingService.refreshOrgSetting();
+    }
   }
 
   trackChars(e: Event) {
