@@ -18,7 +18,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class SubscriptionComponent implements OnInit, OnDestroy {
 
-  public history: OrganisationSubscription[];
+  public history: OrganisationSubscription[] = [];
   public subs: Subscription[] = [];
 
   constructor(

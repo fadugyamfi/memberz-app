@@ -115,8 +115,8 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
 
   get autoMessagingLabel(): string {
     return this.isAutoMessagingEnabled()
-      ? "Disable Messaging"
-      : "Enable Messaging";
+      ? "Disable"
+      : "Enable";
   }
 
   toggleAutoMessaging() {
@@ -229,18 +229,18 @@ export class ConfigureAutomatedMessagesComponent implements OnInit {
     this.messages = Math.ceil(this.chars / 160);
   }
 
-  private isAutoMessagingEnabled(): boolean {
+  public isAutoMessagingEnabled(): boolean {
     const value = this.autoBirthdayMessagingSetting?.value;
     return value === true || value === "true" || value === 1 || value === "1";
   }
 
   get autoMessagingIcon(): string {
     return this.isAutoMessagingEnabled()
-      ? "fa fa-play-circle"
-      : "fa fa-stop-circle";
+      ? "fa fa-stop-circle"
+      : "fa fa-play-circle";
   }
 
   get autoMessagingTextClass(): string {
-    return this.isAutoMessagingEnabled() ? "text-success" : "text-danger";
+    return this.isAutoMessagingEnabled() ? "text-danger" : "text-success";
   }
 }

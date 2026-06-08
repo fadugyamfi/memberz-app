@@ -21,10 +21,11 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
 })
 export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
 
-  public subscriptionForm: UntypedFormGroup;
-  public activeSubscription: OrganisationSubscription;
+  public subscriptionForm!: UntypedFormGroup;
+  public activeSubscription!: OrganisationSubscription | null | undefined;
   public subs: Subscription[] = [];
-  public subscriptionTypes: SubscriptionType[];
+  public subscriptionTypes: SubscriptionType[] = [];
+  public selectedSubscriptionType?: SubscriptionType;
 
   constructor(
     public events: EventsService,
@@ -49,25 +50,29 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
 
   loadSubscriptionTypes() {
     const organisation = this.organisationService.getActiveOrganisation();
-    const subscription = organisation.active_subscription;
+    const subscription = organisation?.active_subscription;
+    if (!subscription) {
+      return;
+    }
     this.subscriptionTypeService.getTypesUpradeableFrom(subscription.subscription_type_id).subscribe(
       (subscriptionTypes) => {
-        this.subscriptionTypes = subscriptionTypes.filter(s => s.initial_price > subscription.subscription_type.initial_price);
+        this.subscriptionTypes = subscriptionTypes;
       }
     );
   }
 
   setupForm() {
     const organisation = this.organisationService.getActiveOrganisation();
-    this.activeSubscription = organisation.active_subscription;
+    this.activeSubscription = organisation?.active_subscription;
 
     this.subscriptionForm = new UntypedFormGroup({
-      organisation_id: new UntypedFormControl( organisation.id ),
+      organisation_id: new UntypedFormControl( organisation?.id ),
       subscription_type_name: new UntypedFormControl(
-        this.activeSubscription.subscription_type.description
+        this.activeSubscription?.subscription_type?.description
+
       ),
       subscription_type_id: new UntypedFormControl('', [Validators.required]),
-      organisation_subscription_id: new UntypedFormControl(this.activeSubscription.id),
+      organisation_subscription_id: new UntypedFormControl(this.activeSubscription?.id),
       length: new UntypedFormControl('', [Validators.required]),
       next_upgrade_date: new UntypedFormControl(),
       subscription_cost: new UntypedFormControl(),
@@ -79,6 +84,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptionForm.controls.subscription_type_id.valueChanges.subscribe(value => {
+      this.selectedSubscriptionType = this.subscriptionTypes.find(s => s.id === parseInt(value, 10));
       this.calculateUpgradeInfo(null, value);
     });
 
@@ -91,7 +97,7 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
    * @param length the number of months for the subscription
    * @param type_id the id of the subscription type
    */
-  calculateUpgradeInfo(length, type_id = null) {
+  calculateUpgradeInfo(length: number | null, type_id: number | null = null) {
     const sub_length = parseInt(length || this.subscriptionForm.value.length, 10);
     const subscription_type_id = parseInt(type_id || this.subscriptionForm.value.subscription_type_id, 10);
 
@@ -161,22 +167,13 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
       });
 
     this.subs.push(sub);
-
-    // Swal.fire({
-    //   icon: 'warning',
-    //   title: this.translate.instant('Ugrading Subscription'),
-    //   text: message,
-    //   showCancelButton: true,
-    //   cancelButtonColor: '#933'
-    // }).then(action => {
-    //   if (action.value) {
-
-    //   }
-    // });
   }
 
   updateOrganisationSubscription(subscription: OrganisationSubscription) {
     const organisation = this.organisationService.getActiveOrganisation();
+    if (!organisation) {
+      return;
+    }
     organisation.active_subscription = subscription;
     this.organisationService.setActiveOrganisation(organisation);
   }

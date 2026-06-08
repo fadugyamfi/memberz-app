@@ -13,15 +13,20 @@ import { RouterLink } from '@angular/router';
 import { SmsSummaryComponent } from '../../shared/components/charts/sms-summary/sms-summary.component';
 import { FinanceTrendComponent } from '../../shared/components/charts/finance-trend/finance-trend.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { ConfigureAutomatedMessagesComponent } from '../../shared/components/birthday/configure-automated-messages/configure-automated-messages.component';
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
-    imports: [GeneralStatisticsComponent, MembershipOverviewComponent, LoadingRotateDashedComponent, AvatarModule, ViewProfileDirective, RouterLink, SmsSummaryComponent, FinanceTrendComponent, AsyncPipe, DatePipe, TranslateModule]
+    imports: [
+      GeneralStatisticsComponent, MembershipOverviewComponent, LoadingRotateDashedComponent, 
+      AvatarModule, ViewProfileDirective, RouterLink, SmsSummaryComponent, FinanceTrendComponent, 
+      AsyncPipe, DatePipe, TranslateModule, ConfigureAutomatedMessagesComponent
+    ]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
 
-  public todaysBirthdays$: Observable<any>;
+  public todaysBirthdays$!: Observable<any>;
 
   constructor(
     public membershipService: OrganisationMemberService
@@ -35,13 +40,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   }
 
-  fetchTodaysBirthdays() {
+  fetchTodaysBirthdays(): Observable<OrganisationMember[]> {
     return this.todaysBirthdays$ = this.membershipService.birthdays({
       'month': moment().utc().month() + 1,
       'day': moment().utc().date(),
     }).pipe(
-      map(response => {
-        return response['data'].map(data => new OrganisationMember(data));
+      map((response: any) => {
+        return response['data'].map((data: any) => new OrganisationMember(data));
       }),
       catchError(() => {
         return this.fetchTodaysBirthdays();

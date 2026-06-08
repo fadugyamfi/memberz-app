@@ -17,7 +17,7 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class SubscriptionStatusComponent implements OnInit, OnDestroy {
 
-  public organisation: Organisation;
+  public organisation: Organisation | null = null;
   public subs: Subscription[] = [];
 
   constructor(
@@ -61,7 +61,7 @@ export class SubscriptionStatusComponent implements OnInit, OnDestroy {
   }
 
   paySubscription() {
-    this.router.navigate(['/organisation/settings/invoice-payment', this.organisation.active_subscription?.organisation_invoice.id]);
+    this.router.navigate(['/organisation/settings/invoice-payment', this.organisation?.active_subscription?.organisation_invoice?.id]);
   }
 
   
