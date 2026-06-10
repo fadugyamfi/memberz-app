@@ -73,6 +73,28 @@
       <img src="/assets/images/icons/circle-document.svg" height="180" class="m-b-30" />
       <h4 class="fw-bold">{{'No Expenditure Records Found' | translate}}</h4>
       <h6>{{'Please search for records or add a new one to display results here' | translate}}</h6>
+
+      @if (expenseTypeService.hasZeroItems() || expenseAccountService.hasZeroItems()) {
+        <div class="m-t-20">
+          <p class="text-muted">
+            {{ 'To record expenses you must first set up expense types and expense accounts.' | translate }}
+          </p>
+
+          <div class="d-flex justify-content-center g-2">
+            @if (expenseTypeService.hasZeroItems()) {
+              <a class="btn btn-outline-primary m-r-10" [routerLink]="'/organisation/finance/settings/expense-types'">
+                <i class="fa fa-list m-r-5"></i> {{ 'Setup Expense Types' | translate }}
+              </a>
+            }
+
+            @if (expenseAccountService.hasZeroItems()) {
+              <a class="btn btn-outline-primary" [routerLink]="'/organisation/finance/settings/expense-accounts'">
+                <i class="fa fa-credit-card m-r-5"></i> {{ 'Setup Expense Accounts' | translate }}
+              </a>
+            }
+          </div>
+        </div>
+      }
     </div>
   }
 

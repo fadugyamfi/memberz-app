@@ -11,7 +11,7 @@ import { ExpenseAccountService } from '../../../../shared/services/api/expense-a
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
 import { EventsService } from '../../../../shared/services/events.service';
 import { DecimalPipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-expense-accounts',
@@ -22,7 +22,7 @@ import { TranslateModule } from '@ngx-translate/core';
 export class ExpenseAccountsComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription[] = [];
-  public editorForm: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
   readonly editorModal = viewChild<any>('editorModal');
 
   public accountTypes = ['Current', 'Savings', 'Investment', 'Other'];
@@ -33,7 +33,8 @@ export class ExpenseAccountsComponent implements OnInit, OnDestroy {
     public currencyService: CurrencyService,
     public events: EventsService,
     public modalService: NgbModal,
-    public organisationService: OrganisationService
+    public organisationService: OrganisationService,
+    public translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -89,7 +90,7 @@ export class ExpenseAccountsComponent implements OnInit, OnDestroy {
   setupEditorForm() {
     this.editorForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
+      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation()?.id),
       name: new UntypedFormControl('', Validators.required),
       description: new UntypedFormControl(),
       account_type: new UntypedFormControl('', Validators.required),
@@ -130,13 +131,17 @@ export class ExpenseAccountsComponent implements OnInit, OnDestroy {
 
   deleteAccount(expenseAccount: ExpenseAccount) {
     Swal.fire({
-      title: 'Confirm Deletion',
-      text: `This action will delete "${expenseAccount.name}" from the database. This action currently cannot be reverted`,
+      title: this.translate.instant('Confirm Deletion'),
+      text: this.translate.instant('This action will delete "{{name}}" from the database. This action currently cannot be reverted', { name: expenseAccount.name }),
       icon: 'warning',
       showCancelButton: true,
     }).then((action) => {
       if (action.value) {
-        Swal.fire('Deleting Expense Account', 'Please wait ...', 'error');
+        Swal.fire(
+          this.translate.instant('Deleting Expense Account'),
+          this.translate.instant('Please wait') + ' ...',
+          'error'
+        );
         Swal.showLoading();
         this.expenseAccountService.remove(expenseAccount);
       }

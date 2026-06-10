@@ -20,12 +20,18 @@ import { SelectCurrencyControlComponent } from '../../../shared/components/forms
 import { SelectBankControlComponent } from '../../../shared/components/forms/select-bank-control/select-bank-control.component';
 import { IncomeEditorComponent } from './income-editor/income-editor.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-income',
     templateUrl: './income.component.html',
     styleUrls: ['./income.component.scss'],
-    imports: [ViewProfileDirective, PaginationComponent, FormsModule, ReactiveFormsModule, MemberControlComponent, SelectPaymentTypeControlComponent, SelectMonthControlComponent, SelectYearControlComponent, SelectCurrencyControlComponent, SelectBankControlComponent, IncomeEditorComponent, CurrencyPipe, DatePipe, TranslateModule]
+    imports: [
+      ViewProfileDirective, PaginationComponent, FormsModule, ReactiveFormsModule, 
+      MemberControlComponent, SelectPaymentTypeControlComponent, SelectMonthControlComponent, 
+      SelectYearControlComponent, SelectCurrencyControlComponent, SelectBankControlComponent, 
+      IncomeEditorComponent, CurrencyPipe, DatePipe, TranslateModule, RouterLink
+    ]
 })
 export class IncomeComponent implements OnInit, OnDestroy {
 

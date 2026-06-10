@@ -9,7 +9,7 @@ import { ExpenseTypeService } from '../../../../shared/services/api/expense-type
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
 import { EventsService } from '../../../../shared/services/events.service';
 import { UiSwitchModule } from 'ngx-ui-switch';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-expense-types',
@@ -20,14 +20,15 @@ import { TranslateModule } from '@ngx-translate/core';
 export class ExpenseTypesComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription[] = [];
-  public editorForm: UntypedFormGroup;
+  public editorForm!: UntypedFormGroup;
   readonly editorModal = viewChild<any>('editorModal');
 
   constructor(
     public expenseTypeService: ExpenseTypeService,
     public events: EventsService,
     public modalService: NgbModal,
-    public organisationService: OrganisationService
+    public organisationService: OrganisationService,
+    public translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -70,7 +71,7 @@ export class ExpenseTypesComponent implements OnInit, OnDestroy {
   setupEditorForm() {
     this.editorForm = new UntypedFormGroup({
       id: new UntypedFormControl(),
-      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation().id),
+      organisation_id: new UntypedFormControl(this.organisationService.getActiveOrganisation()?.id),
       name: new UntypedFormControl('', Validators.required),
       description: new UntypedFormControl(),
       member_required: new UntypedFormControl(false),
@@ -107,13 +108,17 @@ export class ExpenseTypesComponent implements OnInit, OnDestroy {
 
   deleteType(expenseType: ExpenseType) {
     Swal.fire({
-      title: 'Confirm Deletion',
-      text: `This action will delete "${expenseType.name}" from the database. This action currently cannot be reverted`,
+      title: this.translate.instant('Confirm Deletion'),
+      text: this.translate.instant('This action will delete "{{name}}" from the database. This action currently cannot be reverted', { name: expenseType.name }),
       icon: 'warning',
       showCancelButton: true,
     }).then((action) => {
       if (action.value) {
-        Swal.fire('Deleting Expense Type', 'Please wait ...', 'error');
+        Swal.fire(
+          this.translate.instant('Deleting Expense Type'),
+          this.translate.instant('Please wait') + ' ...',
+          'error'
+        );
         Swal.showLoading();
         this.expenseTypeService.remove(expenseType);
       }

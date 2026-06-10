@@ -171,7 +171,7 @@ export class ExpenditureComponent implements OnInit, OnDestroy {
 
   onSave(values: any) {
     const expense = new Expense({
-      organisation_id: this.organisationService.getActiveOrganisation().id,
+      organisation_id: this.organisationService.getActiveOrganisation()?.id,
       ...values
     });
     const queryParams = {
@@ -194,7 +194,7 @@ export class ExpenditureComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const organisationId = this.organisationService.getActiveOrganisation().id;
+    const organisationId = this.organisationService.getActiveOrganisation()?.id;
 
     const basePayload = {
       organisation_id: organisationId,
