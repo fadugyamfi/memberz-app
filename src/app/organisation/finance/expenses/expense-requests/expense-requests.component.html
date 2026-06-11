@@ -69,11 +69,11 @@
         <thead>
           <tr>
             <th colspan="2">{{ 'Request' | translate }}</th>
-            <th>{{ 'Date' | translate }}</th>
+            <!-- <th>{{ 'Date' | translate }}</th> -->
             <th>{{ 'Requester' | translate }}</th>
-            <th class="text-end">{{ 'Amount' | translate }}</th>
             <th class="text-center">{{ 'Items' | translate }}</th>
-            <th>{{ 'Status' | translate }}</th>
+            <th class="text-center">{{ 'Status' | translate }}</th>
+            <th class="text-end">{{ 'Amount' | translate }}</th>
             <th class="text-center">{{ 'Actions' | translate }}</th>
           </tr>
         </thead>
@@ -83,15 +83,12 @@
               <td class="text-end">{{ row + (expenseRequestService.pagingMeta.from || 1) }}.</td>
               <td>
                 <div class="fw-bold">{{ request.voucher_no || ('Unassigned' | translate) }}</div>
-                <small class="text-muted">{{ (request.created_at || request.created) | date : 'medium' }}</small>
+                <small class="text-muted">{{ (request.request_dt || request.created_at) | date : 'mediumDate' }}</small>
               </td>
-              <td>{{ request.request_dt | date : 'mediumDate' }}</td>
+              <!-- <td>{{ request.request_dt | date : 'mediumDate' }}</td> -->
               <td>{{ request.requested_by || '-' }}</td>
-              <td class="text-end fw-bold">
-                {{ getRequestTotal(request) | number : '1.2-2' }} {{ request.currency?.currency_code || '' }}
-              </td>
               <td class="text-center">{{ getRequestItemCount(request) }}</td>
-              <td>
+              <td class="text-center">
                 @if (getRequestStatus(request) === 'pending') {
                   <span class="badge bg-warning text-dark">{{ 'Pending' | translate }}</span>
                 }
@@ -104,6 +101,9 @@
                 @if (getRequestStatus(request) === 'posted') {
                   <span class="badge bg-info">{{ 'Posted' | translate }}</span>
                 }
+              </td>
+              <td class="text-end fw-bold">
+                {{ getRequestTotal(request) | number : '1.2-2' }} {{ request.currency?.currency_code || '' }}
               </td>
               <td class="text-center" [noWrap]="true">
                 @if (getRequestStatus(request) === 'pending') {
@@ -143,6 +143,7 @@
 
 <app-request-editor-modal
   [currencies]="currencyService.getItems()"
+  [expenseTypes]="expenseTypeService.getItems()"
   (save)="onRequestSave($event)"
 ></app-request-editor-modal>
 

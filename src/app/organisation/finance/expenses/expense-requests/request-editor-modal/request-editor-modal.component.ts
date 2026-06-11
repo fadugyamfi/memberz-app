@@ -9,6 +9,7 @@ export interface RequestItemRow {
   quantity: number | null;
   unit_price: number | null;
   total: number;
+  expense_type_id?: number | null;
 }
 
 @Component({
@@ -21,6 +22,7 @@ export class RequestEditorModalComponent {
   readonly editorModalTpl = viewChild<any>('editorModalTpl');
 
   @Input() currencies: any[] = [];
+  @Input() expenseTypes: any[] = [];
 
   @Output() save = new EventEmitter<{ request: any; items: RequestItemRow[] }>();
 
@@ -79,6 +81,19 @@ export class RequestEditorModalComponent {
     row.total = Number((quantity * unitPrice).toFixed(2));
   }
 
+  onExpenseTypeChange(row: RequestItemRow, expenseTypeId: number | string | null): void {
+    const normalizedExpenseTypeId = expenseTypeId === null || expenseTypeId === '' ? null : Number(expenseTypeId);
+
+    row.expense_type_id = normalizedExpenseTypeId;
+
+    if (!normalizedExpenseTypeId) {
+      row.description = '';
+      return;
+    }
+
+    row.description = this.resolveExpenseTypeName(normalizedExpenseTypeId);
+  }
+
   onSave(e: Event): void {
     e.preventDefault();
 
@@ -110,13 +125,16 @@ export class RequestEditorModalComponent {
         const quantity = Number(row.quantity) || 0;
         const unitPrice = Number(row.unit_price) || 0;
         const total = Number((quantity * unitPrice).toFixed(2));
+        const expenseTypeName = row.expense_type_id ? this.resolveExpenseTypeName(row.expense_type_id) : '';
+        const description = (row.description || expenseTypeName || '').trim();
 
         return {
           id: row.id,
-          description: (row.description || '').trim(),
+          description,
           quantity,
           unit_price: unitPrice,
-          total
+          total,
+          expense_type_id: row.expense_type_id || null
         };
       })
       .filter(row => !!row.description && row.quantity > 0);
@@ -138,9 +156,11 @@ export class RequestEditorModalComponent {
     }
 
     return items.map(item => {
+      const expenseTypeId = item.expense_type_id ? Number(item.expense_type_id) : null;
       const row: RequestItemRow = {
         id: item.id,
-        description: item.description || '',
+        expense_type_id: expenseTypeId,
+        description: item.description || (expenseTypeId ? this.resolveExpenseTypeName(expenseTypeId) : ''),
         quantity: Number(item.quantity) || null,
         unit_price: Number(item.unit_price) || null,
         total: Number(item.total) || 0
@@ -156,7 +176,8 @@ export class RequestEditorModalComponent {
       description: '',
       quantity: 1,
       unit_price: null,
-      total: 0
+      total: 0,
+      expense_type_id: -1
     };
   }
 
@@ -166,5 +187,15 @@ export class RequestEditorModalComponent {
     }
 
     return String(value).substring(0, 10);
+  }
+
+  private resolveExpenseTypeName(expenseTypeId: number): string {
+    const expenseType = this.expenseTypes.find(type => Number(type.id) === Number(expenseTypeId));
+
+    return expenseType?.name || expenseType?.description || '';
+  }
+
+  public clearOtherSelection(row: RequestItemRow): void {
+    row.expense_type_id = -1;
   }
 }

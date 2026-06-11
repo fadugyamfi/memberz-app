@@ -50,18 +50,42 @@
         </div>
         <div class="card-body p-3">
           @for (row of lineItems; track row; let i = $index) {
-            <div class="row g-2 align-items-end compact-row mb-2">
+            <div class="row g-2 align-items-start compact-row mb-3">
               <div class="col-md-5">
                 @if (i === 0) {
-                  <label class="form-label m-b-4">{{ 'Description' | translate }}</label>
+                  <label class="form-label m-b-4">{{ 'Expense Type' | translate }}</label>
                 }
-                <input
-                  type="text"
-                  class="form-control"
-                  [(ngModel)]="row.description"
-                  [ngModelOptions]="{ standalone: true }"
-                  [placeholder]="'e.g. Sound system rental' | translate"
-                />
+
+                @if (row.expense_type_id) {
+                  <select
+                    class="form-select"
+                    [(ngModel)]="row.expense_type_id"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="onExpenseTypeChange(row, $event)"
+                  >
+                    <option value="-1">{{ 'Select Expense Type' | translate }}</option>
+                    @for (expenseType of expenseTypes; track expenseType) {
+                      <option [ngValue]="expenseType.id">{{ expenseType.name || expenseType.description }}</option>
+                    }
+                    <option [ngValue]="null">{{ 'Other' | translate }}</option>
+                  </select>
+                }
+
+                @if (!row.expense_type_id) {
+                  <input
+                    type="text"
+                    class="form-control"
+                    [(ngModel)]="row.description"
+                    [ngModelOptions]="{ standalone: true }"
+                    [placeholder]="'e.g. Sound system rental' | translate"
+                  />
+                  <small class="text-muted">
+                    {{ 'Provide a description or' | translate }} 
+                    <button type="button" class="btn btn-link p-0" (click)="clearOtherSelection(row)">
+                      {{ 'select item' | translate }}
+                    </button>
+                  </small>
+                }
               </div>
               <div class="col-md-2">
                 @if (i === 0) {

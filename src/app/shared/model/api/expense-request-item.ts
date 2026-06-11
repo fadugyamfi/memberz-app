@@ -2,11 +2,13 @@ import { AppModel } from './app.model';
 import { Currency } from './currency';
 import { ExpenseRequest } from './expense-request';
 import { Organisation } from './organisation';
+import { ExpenseType } from './expense-type';
 
 export class ExpenseRequestItem extends AppModel {
 
   public organisation_id!: number;
   public expense_request_id!: number;
+  public expense_type_id!: number;
   public description!: string;
   public currency_id!: number;
   public quantity!: number;
@@ -16,6 +18,7 @@ export class ExpenseRequestItem extends AppModel {
   public _organisation!: Organisation | null;
   public _expense_request!: ExpenseRequest | null;
   public _currency!: Currency | null;
+  public _expense_type!: ExpenseType | null;
 
   constructor(data: object) {
     super(data);
@@ -43,5 +46,13 @@ export class ExpenseRequestItem extends AppModel {
 
   get currency(): Currency | null {
     return this._currency;
+  }
+
+  set expense_type(value) {
+    this._expense_type = value ? new ExpenseType(value) : null;
+  }
+
+  get expense_type(): ExpenseType | null {
+    return this._expense_type;
   }
 }

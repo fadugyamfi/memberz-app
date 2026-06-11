@@ -266,6 +266,7 @@ export class ExpenseRequestsComponent implements OnInit, OnDestroy {
       amount: payload.request.amount,
       items: payload.items.map(item => ({
         id: item.id,
+        expense_type_id: item.expense_type_id || null,
         description: item.description,
         quantity: Number(item.quantity) || 0,
         unit_price: Number(item.unit_price) || 0,
