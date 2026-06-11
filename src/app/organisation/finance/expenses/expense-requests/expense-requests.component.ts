@@ -11,7 +11,7 @@ import { ExpenseService } from '../../../../shared/services/api/expense.service'
 import { ExpenseTypeService } from '../../../../shared/services/api/expense-type.service';
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
 import { ExpenditureExpenseModalComponent } from '../expenditure/expenditure-expense-modal/expenditure-expense-modal.component';
-import { RequestEditorModalComponent } from './request-editor-modal/request-editor-modal.component';
+import { RequestEditorModalComponent, RequestItemRow } from './request-editor-modal/request-editor-modal.component';
 import { RequestReviewModalComponent } from './request-review-modal/request-review-modal.component';
 import { PageEvent } from '../../../../shared/components/pagination/pagination.component';
 import { EventsService } from '../../../../shared/services/events.service';
@@ -29,13 +29,7 @@ interface RequestEditorSavePayload {
     requested_by: string;
     requested_by_id?: number;
   };
-  items: Array<{
-    id?: number;
-    description: string;
-    quantity: number;
-    unit_price: number;
-    total: number;
-  }>;
+  items: Array<RequestItemRow>;
 }
 
 @Component({

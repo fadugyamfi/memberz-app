@@ -33,7 +33,7 @@ export class MemberControlComponent {
   readonly avatarPosition = input('start');
   readonly selected = output<OrganisationMember | null | undefined>();
 
-  private _membership?: OrganisationMember | null;
+  private _membership?: OrganisationMember | null | undefined;
   public searching = false;
   public searchFailed = false;
 
@@ -50,7 +50,7 @@ export class MemberControlComponent {
   ) { }
 
   @Input()
-  set membership(value: OrganisationMember | null) {
+  set membership(value: OrganisationMember | null | undefined) {
     this._membership = value;
 
     if ( this.membership ) {

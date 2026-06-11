@@ -3,7 +3,7 @@ import { UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { ExpenseRequest } from '../../../../../shared/model/api/expense-request';
 
-interface RequestItemRow {
+export interface RequestItemRow {
   id?: number;
   description: string;
   quantity: number | null;
