@@ -65,12 +65,9 @@
         <div class="card-footer text-end">
           <!-- <button type="submit" class="btn btn-primary m-r-15">{{'Pay Subscription' | translate}}</button> -->
           <button
-                angular4-paystack
                 type="button"
                 class="btn btn-success m-r-15"
-                [paystackOptions]="options"
-                (onClose)="paymentCancel()"
-                (callback)="paymentDone($event)"
+                (click)="payNow()"
                 [disabled]="!readyToPay"
               >
                 {{ 'Pay Now' | translate }}

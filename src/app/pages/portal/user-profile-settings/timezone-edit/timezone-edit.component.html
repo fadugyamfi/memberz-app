@@ -5,8 +5,9 @@
   <div class="card-body">
     <div class="row">
       <div class="col-8">
-        <ng-moment-timezone-picker [(ngModel)]="timeZone">
-        </ng-moment-timezone-picker>
+        <select class="form-control" [(ngModel)]="timeZone">
+          <option *ngFor="let tz of timeZoneOptions" [ngValue]="tz">{{ tz }}</option>
+        </select>
       </div>
 
       <div class="col-4 text-end">

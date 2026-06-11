@@ -10,16 +10,25 @@ import Swal from 'sweetalert2';
 import { OrganisationInvoiceService } from '../../../shared/services/api/organisation-invoice.service';
 import { OrganisationInvoice } from '../../../shared/model/api/organisation-invoice';
 // import { SlydepayWrapperService } from '../../../shared/services/slydepay-wrapper.service';
-import { PaystackOptions, Angular4PaystackModule } from 'angular4-paystack';
+import PaystackPop from '@paystack/inline-js';
 import { AuthService } from '../../../shared/services/api/auth.service';
 import { SmsAccountService } from '../../../shared/services/api/sms-account.service';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
+import { environment } from '../../../../environments/environment';
+
+interface PaystackOptions {
+  amount: number;
+  email: string;
+  ref: string;
+  channels?: string[];
+  currency?: string;
+}
 
 @Component({
     selector: 'app-invoice-payment',
     templateUrl: './invoice-payment.component.html',
     styleUrls: ['./invoice-payment.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, Angular4PaystackModule, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, TranslateModule]
 })
 export class InvoicePaymentComponent implements OnInit {
 
@@ -133,7 +142,7 @@ export class InvoicePaymentComponent implements OnInit {
       confirmButtonText: 'Yes',
       cancelButtonText: 'No',
       showCancelButton: true
-    }).then(action => {
+    }).then((action: any) => {
       if (action.value) {
         this.handleRedirect();
       }
@@ -146,6 +155,26 @@ export class InvoicePaymentComponent implements OnInit {
 
   paymentInit() {
     console.log('Payment initialized');
+  }
+
+  payNow() {
+    if (!this.readyToPay) {
+      return;
+    }
+
+    this.paymentInit();
+
+    const popup = new PaystackPop();
+    popup.newTransaction({
+      key: environment.paystack?.key,
+      email: this.options.email,
+      amount: this.options.amount,
+      ref: this.options.ref,
+      currency: this.options.currency,
+      channels: this.options.channels,
+      onSuccess: (transaction: unknown) => this.paymentDone(transaction),
+      onCancel: () => this.paymentCancel(),
+    });
   }
 
   paymentDone(ref: any) {

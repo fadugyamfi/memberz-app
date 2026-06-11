@@ -12,7 +12,6 @@ import { TimezoneEditComponent } from './user-profile-settings/timezone-edit/tim
 import { DeleteAccountComponent } from './user-profile-settings/delete-account/delete-account.component';
 import { TwofaEnableComponent } from './user-profile-settings/twofa-enable/twofa-enable.component';
 import { ChangePasswordComponent } from './user-profile-settings/change-password/change-password.component';
-import { MomentTimezonePickerModule } from 'moment-timezone-picker';
 import { NotificationsComponent } from './notifications/notifications.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -33,7 +32,6 @@ const avatarSourcesOrder = [AvatarSource.CUSTOM, AvatarSource.INITIALS];
         NgxIntlTelInputModule,
         NgbModule,
         // CreateOrganisationModule,
-        MomentTimezonePickerModule,
         AvatarModule.forRoot({
             sourcePriorityOrder: avatarSourcesOrder
         }),

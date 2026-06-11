@@ -6,7 +6,7 @@ var secondary = localStorage.getItem('secondary_color') || '#1ea6ec';
 
 export interface Chart {
 	type: any;
-	data: Chartist.IChartistData;
+	data: any;
 	options?: any;
 	responsiveOptions?: any;
 	events?: ChartEvent;
@@ -86,7 +86,7 @@ export var chart3: Chart = {
 		},
 		axisX: {
 			showGrid: false,
-			labelInterpolationFnc: function (value) {
+			labelInterpolationFnc: function (value: any) {
 				return value[0];
 			}
 		}
@@ -122,13 +122,13 @@ export var chart4: Chart = {
 		}
 	},
 	events: {
-		draw: (data: Object) => {
-			if (data['type'] === 'bar') {
-				data['element'].attr({
-					style: 'stroke-width: 2px'
-				});
-			}
-		}
+		// draw: (data: Object) => {
+		// 	if (data['type'] === 'bar') {
+		// 		data['element'].attr({
+		// 			style: 'stroke-width: 2px'
+		// 		});
+		// 	}
+		// }
 	}
 };
 
@@ -156,13 +156,13 @@ export var chart5: Chart = {
 		}
 	},
 	events: {
-		draw: (data: Object) => {
-			if (data['type'] === 'bar') {
-				data['element'].attr({
-					style: 'stroke-width: 2px'
-				});
-			}
-		}
+		// draw: (data: Object) => {
+		// 	if (data['type'] === 'bar') {
+		// 		data['element'].attr({
+		// 			style: 'stroke-width: 2px'
+		// 		});
+		// 	}
+		// }
 	}
 };
 

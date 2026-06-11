@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { NgFor } from '@angular/common';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
-import { MomentTimezonePickerModule } from 'moment-timezone-picker';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { MemberAccount } from '../../../../shared/model/api/member-account';
@@ -13,11 +13,12 @@ import { MemberAccountService } from '../../../../shared/services/api/member-acc
     selector: 'app-timezone-edit',
     templateUrl: './timezone-edit.component.html',
     styleUrls: ['./timezone-edit.component.scss'],
-    imports: [MomentTimezonePickerModule, FormsModule, TranslateModule]
+    imports: [NgFor, FormsModule, TranslateModule]
 })
 export class TimezoneEditComponent implements OnInit {
 
-  public timeZone: any;
+  public timeZone = '';
+  public timeZoneOptions: string[] = [];
   private memberAccount!: MemberAccount;
   private subscriptions: Subscription[] = [];
 
@@ -28,6 +29,7 @@ export class TimezoneEditComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.initializeTimeZoneOptions();
     this.initializeMemberAccount();
     this.setupEvents();
   }
@@ -39,7 +41,21 @@ export class TimezoneEditComponent implements OnInit {
 
   initializeMemberAccount() {
     this.memberAccount = this.authService.userStorageData();
-    this.timeZone = this.memberAccount.timezone;
+    this.timeZone = this.memberAccount.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    if (this.timeZone && !this.timeZoneOptions.includes(this.timeZone)) {
+      this.timeZoneOptions = [this.timeZone, ...this.timeZoneOptions];
+    }
+  }
+
+  initializeTimeZoneOptions() {
+    const supportedValuesOf = (Intl as unknown as {
+      supportedValuesOf?: (key: string) => string[];
+    }).supportedValuesOf;
+
+    this.timeZoneOptions = supportedValuesOf
+      ? supportedValuesOf('timeZone')
+      : [Intl.DateTimeFormat().resolvedOptions().timeZone];
   }
 
   setupEvents() {
@@ -56,7 +72,7 @@ export class TimezoneEditComponent implements OnInit {
 
 
   saveTimeZone() {
-    this.memberAccount.timezone = this.timeZone.nameValue;
+    this.memberAccount.timezone = this.timeZone;
 
     this.memberAccountService.update(this.memberAccount);
   }
