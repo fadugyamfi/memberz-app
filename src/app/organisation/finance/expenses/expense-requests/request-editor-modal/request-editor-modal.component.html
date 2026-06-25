@@ -79,9 +79,9 @@
                     [ngModelOptions]="{ standalone: true }"
                     [placeholder]="'e.g. Sound system rental' | translate"
                   />
-                  <small class="text-muted">
+                  <small class="text-muted d-flex align-items-center">
                     {{ 'Provide a description or' | translate }} 
-                    <button type="button" class="btn btn-link p-0" (click)="clearOtherSelection(row)">
+                    <button type="button" class="btn btn-link p-0 ms-1" (click)="clearOtherSelection(row)">
                       {{ 'select item' | translate }}
                     </button>
                   </small>
