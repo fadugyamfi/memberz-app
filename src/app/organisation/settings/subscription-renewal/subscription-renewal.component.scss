@@ -1,0 +1,100 @@
+.subscription-plan-options {
+	display: flex;
+	gap: 12px;
+	overflow-x: auto;
+	padding-bottom: 4px;
+	--theme-default: #0194f6;
+}
+
+.subscription-plan-card {
+	background: #fff;
+	border: 1px solid #e6edef;
+	border-radius: 6px;
+	color: #2b2b2b;
+	flex: 1 0 260px;
+	min-height: 100%;
+    max-width: 300px;
+	padding: 16px;
+	text-align: left;
+
+	&.selected {
+		border-color: var(--theme-default);
+		box-shadow: 0 10px 24px rgba(1, 148, 246, 0.18);
+	}
+
+	&.current {
+		cursor: default;
+	}
+}
+
+.plan-header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 12px;
+}
+
+.plan-name,
+.plan-includes,
+.plan-feature {
+	display: block;
+}
+
+.plan-name {
+	color: var(--theme-default);
+	font-weight: 600;
+}
+
+.plan-price {
+	color: #2b2b2b;
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.plan-status {
+	border: 1px solid var(--theme-default);
+	border-radius: 10px;
+	color: var(--theme-default);
+	display: inline-block;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1;
+	margin-top: 6px;
+	padding: 4px 7px;
+	text-transform: uppercase;
+}
+
+.plan-includes {
+	color: #898989;
+	font-size: 12px;
+	margin-bottom: 6px;
+}
+
+.plan-feature {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	font-size: 12px;
+	line-height: 1.5;
+
+	&.unavailable {
+		color: #9aa7b0;
+		text-decoration: line-through;
+
+		.plan-feature-icon {
+			background: #b7c1c8;
+		}
+	}
+}
+
+.plan-feature-icon {
+	background: var(--theme-default);
+	border-radius: 50%;
+	display: inline-block;
+	flex: 0 0 6px;
+	height: 6px;
+	margin-top: 6px;
+	width: 6px;
+}

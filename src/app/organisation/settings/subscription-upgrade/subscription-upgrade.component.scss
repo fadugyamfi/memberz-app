@@ -1,0 +1,127 @@
+.subscription-plan-options {
+	display: flex;
+	gap: 12px;
+	overflow-x: auto;
+	padding-bottom: 4px;
+    --theme-default: #0194f6;
+}
+
+.subscription-plan-card {
+	background: #fff;
+	border: 1px solid #e6edef;
+	border-radius: 6px;
+	color: #2b2b2b;
+	cursor: pointer;
+	flex: 1 0 190px;
+	min-height: 100%;
+	padding: 14px;
+	text-align: left;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+
+	&:hover,
+	&:focus {
+		border-color: var(--theme-default);
+		box-shadow: 0 6px 18px rgba(1, 148, 246, 0.12);
+		outline: none;
+	}
+
+	&.selected {
+		border-color: var(--theme-default);
+		box-shadow: 0 10px 24px rgba(1, 148, 246, 0.24);
+		background: color-mix(in srgb, var(--theme-default) 85%, #000); // 50% lighter shade of the theme color
+		color: #fff;
+
+		.plan-name {
+			color: #fff;
+		}
+
+		.plan-includes {
+			color: rgba(255, 255, 255, 0.72);
+		}
+
+		.plan-feature-icon {
+			background: #fff;
+		}
+
+		.plan-feature.unavailable {
+			color: rgba(255, 255, 255, 0.58);
+
+			.plan-feature-icon {
+				background: rgba(255, 255, 255, 0.45);
+			}
+		}
+	}
+
+	&.current {
+		background: #fafafa;
+		cursor: not-allowed;
+		opacity: 0.82;
+	}
+
+	&:disabled {
+		pointer-events: none;
+	}
+}
+
+.plan-header,
+.plan-name,
+.plan-includes,
+.plan-feature {
+	display: block;
+}
+
+.plan-header {
+	margin-bottom: 10px;
+}
+
+.plan-name {
+	font-weight: 600;
+	color: var(--theme-default);
+}
+
+.plan-status {
+	border: 1px solid var(--theme-default);
+	border-radius: 10px;
+	color: var(--theme-default);
+	display: inline-block;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1;
+	margin-top: 6px;
+	padding: 4px 7px;
+	text-transform: uppercase;
+}
+
+.plan-includes {
+	color: #898989;
+	font-size: 12px;
+	margin-bottom: 6px;
+}
+
+.plan-feature {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	font-size: 12px;
+	line-height: 1.5;
+
+	&.unavailable {
+		color: #9aa7b0;
+		text-decoration: line-through;
+
+		.plan-feature-icon {
+			background: #b7c1c8;
+		}
+	}
+}
+
+.plan-feature-icon {
+	background: var(--theme-default);
+	border-radius: 50%;
+	content: '';
+	display: inline-block;
+	flex: 0 0 6px;
+	height: 6px;
+	margin-top: 6px;
+	width: 6px;
+}

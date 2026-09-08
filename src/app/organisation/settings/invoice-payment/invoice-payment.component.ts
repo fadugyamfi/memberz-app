@@ -123,8 +123,10 @@ export class InvoicePaymentComponent implements OnInit {
   }
 
   setPaystackOptions() {
+    // timestamp in YYYYMMDDHHMMSS format
+    const timestamp = new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
     this.options = Object.assign(this.options, {
-      ref: this.invoice.invoice_no,
+      ref: `${this.invoice.invoice_no}_${timestamp}`,
       // amount must be an integer. Math.ceil rounds the figure to handle floating point errors
       amount: Math.ceil(this.invoice.total_due * 100), 
       email: this.authService.getLoggedInUser()?.username,

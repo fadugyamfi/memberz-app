@@ -57,7 +57,7 @@ export class SubscriptionStatusComponent implements OnInit, OnDestroy {
   }
 
   upgradeSubscription() {
-    this.router.navigate(['/organisation/settings/subscription-upgrade']);
+    this.router.navigate(['/organisation/settings/subscription-change']);
   }
 
   paySubscription() {
@@ -80,5 +80,22 @@ export class SubscriptionStatusComponent implements OnInit, OnDestroy {
     }
 
     return this.subscriptionPaid() && ['free', 'free2', 'sms_pro'].indexOf(subscription_type.name) > -1;
+  }
+
+  canChange() {
+    if (!this.organisation) {
+      return false;
+    }
+
+    const subscription_type = this.organisation.active_subscription?.subscription_type;
+    if ( !subscription_type ) {
+      return false;
+    }
+
+    return this.subscriptionPaid() && ['sms_pro', 'premium', 'pro2'].indexOf(subscription_type.name) > -1;
+  }
+
+  changeSubscription() {
+    this.router.navigate(['/organisation/settings/subscription-change']);
   }
 }

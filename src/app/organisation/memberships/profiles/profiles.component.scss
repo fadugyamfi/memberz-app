@@ -17,12 +17,16 @@ table, figure {
   }
 }
 
+table td, table th {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 .table-responsive.fixed-columns {
   th:first-child,
   td:first-child {
     position: sticky;
     left: 0;
-    background-color: #f2f2f2; /* Example background */
+    // background-color: #f2f2f2; /* Example background */
     z-index: 2; /* Higher z-index for the first column */
   }
 
@@ -30,24 +34,24 @@ table, figure {
   td:nth-child(2) {
     position: sticky;
     left: 28px; /* Adjust based on the width of the first column */
-    background-color: #f2f2f2; /* Example background */
+    // background-color: #f2f2f2; /* Example background */
     z-index: 2; /* Higher z-index for the first column */
   }
 
   td:nth-child(3) {
     position: sticky;
     left: 56px; /* Adjust based on the width of the first two columns */
-    background-color: #f2f2f2; /* Example background */
+    // background-color: #f2f2f2; /* Example background */
     z-index: 2; /* Higher z-index for the first column */
   }
 
-  th:nth-child(3),
-  td:nth-child(4) {
-    position: sticky;
-    left: 156px; /* Adjust based on the width of the first three columns */
-    background-color: #f2f2f2; /* Example background */
-    z-index: 2; /* Higher z-index for the first column */
-  }
+  // th:nth-child(3),
+  // td:nth-child(4) {
+  //   position: sticky;
+  //   left: 156px; /* Adjust based on the width of the first three columns */
+  //   background-color: #f2f2f2; /* Example background */
+  //   z-index: 2; /* Higher z-index for the first column */
+  // }
 
   th:last-child,
   td:last-child {

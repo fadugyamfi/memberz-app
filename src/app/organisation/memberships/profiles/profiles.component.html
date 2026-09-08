@@ -105,7 +105,7 @@
 
       @if (dataAvailable() && !showCards) {
         <div class="table-responsive" [class.fixed-columns]="screenWidth > 768">
-          <table class="table table-bordered table-hover table-striped">
+          <table class="table">
             <thead>
               <tr>
                 <th class="text-center d-print-none">
@@ -113,7 +113,7 @@
                     (change)="toggleAllSelected()" />
                 </th>
                 @for(col of displayedColumns; track col) {
-                  @if( col.field === 'organisation_no' ) {
+                  @if( col.field === 'member.name' ) {
                     <th colspan="2" class="text-nowrap">
                       {{ col.header | translate }}
                     </th>
@@ -137,19 +137,21 @@
 
                   @for(col of displayedColumns; track col) {
                     @if( col.field === 'organisation_no' ) {
-                      <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
                       <td>{{ profile.organisation_no }}</td>
                     } @else if (col.field === 'member.name') {
+                      <td>{{ row + organisationMemberService.pagingMeta.from }}</td>
                       <td class="d-flex align-items-center">
                         <app-profile-image [membership]="profile" [size]="32" [thumbnail]="true" class="me-2">
                         </app-profile-image>
-                        <a href="javascript:void(0)" viewProfile [membership]="profile">
+                        <a href="javascript:void(0)" class="text-dark fw-semibold" viewProfile [membership]="profile">
                           <span>{{ profile.member?.lastThenFirstName() }}</span>
                         </a>
                       </td>
                     } @else if( col.field === 'organisation_member_category.name' ) {
                       <td>
-                        {{ profile.organisation_member_category?.name }}
+                        <span class="badge rounded-pill" [ngClass]="getCategoryBadgeClass(profile.organisation_member_category)">
+                          {{ profile.organisation_member_category?.name }}
+                        </span>
                       </td>
                     } @else if( col.field === 'member.email' ) {
                       <td>

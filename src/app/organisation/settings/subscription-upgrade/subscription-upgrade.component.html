@@ -4,7 +4,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h5>{{'Subscription Upgrade' | translate}}</h5>
+          <h5>{{'Subscription Change' | translate}}</h5>
         </div>
 
         <div class="card-body">
@@ -12,12 +12,44 @@
           <div class='form-group row'>
             <label class='col-sm-3 control-label'>{{'New Plan' | translate}}:</label>
             <div class='col-sm-9'>
-              <select class="form-select" formControlName="subscription_type_id">
-                <option value=''>{{'Select New Plan' | translate}}</option>
-                @for (subType of subscriptionTypes; track subType) {
-                  <option [value]="subType.id">{{ subType.description }}</option>
+              <div class="subscription-plan-options" role="radiogroup" [attr.aria-label]="'New Plan' | translate">
+                @for (subType of subscriptionPlanOptions; track subType) {
+                  <button
+                    type="button"
+                    class="subscription-plan-card"
+                    [class.selected]="subscriptionForm.controls.subscription_type_id.value == subType.id"
+                    [class.current]="isCurrentSubscriptionType(subType)"
+                    [attr.aria-checked]="subscriptionForm.controls.subscription_type_id.value == subType.id"
+                    [attr.aria-disabled]="isCurrentSubscriptionType(subType)"
+                    [disabled]="isCurrentSubscriptionType(subType)"
+                    role="radio"
+                    (click)="selectSubscriptionType(subType)">
+                    <span class="plan-header">
+                      <span class="plan-name">{{ subType.description }}</span>
+                      @if (isCurrentSubscriptionType(subType)) {
+                        <span class="plan-status">{{ 'Current Plan' | translate }}</span>
+                      }
+                    </span>
+                    <span class="plan-includes">{{ 'Includes' | translate }}:</span>
+
+                    <span class="plan-feature">
+                      <span class="plan-feature-icon"></span>
+                      @if( subType.capacity === 99999 ) {
+                        <span>{{ 'Unlimited Memberships' | translate }}</span>
+                      } @else {
+                        <span>{{ subType.capacity }} {{ 'Memberships' | translate }}</span>
+                      }
+                    </span>
+                    <span class="plan-feature"><span class="plan-feature-icon"></span>{{ subType.accounts }} {{ 'Admin Accounts' | translate }}</span>
+                    <span class="plan-feature"><span class="plan-feature-icon"></span>{{ 'SMS Messaging' | translate }}</span>
+                    <span class="plan-feature"><span class="plan-feature-icon"></span>{{ 'Events & Attendance Tracking' | translate }}</span>
+                    <span class="plan-feature" [class.unavailable]="!subType.revenue_tracking">
+                      <span class="plan-feature-icon"></span>
+                      {{ 'Income & Expense Tracking' | translate }}
+                    </span>
+                  </button>
                 }
-              </select>
+              </div>
 
               @if (subscriptionForm.controls.subscription_type_id.errors?.required) {
                 <div class="messages text-danger">
@@ -26,33 +58,6 @@
               }
 
               <input type="hidden" id="base_price" />
-
-              <!-- Details of selected subscription plan (capacity, features available, limits, etc.) will be displayed here -->
-              @if (selectedSubscriptionType) {
-                <div class="card mt-3">
-                  <div class="card-body p-3 fs-10">
-                    <p class="mb-1">{{ 'Includes' | translate }}:</p>
-
-                    <ul class="mb-0">
-                      @if( selectedSubscriptionType.capacity === 99999 ) {
-                        <li>👥 {{ 'Unlimited Memberships' | translate }}</li>
-                      } @else {
-                        <li>👥 {{ selectedSubscriptionType.capacity }} {{ 'Memberships' | translate }}</li>
-                      }
-  
-                      <li>👤 {{ selectedSubscriptionType.accounts }} {{ 'Admin Accounts' | translate }}</li>
-                      <li>📩 {{ 'SMS Messaging' | translate }}</li>
-                      <li>📅 {{ 'Events & Attendance Tracking' | translate }}</li>
-  
-                      @if (selectedSubscriptionType.revenue_tracking) {
-                        <li>💵 {{ 'Income & Expense Tracking' | translate }}</li>
-                      } @else {
-                        <li style="color: #d5d5d5">💵 {{ 'Income & Expense Tracking' | translate }}</li>
-                      }
-                    </ul>
-                  </div>
-                </div>
-              }
             </div>
           </div>
 
@@ -115,7 +120,7 @@
         </div>
 
         <div class="card-footer text-end">
-          <button type="submit" class="btn btn-primary m-r-15">{{'Upgrade Subscription' | translate}}</button>
+          <button type="submit" class="btn btn-primary m-r-15">{{'Change Subscription' | translate}}</button>
           <button type="button" class="btn btn-danger" (click)="cancelUpgrade()">{{'Cancel' | translate}}</button>
         </div>
       </div>

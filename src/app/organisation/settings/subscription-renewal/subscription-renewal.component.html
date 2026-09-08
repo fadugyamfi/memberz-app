@@ -12,8 +12,36 @@
           <div class='form-group row'>
             <label class='col-sm-3 control-label'>{{'Plan' | translate}}:</label>
             <div class='col-sm-9'>
-              <input type="text" class="form-control input-sm input-s" readonly
-                     formControlName="subscription_type_name" />
+              @if (activeSubscription?.subscription_type) {
+                <div class="subscription-plan-options">
+                  <div class="subscription-plan-card current selected">
+                    <span class="plan-header">
+                      <span>
+                        <span class="plan-name">{{ activeSubscription.subscription_type.description }}</span>
+                        <span class="plan-status">{{ 'Current Plan' | translate }}</span>
+                      </span>
+                      <span class="plan-price">GHS {{ planPrice() }}</span>
+                    </span>
+                    <span class="plan-includes">{{ 'Includes' | translate }}:</span>
+
+                    <span class="plan-feature">
+                      <span class="plan-feature-icon"></span>
+                      @if( activeSubscription.subscription_type.capacity === 99999 ) {
+                        <span>{{ 'Unlimited Memberships' | translate }}</span>
+                      } @else {
+                        <span>{{ activeSubscription.subscription_type.capacity }} {{ 'Memberships' | translate }}</span>
+                      }
+                    </span>
+                    <span class="plan-feature"><span class="plan-feature-icon"></span>{{ activeSubscription.subscription_type.accounts }} {{ 'Admin Accounts' | translate }}</span>
+                    <span class="plan-feature"><span class="plan-feature-icon"></span>{{ 'SMS Messaging' | translate }}</span>
+                    <span class="plan-feature"><span class="plan-feature-icon"></span>{{ 'Events & Attendance Tracking' | translate }}</span>
+                    <span class="plan-feature" [class.unavailable]="!activeSubscription.subscription_type.revenue_tracking">
+                      <span class="plan-feature-icon"></span>
+                      {{ 'Income & Expense Tracking' | translate }}
+                    </span>
+                  </div>
+                </div>
+              }
               <input type="hidden" />
 
               <input type="hidden" id="base_price" />

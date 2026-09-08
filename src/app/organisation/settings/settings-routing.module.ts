@@ -54,11 +54,11 @@ const routes: Routes = [
     }
   },
   {
-    path: 'subscription-upgrade',
+    path: 'subscription-change',
     loadComponent: () => import('./subscription-upgrade/subscription-upgrade.component').then(m => m.SubscriptionUpgradeComponent),
     data: {
-      title: 'Subscription Upgrade',
-      breadcrumb: 'Subscription Upgrade'
+      title: 'Subscription Change',
+      breadcrumb: 'Subscription Change'
     }
   },
   {

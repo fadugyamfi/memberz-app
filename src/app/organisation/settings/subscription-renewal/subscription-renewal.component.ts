@@ -17,8 +17,8 @@ import { TranslateService, TranslateModule } from '@ngx-translate/core';
     imports: [FormsModule, ReactiveFormsModule, TranslateModule]
 })
 export class SubscriptionRenewalComponent implements OnInit, OnDestroy {
-  public subscriptionForm: UntypedFormGroup;
-  public activeSubscription: OrganisationSubscription;
+  public subscriptionForm!: UntypedFormGroup;
+  public activeSubscription: OrganisationSubscription | null = null;
   public subs: Subscription[] = [];
 
   constructor(
@@ -40,18 +40,20 @@ export class SubscriptionRenewalComponent implements OnInit, OnDestroy {
 
   setupForm() {
     const organisation = this.organisationService.getActiveOrganisation();
+    if( !organisation ) return;
+
     this.activeSubscription = organisation.active_subscription;
 
     this.subscriptionForm = new UntypedFormGroup({
       organisation_id: new UntypedFormControl( organisation.id),
       subscription_type_name: new UntypedFormControl(
-        this.activeSubscription.subscription_type.description
+        this.activeSubscription?.subscription_type?.description
       ),
       subscription_type_id: new UntypedFormControl(
-        this.activeSubscription.subscription_type_id,
+        this.activeSubscription?.subscription_type_id,
         [Validators.required]
       ),
-      organisation_subscription_id: new UntypedFormControl(this.activeSubscription.id),
+      organisation_subscription_id: new UntypedFormControl(this.activeSubscription?.id),
       length: new UntypedFormControl('', [Validators.required]),
       next_renewal_date: new UntypedFormControl(),
       subscription_cost: new UntypedFormControl(),
@@ -66,22 +68,21 @@ export class SubscriptionRenewalComponent implements OnInit, OnDestroy {
   }
 
   calculateRenewalInfo(sub_length: number) {
-    const nextRenewalDate = this.activeSubscription.nextRenewalDate(sub_length);
-    const renewalCost = this.activeSubscription.nextRenewalCost(sub_length);
+    const nextRenewalDate = this.activeSubscription?.nextRenewalDate(sub_length);
+    const renewalCost = this.activeSubscription?.nextRenewalCost(sub_length);
 
     this.subscriptionForm.patchValue({
-      next_renewal_date: nextRenewalDate.format('MMM DD, YYYY'),
-      subscription_cost: renewalCost.toFixed(2)
+      next_renewal_date: nextRenewalDate?.format('MMM DD, YYYY'),
+      subscription_cost: renewalCost?.toFixed(2)
     });
+  }
+
+  planPrice() {
+    return Number(this.activeSubscription?.subscription_type?.renewal_price || 0).toFixed(2);
   }
 
   renewSubscription() {
     const params = this.subscriptionForm.value;
-    // let message = this.translate.instant(`This action will renew your subscription and generate an invoice for payment`);
-
-    // if ( params.payment_method !== 'invoice' ) {
-    //   message = this.translate.instant(`This action will renew your subscription, generate an invoice for payment and redirect you to the chosen payment gateway to complete the payment process`);
-    // }
 
     Swal.fire(
       this.translate.instant('Renewing Subscription'),
@@ -103,22 +104,12 @@ export class SubscriptionRenewalComponent implements OnInit, OnDestroy {
       });
 
     this.subs.push(sub);
-
-    // Swal.fire({
-    //   icon: 'warning',
-    //   title: this.translate.instant('Renewing Subscription'),
-    //   text: message,
-    //   showCancelButton: true,
-    //   cancelButtonColor: '#933'
-    // }).then(action => {
-    //   if (action.value) {
-
-    //   }
-    // });
   }
 
   updateOrganisationSubscription(subscription: OrganisationSubscription) {
     const organisation = this.organisationService.getActiveOrganisation();
+    if( !organisation ) return;
+    
     organisation.active_subscription = subscription;
     this.organisationService.setActiveOrganisation(organisation);
   }
@@ -129,11 +120,6 @@ export class SubscriptionRenewalComponent implements OnInit, OnDestroy {
 
   notifyAndRedirect(subscription: OrganisationSubscription) {
     this.router.navigate([`/organisation/settings/invoice-payment/${subscription.organisation_invoice_id}`])
-    // Swal.fire(
-    //   this.translate.instant('Subscription Renewal Initiated'),
-    //   this.translate.instant('An invoice for the payment has been generated and sent to your email'),
-    //   'info'
-    // ).then(() => this.router.navigate(['/organisation/settings/subscription']) );
   }
 
   cancelRenewal() {

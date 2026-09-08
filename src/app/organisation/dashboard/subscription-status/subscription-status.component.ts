@@ -31,14 +31,20 @@ import { Organisation } from '../../../shared/model/api/organisation';
                   }
 
                   @if (subscriptionPaid() && (subscriptionExpired() || subscriptionExpiring())) {
-                    <button class="btn btn-air-success btn-warning px-2 py-1" (click)="renewSubscription()">
+                    <button class="btn btn-air-success btn-warning px-2 py-1 me-2" (click)="renewSubscription()">
                       <i class="fa fa-recycle"></i> {{'Renew' | translate}}
                     </button>
                   }
 
                   @if (canUpgrade()) {
-                    <button class="btn btn-secondary btn-air-secondary px-2 py-1" (click)="upgradeSubscription()">
+                    <button class="btn btn-secondary btn-air-secondary px-2 py-1 me-2" (click)="upgradeSubscription()">
                       <i class="fa fa-upload"></i> {{'Upgrade' | translate}}
+                    </button>
+                  }
+
+                  @if (canChange()) {
+                    <button class="btn btn-secondary btn-air-secondary px-2 py-1 me-2" (click)="changeSubscription()">
+                      <i class="fa fa-exchange-alt"></i> {{'Change' | translate}}
                     </button>
                   }
                 </div>
@@ -111,10 +117,27 @@ export class SubscriptionStatusComponent {
   }
 
   upgradeSubscription() {
-    this.router.navigate(['/organisation/settings/subscription-upgrade']);
+    this.router.navigate(['/organisation/settings/subscription-change']);
+  }
+
+  changeSubscription() {
+    this.router.navigate(['/organisation/settings/subscription-change']);
   }
 
   paySubscription() {
     this.router.navigate(['/organisation/settings/invoice-payment', this.organisation?.active_subscription?.organisation_invoice?.id]);
+  }
+
+  canChange() {
+    if (!this.organisation) {
+      return false;
+    }
+
+    const subscription_type = this.organisation.active_subscription?.subscription_type;
+    if ( !subscription_type ) {
+      return false;
+    }
+
+    return this.subscriptionPaid() && ['sms_pro', 'premium', 'pro2'].indexOf(subscription_type.name) > -1;
   }
 }

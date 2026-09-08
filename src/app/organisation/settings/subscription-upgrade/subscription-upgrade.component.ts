@@ -27,6 +27,19 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
   public subscriptionTypes: SubscriptionType[] = [];
   public selectedSubscriptionType?: SubscriptionType;
 
+  get subscriptionPlanOptions(): SubscriptionType[] {
+    const currentSubscriptionType = this.activeSubscription?.subscription_type;
+
+    if (!currentSubscriptionType) {
+      return this.subscriptionTypes;
+    }
+
+    const currentSubscriptionTypeId = Number(currentSubscriptionType.id || this.activeSubscription?.subscription_type_id);
+    const includesCurrentPlan = this.subscriptionTypes.some(subscriptionType => Number(subscriptionType.id) === currentSubscriptionTypeId);
+
+    return includesCurrentPlan ? this.subscriptionTypes : [currentSubscriptionType, ...this.subscriptionTypes];
+  }
+
   constructor(
     public events: EventsService,
     public organisationService: OrganisationService,
@@ -89,6 +102,22 @@ export class SubscriptionUpgradeComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptionForm.patchValue({ length: 1 });
+  }
+
+  selectSubscriptionType(subscriptionType: SubscriptionType) {
+    if (this.isCurrentSubscriptionType(subscriptionType)) {
+      return;
+    }
+
+    this.subscriptionForm.controls.subscription_type_id.setValue(subscriptionType.id);
+  }
+
+  isCurrentSubscriptionType(subscriptionType: SubscriptionType) {
+    const currentSubscriptionTypeId = Number(
+      this.activeSubscription?.subscription_type?.id || this.activeSubscription?.subscription_type_id
+    );
+
+    return Number(subscriptionType.id) === currentSubscriptionTypeId;
   }
 
   /**

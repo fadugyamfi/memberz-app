@@ -80,8 +80,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   public columnOptions: TableColumnGroup[] = [];
 
   private defaultColumns: string[] = [
-    'organisation_no', 
     'member.name', 
+    'organisation_no', 
     'organisation_member_category.name', 
     'member.mobile_number', 
     'last_attendance', 
@@ -156,6 +156,18 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     return organisation ? `organisation_member_profiles_columns_${organisation.id}` : 'organisation_member_profiles_columns';
   }
 
+  getCategoryBadgeClass(category: OrganisationMemberCategory | undefined): string {
+    if (!category) {
+      return 'bg-secondary';
+    } 
+
+    if( category.default ) {
+      return 'bg-primary text-white fw-normal'; // Badge class for default category
+    }
+
+    return 'bg-light text-dark'; // Default badge class for categories
+  }
+
   setInitialDisplayColumns() {
     const cacheKey = this.getOrganisationColumnsCacheKey();
     this.columnOptions = this.buildColumnGroups();
@@ -182,8 +194,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         header: 'Personal Info',
         columns: [
-          { field: 'organisation_no', header: 'Membership No.', selectable: false },
           { field: 'member.name', header: 'Name', selectable: false },
+          { field: 'organisation_no', header: 'Membership No.', selectable: false },
           { field: 'organisation_member_category.name', header: 'Category' },
           { field: 'member.email', header: 'Email' },
           { field: 'member.mobile_number', header: 'Phone Number' },

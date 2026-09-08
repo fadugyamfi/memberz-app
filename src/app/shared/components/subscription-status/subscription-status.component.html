@@ -38,8 +38,14 @@
       }
 
       @if (canUpgrade()) {
-        <button class="btn btn-secondary btn-air-secondary" (click)="upgradeSubscription()">
+        <button class="btn btn-secondary btn-air-secondary m-r-5" (click)="upgradeSubscription()">
           <i class="fa fa-upload"></i> {{'Upgrade' | translate}}
+        </button>
+      }
+      
+      @if (canChange()) {
+        <button class="btn btn-secondary btn-air-secondary m-r-5" (click)="changeSubscription()">
+          <i class="fa fa-exchange"></i> {{'Change' | translate}}
         </button>
       }
     </div>
