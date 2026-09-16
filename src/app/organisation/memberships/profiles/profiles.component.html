@@ -25,6 +25,19 @@
               <span class="d-lg-inline d-sm-none ms-1">{{ 'Cards' | translate }}</span>
             </button>
           </div>
+
+          @if (showCards) {
+            <div class="btn-group ms-3">
+              <button class="btn btn-sm btn-outline-secondary" [ngClass]="{ active: cardLayout === 'horizontal' }"
+                (click)="setCardLayout('horizontal')" title="{{ 'Horizontal Layout' | translate }}">
+                <i class="fa fa-credit-card"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" [ngClass]="{ active: cardLayout === 'vertical' }"
+                (click)="setCardLayout('vertical')" title="{{ 'Vertical Layout' | translate }}">
+                <i class="fa fa-id-card-o"></i>
+              </button>
+            </div>
+          }
         </div>
 
         <div class="col-md-6 mb-2 d-flex d-md-block justify-content-between text-md-end">
@@ -88,17 +101,27 @@
       @if (dataAvailable() && showCards) {
         <div>
           <div class="card-body">
-            <div class="row">
-              <div class="col-lg-10 offset-lg-1 col-12 offset-0">
-                <div class="row">
-                  @for (profile of members; track profile; let i = $index) {
-                    <div class="col-12 col-sm-6">
-                      <app-membership-card [membership]="members[i]"></app-membership-card>
-                    </div>
-                  }
+            @if (cardLayout === 'vertical') {
+              <!-- Fixed width cards flow into as many columns as fit: 4 per row on
+                   large screens, 3 per A4 sheet row when printed for cutting. -->
+              <div class="vertical-card-grid">
+                @for (profile of members; track profile) {
+                  <app-membership-card [membership]="profile" layout="vertical"></app-membership-card>
+                }
+              </div>
+            } @else {
+              <div class="row">
+                <div class="col-lg-10 offset-lg-1 col-12 offset-0">
+                  <div class="row">
+                    @for (profile of members; track profile; let i = $index) {
+                      <div class="col-12 col-sm-6">
+                        <app-membership-card [membership]="members[i]"></app-membership-card>
+                      </div>
+                    }
+                  </div>
                 </div>
               </div>
-            </div>
+            }
           </div>
         </div>
       }

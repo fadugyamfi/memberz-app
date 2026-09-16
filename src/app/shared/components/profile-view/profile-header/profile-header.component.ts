@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, viewChild } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { MemberImage } from '../../../../shared/model/api/member-image';
 import { OrganisationMember } from '../../../../shared/model/api/organisation-member';
@@ -6,11 +6,12 @@ import { MemberImageService } from '../../../../shared/services/api/member-image
 import { EventsService } from '../../../../shared/services/events.service';
 import { AvatarModule } from 'ngx-avatars';
 
-import { NgbProgressbarModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbProgressbarModule } from '@ng-bootstrap/ng-bootstrap';
 import { ImageCropperComponent } from '../../image-cropper/image-cropper.component';
 import { QrCodeModule } from 'ng-qrcode';
 import { ProfileActionsComponent } from '../profile-actions/profile-actions.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
     selector: 'app-profile-header',
@@ -20,14 +21,22 @@ import { TranslateModule } from '@ngx-translate/core';
 })
 export class ProfileHeaderComponent implements OnInit {
 
+  readonly imageViewModal = viewChild<any>('imageViewModal');
+
   public mbsp: OrganisationMember;
 
   public profileImageUrl: any;
   public imageUploadProgress = 0;
 
+  public imageModalRef: NgbModalRef;
+  public copyingImage = false;
+  public downloadingImage = false;
+
   constructor(
     public events: EventsService,
-    public memberImageService: MemberImageService
+    public memberImageService: MemberImageService,
+    public modalService: NgbModal,
+    public toastrService: ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -62,5 +71,55 @@ export class ProfileHeaderComponent implements OnInit {
     });
 
     this.memberImageService.createWithUpload(memberImage);
+  }
+
+  onImageDoubleClick() {
+    if( !this.profileImageUrl ) return;
+    this.imageModalRef = this.modalService.open(this.imageViewModal(), { size: 'lg', centered: true });
+  }
+
+  async downloadImage() {
+    if( !this.profileImageUrl || this.downloadingImage ) return;
+    this.downloadingImage = true;
+
+    try {
+      const response = await fetch(this.profileImageUrl);
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = `${this.membership?.name() || 'profile'}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      // fallback for cross-origin images that block fetch/blob access
+      window.open(this.profileImageUrl, '_blank');
+    } finally {
+      this.downloadingImage = false;
+    }
+  }
+
+  async copyImage() {
+    if( !this.profileImageUrl || this.copyingImage ) return;
+    this.copyingImage = true;
+
+    try {
+      const response = await fetch(this.profileImageUrl);
+      const blob = await response.blob();
+
+      await navigator.clipboard.write([
+        new ClipboardItem({ [blob.type]: blob })
+      ]);
+
+      this.toastrService.success('Image copied to clipboard');
+    } catch (error) {
+      this.toastrService.error('Unable to copy image. Your browser or the image source may not support this.');
+    } finally {
+      this.copyingImage = false;
+    }
   }
 }

@@ -14,23 +14,6 @@
   margin-bottom: 2px;
 }
 
-.org-name {
-  font-size: 1em;
-  font-weight: bold;
-  text-transform: uppercase;
-  margin-bottom: 5px;
-  color: #222;
-  border-bottom: solid 2px lightpink;
-}
-
-.membership-card-label {
-  font-size: 0.9em;
-  font-weight: bold;
-  text-transform: uppercase;
-  margin-bottom: 0px;
-  color: #222;
-}
-
 .mbs-card {
   background-image: linear-gradient(45deg, #fafafa 25%, #ffffff 25%, #ffffff 50%, #fafafa 50%, #fafafa 75%, #ffffff 75%, #ffffff 100%);
   background-size: 56.57px 56.57px;
@@ -38,6 +21,674 @@
 
 .card, .card-body {
   break-inside: avoid;
+}
+
+/* Shared brand colour for both card layouts. */
+$vc-primary: #2e435f;
+
+/* -------------------------------------------------------------------------
+   Horizontal (landscape) layout
+   A credential-style card: dark header band, a large QR code on the right so
+   it stays easy to scan, and date of birth / nationality kept alongside the
+   rest of the membership details on the left.
+   ------------------------------------------------------------------------- */
+.mbs-card-horizontal {
+  width: 560px;
+  max-width: 100%;
+  margin-bottom: 1em;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+}
+
+.hc-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  background: $vc-primary;
+  color: #ffffff;
+}
+
+.hc-header-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  border-radius: 8px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hc-header-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-top: 2px;
+}
+
+.hc-org-name {
+  font-size: 16px;
+  line-height: 1.25;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hc-org-sub {
+  font-size: 11px;
+  line-height: 1.2;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hc-official-id {
+  flex-shrink: 0;
+  padding-top: 3px;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+/* A thin credential-style accent under the header. */
+.hc-accent {
+  height: 4px;
+  background: #d9a441;
+}
+
+.hc-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: start;
+  gap: 24px;
+  padding: 22px;
+}
+
+.hc-left {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hc-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hc-identity-text {
+  min-width: 0;
+}
+
+.hc-name {
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: bold;
+  color: #222;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: visible;
+  text-transform: uppercase;
+  margin-bottom: 0.25em;
+}
+
+.hc-category {
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: bold;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: $vc-primary;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.hc-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+
+  .title {
+    font-size: 10px;
+    line-height: 1.2;
+    margin-bottom: 2px;
+  }
+
+  .content {
+    font-size: 14px;
+    line-height: 1.2;
+    margin: 0;
+    font-weight: bold;
+  }
+}
+
+.hc-right {
+  flex-shrink: 0;
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hc-qr-frame {
+  background: #f7f8fa;
+  border: 1px solid #e6e8eb;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+/* Large enough (172px, ~30% of the card's own width) to stay easy to scan
+   both on screen and when printed. The canvas is rendered at a much higher
+   pixel resolution and scaled down here so it stays sharp. */
+.hc-qr-box {
+  width: 172px;
+  height: 172px;
+  flex-shrink: 0;
+}
+
+/* ::ng-deep is required because the canvas is owned by <qr-code>, and when the
+   card is printed that canvas is swapped for a plain <img> snapshot that carries
+   none of this component's encapsulation attributes. */
+:host ::ng-deep .hc-qr-box {
+  img, canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}
+
+.hc-qr-label {
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: bold;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #555;
+
+  .fa {
+    color: $vc-primary;
+    margin-right: 4px;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Print: lock the card to the true size of a debit card on its long edge
+   (85.6mm x 54mm) rather than the larger on-screen pixel design above.
+   Otherwise identical to the vertical layout's own print block.
+   ------------------------------------------------------------------------- */
+@media print {
+  .mbs-card-horizontal {
+    width: 85.6mm;
+    height: 54mm;
+    border-radius: 3mm;
+    box-shadow: none;
+  }
+
+  .hc-header {
+    gap: 2mm;
+    padding: 2.5mm 3mm;
+  }
+
+  .hc-header-icon {
+    width: 6mm;
+    height: 6mm;
+    margin-top: 0;
+    border-radius: 1.5mm;
+  }
+
+  .hc-header-text {
+    padding-top: 0;
+  }
+
+  .hc-org-name {
+    font-size: 2.6mm;
+  }
+
+  .hc-org-sub {
+    font-size: 1.8mm;
+    margin-top: 0.5mm;
+  }
+
+  .hc-official-id {
+    padding-top: 0;
+    font-size: 1.6mm;
+    letter-spacing: 0.2mm;
+  }
+
+  .hc-accent {
+    height: 0.8mm;
+  }
+
+  .hc-body {
+    gap: 3mm;
+    padding: 2mm 3mm;
+  }
+
+  .hc-left {
+    gap: 2.5mm;
+  }
+
+  .hc-identity {
+    gap: 2mm;
+  }
+
+  .hc-name {
+    font-size: 3mm;
+  }
+
+  .hc-category {
+    font-size: 2mm;
+    letter-spacing: 0.15mm;
+    margin-top: 0.4mm;
+  }
+
+  .hc-meta-grid {
+    gap: 2mm 3mm;
+
+    .title {
+      font-size: 1.6mm;
+      margin-bottom: 0.3mm;
+    }
+
+    .content {
+      font-size: 2.3mm;
+    }
+  }
+
+  .hc-right {
+    width: 22mm;
+    gap: 1mm;
+  }
+
+  .hc-qr-frame {
+    padding: 1.2mm;
+    border-radius: 2mm;
+  }
+
+  /* ~33% of the card's own height - large enough to stay reliably scannable
+     without overwhelming the shorter 54mm dimension of a landscape card. */
+  .hc-qr-box {
+    width: 18mm;
+    height: 18mm;
+  }
+
+  .hc-qr-label {
+    font-size: 1.7mm;
+    letter-spacing: 0.15mm;
+
+    .fa {
+      margin-right: 0.5mm;
+    }
+  }
+
+  /* Force the ngx-avatars boxes (rendered inline at the larger on-screen
+     pixel sizes) back down to the print-accurate mm dimensions. */
+  :host ::ng-deep .hc-header-icon .avatar-container,
+  :host ::ng-deep .hc-header-icon .avatar-content {
+    width: 4.5mm !important;
+    height: 4.5mm !important;
+  }
+
+  :host ::ng-deep .hc-header-icon .avatar-content {
+    font-size: 1.5mm !important;
+    line-height: 4.5mm !important;
+  }
+
+  :host ::ng-deep .hc-identity .avatar-container,
+  :host ::ng-deep .hc-identity .avatar-content {
+    width: 9mm !important;
+    height: 9mm !important;
+  }
+
+  :host ::ng-deep .hc-identity .avatar-content {
+    font-size: 3mm !important;
+    line-height: 9mm !important;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Vertical (portrait) layout
+   Modelled on a debit card standing on its short edge (54mm x 85.6mm) so a
+   sheet of these can be printed and cut to size for lamination. The design
+   below is written in plain pixel units for on-screen viewing; the
+   @media print block at the bottom switches every measurement back to the
+   exact mm design so the printed card comes out true to size.
+   ------------------------------------------------------------------------- */
+.mbs-card-vertical {
+  width: 300px;
+  height: 476px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+}
+
+.vc-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 18px 62px;
+  background: $vc-primary;
+  color: #ffffff;
+}
+
+.vc-header-icon {
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  border-radius: 8px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vc-header-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.vc-org-name {
+  font-size: 14px;
+  line-height: 1.15;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vc-org-sub {
+  font-size: 11px;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Pulled up by half its own height so the ring straddles the boundary
+   between the coloured header and the white body beneath it. */
+.vc-avatar-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: -51px;
+}
+
+.vc-avatar-ring {
+  background: #ffffff;
+  border-radius: 50%;
+  padding: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.vc-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 18px 18px;
+  min-height: 0;
+}
+
+.vc-name {
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.15;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #222;
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 40px;
+}
+
+.vc-category {
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: bold;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: $vc-primary;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.vc-divider {
+  width: 100%;
+  height: 1.8px;
+  background: #e2e2e2;
+  margin: 9px 0;
+}
+
+.vc-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 11px;
+
+  .title {
+    font-size: 9px;
+    line-height: 1.2;
+    margin-bottom: 2px;
+  }
+
+  .content {
+    font-size: 14px;
+    line-height: 1.2;
+    margin: 0;
+    font-weight: bold;
+  }
+}
+
+.vc-meta-item {
+  min-width: 0;
+}
+
+.vc-qr {
+  /* Pushes the code to the foot of the card and absorbs any leftover space */
+  margin-top: auto;
+  padding-top: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ~32% of the card height, which keeps the printed modules large enough to
+   scan reliably. The canvas is rendered at a much higher pixel resolution and
+   scaled down here so it stays sharp both on screen and on paper. */
+.qr-box {
+  width: 132px;
+  height: 132px;
+  flex-shrink: 0;
+}
+
+/* ::ng-deep is required because the canvas is owned by <qr-code>, and when the
+   card is printed that canvas is swapped for a plain <img> snapshot that carries
+   none of this component's encapsulation attributes. */
+:host ::ng-deep .qr-box {
+  img, canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}
+
+.vc-qr-label {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: bold;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #555;
+
+  .fa {
+    color: $vc-primary;
+    margin-right: 2px;
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Print: switch every measurement above back to the exact mm design so the
+   card comes out a true 54mm x 85.6mm - the size of a debit card. ngx-avatars
+   renders each avatar with its own inline pixel size and font-size, so those
+   need `!important` to override; everything else is a plain re-declaration
+   of the same properties in mm.
+   ------------------------------------------------------------------------- */
+@media print {
+  .mbs-card-vertical {
+    width: 54mm;
+    height: 85.6mm;
+    border-radius: 3mm;
+    box-shadow: none;
+  }
+
+  .vc-header {
+    gap: 1.8mm;
+    padding: 3mm 3mm 11mm;
+  }
+
+  .vc-header-icon {
+    width: 7mm;
+    height: 7mm;
+    border-radius: 1.5mm;
+  }
+
+  .vc-org-name {
+    font-size: 2.5mm;
+  }
+
+  .vc-org-sub {
+    font-size: 1.9mm;
+  }
+
+  .vc-avatar-wrap {
+    margin-top: -8.5mm;
+  }
+
+  .vc-avatar-ring {
+    padding: 1mm;
+    box-shadow: none;
+  }
+
+  .vc-body {
+    padding: 1mm 3mm 3mm;
+  }
+
+  .vc-name {
+    font-size: 2.4mm;
+    margin-top: 1mm;
+    min-height: 4.8mm;
+  }
+
+  .vc-category {
+    font-size: 1.8mm;
+    letter-spacing: 0.2mm;
+    margin-top: 0.6mm;
+  }
+
+  .vc-divider {
+    height: 0.3mm;
+    margin: 1.6mm 0;
+  }
+
+  .vc-meta {
+    gap: 2mm;
+
+    .title {
+      font-size: 1.8mm;
+      margin-bottom: 0.3mm;
+    }
+
+    .content {
+      font-size: 2.5mm;
+    }
+  }
+
+  .vc-qr {
+    padding-top: 1.5mm;
+  }
+
+  .qr-box {
+    width: 27mm;
+    height: 27mm;
+  }
+
+  .vc-qr-label {
+    margin-top: 1mm;
+    font-size: 2mm;
+    letter-spacing: 0.15mm;
+
+    .fa {
+      margin-right: 0.5mm;
+    }
+  }
+
+  /* The screen design bumps ngx-avatars' `size` input for legibility; force
+     the rendered box and initials font back down to the print-accurate mm
+     dimensions, overriding ngx-avatars' own inline sizing. */
+  :host ::ng-deep .vc-header-icon .avatar-container,
+  :host ::ng-deep .vc-header-icon .avatar-content {
+    width: 5mm !important;
+    height: 5mm !important;
+  }
+
+  :host ::ng-deep .vc-header-icon .avatar-content {
+    font-size: 1.7mm !important;
+    line-height: 5mm !important;
+  }
+
+  :host ::ng-deep .vc-avatar-ring .avatar-container,
+  :host ::ng-deep .vc-avatar-ring .avatar-content {
+    width: 14mm !important;
+    height: 14mm !important;
+  }
+
+  :host ::ng-deep .vc-avatar-ring .avatar-content {
+    font-size: 4.7mm !important;
+    line-height: 14mm !important;
+  }
 }
 
 
@@ -55,11 +706,11 @@
     max-width: 60px;
   }
 
-  .org-name {
+  .hc-org-name {
     font-size: 0.85em;
   }
 
-  .membership-card-label {
+  .hc-org-sub {
     font-size: 0.8em;
   }
 }
@@ -74,11 +725,11 @@
     font-size: 0.7em;
   }
 
-  .org-name {
+  .hc-org-name {
     font-size: 0.85em;
   }
 
-  .membership-card-label {
+  .hc-org-sub {
     font-size: 0.8em;
   }
 

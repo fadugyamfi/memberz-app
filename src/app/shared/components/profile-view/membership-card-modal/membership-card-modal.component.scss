@@ -2,3 +2,11 @@
   width: 600px;
   margin: 0 auto;
 }
+
+/* The vertical card carries its own fixed (debit card) dimensions, so the
+   wrapper only needs to centre it. */
+#membership-card.vertical {
+  width: auto;
+  display: flex;
+  justify-content: center;
+}

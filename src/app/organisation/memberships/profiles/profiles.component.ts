@@ -20,7 +20,7 @@ import { OrganisationGroupType } from '../../../shared/model/api/organisation-gr
 import moment from 'moment';
 import { NgClass, CurrencyPipe, DatePipe, TitleCasePipe } from '@angular/common';
 import { PrintContentDirective } from '../../../shared/directives/print-content.directive';
-import { MembershipCardComponent } from '../../../shared/components/profile-view/membership-card/membership-card.component';
+import { MembershipCardComponent, MembershipCardLayout } from '../../../shared/components/profile-view/membership-card/membership-card.component';
 import { ProfileImageComponent } from '../../../shared/components/profile-view/profile-image/profile-image.component';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
 import { ColumnSelectorModalComponent } from './column-selector-modal.component';
@@ -479,6 +479,14 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   showCardsView(state: boolean) {
     this.organisationMemberService.showCards = state;
+  }
+
+  get cardLayout(): MembershipCardLayout {
+    return this.organisationMemberService.cardLayout;
+  }
+
+  setCardLayout(layout: MembershipCardLayout) {
+    this.organisationMemberService.cardLayout = layout;
   }
 
   /**

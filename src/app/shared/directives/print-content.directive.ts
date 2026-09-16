@@ -172,20 +172,28 @@ public returnStyleValues() {
     this.updateSelectDefaults(selectEls);
     this.updateTextAreaDefaults(textAreaEls);
 
-    const canvas = Array.from(document.getElementsByTagName('canvas'));
-    const canvasClone = Array.from(printContents.getElementsByTagName('canvas'))
+    // Work on a detached copy so the canvas to image swap below never touches
+    // what is currently rendered on the page.
+    const clone = printContents.cloneNode(true) as HTMLElement;
 
-    for (var i = 0; i < canvas.length; i++) {
-      const e = canvas[i];
-      const eClone = canvasClone[i];
+    const sourceCanvases = Array.from(printContents.getElementsByTagName('canvas'));
+    const clonedCanvases = Array.from(clone.getElementsByTagName('canvas'));
+
+    clonedCanvases.forEach((clonedCanvas, index) => {
+      const source = sourceCanvases[index];
+      if (!source) { return; }
+
+      // A cloned canvas has no pixels, so replace it with a snapshot instead,
+      // carrying over any styling that controls how large it renders.
       const img = document.createElement('img');
-      img.className = e.className;
-      img.style.cssText = e.getAttribute('style');
-      img.src = e.toDataURL();
-      eClone.parentNode.replaceChild(img, eClone);
-    };
+      img.className = source.className;
+      img.style.cssText = source.getAttribute('style') || '';
+      img.src = source.toDataURL();
 
-    return printContents.innerHTML;
+      clonedCanvas.parentNode?.replaceChild(img, clonedCanvas);
+    });
+
+    return clone.innerHTML;
   }
 
   /**

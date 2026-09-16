@@ -7,6 +7,8 @@ import { OrganisationMember } from '../../model/api/organisation-member';
 import { StorageService } from '../storage.service';
 import { OrganisationService } from './organisation.service';
 import { Observable } from 'rxjs';
+// type-only import, so the component itself is never pulled into this bundle
+import type { MembershipCardLayout } from '../../components/profile-view/membership-card/membership-card.component';
 
 @Injectable({
   providedIn: 'root'
@@ -16,6 +18,12 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
   public editing = false;
   public showCards = false;
   public sortedAlpha = false;
+
+  /**
+   * Shared across the membership card list and the card modal so the chosen
+   * orientation follows the user around the app.
+   */
+  public cardLayout: MembershipCardLayout = 'horizontal';
 
   constructor(
     protected http: HttpClient,

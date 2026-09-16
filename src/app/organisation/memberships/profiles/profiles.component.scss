@@ -72,3 +72,24 @@ table td, table th {
 
 
 .form-check-input { --bs-border-color: #cdcdcd; }
+
+/* Vertical membership cards are a fixed width, so a simple wrapping flex row
+   fits as many per line as the viewport allows - 3 to 4 on large screens.
+   Left-aligned so a trailing partial row reads as the start of a list rather
+   than centring a single leftover card. */
+.vertical-card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 18px 14px;
+}
+
+@media print {
+  /* 3 x 54mm plus gaps fits inside the printable width of an A4 portrait page,
+     giving 9 cards per sheet to cut out. */
+  .vertical-card-grid {
+    justify-content: flex-start;
+    gap: 3mm;
+  }
+}

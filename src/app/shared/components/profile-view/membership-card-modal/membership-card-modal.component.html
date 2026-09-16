@@ -2,20 +2,32 @@
   <div class="modal-header">
     <h4 class="modal-title" id="modal-basic-title">{{'Membership Card' | translate}}</h4>
 
+    <div class="btn-group btn-group-sm ms-auto m-r-15">
+      <button type="button" class="btn btn-outline-secondary" [class.active]="layout === 'horizontal'"
+              (click)="setLayout('horizontal')" title="{{ 'Horizontal Layout' | translate }}">
+        <i class="fa fa-credit-card"></i>
+      </button>
+      <button type="button" class="btn btn-outline-secondary" [class.active]="layout === 'vertical'"
+              (click)="setLayout('vertical')" title="{{ 'Vertical Layout' | translate }}">
+        <i class="fa fa-id-card-o"></i>
+      </button>
+    </div>
+
     <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
 
     </button>
   </div>
   <div class="modal-body">
 
-    <section id="membership-card">
-      <app-membership-card [membership]="membership()"></app-membership-card>
+    <section id="membership-card" [class.vertical]="layout === 'vertical'">
+      <app-membership-card [membership]="membership()" [layout]="layout"></app-membership-card>
     </section>
 
   </div>
   <div class="modal-footer">
     <button type="button" class="btn btn-outline-primary m-r-15" [useExistingCss]="true"
-            printSectionId="membership-card" ngxPrint>
+            printSectionId="membership-card" printTitle="{{ 'Membership Card' | translate }}"
+            printDelay="500" ngPrintContent>
       <i class="fa fa-print"></i> {{ 'Print Card' | translate }}
     </button>
     <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">Close</button>

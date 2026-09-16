@@ -2,7 +2,8 @@
   <div class="card-body">
     <div class="row">
       <div class="col-auto text-center">
-        <ngx-avatars [src]="profileImageUrl" [name]="membership?.name()" size="120" initialsSize="2"></ngx-avatars>
+        <ngx-avatars [src]="profileImageUrl" [name]="membership?.name()" size="120" initialsSize="2"
+                     (dblclick)="onImageDoubleClick()" style="cursor: pointer;"></ngx-avatars>
         <!-- <div class="p-b-15 image-cropper">
 
         <img [src]="profileImageUrl" class="profile-img" default="/assets/images/user/no-photo-icon.jpg" />
@@ -51,4 +52,24 @@
 
 
 </div>
-</div>
+
+<ng-template #imageViewModal let-modal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{ membership?.name() }}</h4>
+
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+    </button>
+  </div>
+  <div class="modal-body text-center">
+    <img [src]="profileImageUrl" class="img-fluid" [alt]="membership?.name()" />
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-primary" [disabled]="downloadingImage" (click)="downloadImage()">
+      <i class="fa fa-download"></i> {{ 'Download' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-primary" [disabled]="copyingImage" (click)="copyImage()">
+      <i class="fa fa-copy"></i> {{ 'Copy' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-danger" (click)="modal.close('Close click')">{{ 'Close' | translate }}</button>
+  </div>
+</ng-template>
