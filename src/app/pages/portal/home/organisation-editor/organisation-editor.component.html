@@ -1,184 +1,283 @@
 <ng-template #editorModal let-modal>
-  <form (submit)="onSubmit($event)" class="form form-horizontal theme-form" [formGroup]="profileForm">
-    <div class="modal-header bg-primary align-items-start">
+  <form (submit)="onSubmit($event)" class="form theme-form" [formGroup]="profileForm">
+    <div class="modal-header align-items-start">
       <section>
-        <h4 class="modal-title d-block f-none" id="modal-basic-title">
+        <h5 class="modal-title d-block f-none text-primary" id="modal-basic-title">
           {{ modalTitle | titlecase }}
-        </h4>
-        <p class="mb-0 d-block">
-          {{ "New organisations are created with a Free Tier Plan, and you can upgrade for additional functionality" | translate }}
-        </p>
+        </h5>
+        @if (!isEditing) {
+          <p class="mb-0 d-block text-muted">
+            {{ "New organisations are created with a Free Tier Plan, and you can upgrade for additional functionality" | translate }}
+          </p>
+        } @else {
+          <p class="mb-0 d-block text-muted">
+            {{ "Edit the details of this organisation" | translate }}
+          </p>
+        }
       </section>
 
-
-      <button type="button" class="btn-close text-white" aria-label="Close" (click)="modal.dismiss('Cross click')">
-
-      </button>
-
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
     </div>
 
-    <div class="modal-body">
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">
-          * {{ "Type of Organisation" | translate }}
-        </div>
-        <div class="col-sm-9">
-          <select class="form-select" formControlName="organisation_type_id" required>
-            <option value="">{{ "Select Type" | translate }}</option>
-            @for (type of orgTypes; track type) {
-              <option [value]="type.id">
-                {{ type.name }}
-              </option>
-            }
-          </select>
+    <div class="modal-body px-4">
+      @if (!isEditing) {
+        <div class="wizard-steps">
+          <div class="wizard-progress">
+            <div class="wizard-progress-fill" [style.width.%]="(currentStep - 1) / (totalSteps - 1) * 100"></div>
+          </div>
 
-          @if (profileForm.controls.organisation_type_id?.errors?.required) {
-            <div class="text-danger">
-              {{ "Organisation Type Required" | translate }}
+          @for (step of steps; track step.number) {
+            <div class="wizard-step" [class.active]="currentStep === step.number" [class.completed]="currentStep > step.number">
+              <div class="wizard-step-icon">
+                @if (currentStep > step.number) {
+                  <i class="fa fa-check"></i>
+                } @else {
+                  {{ step.number }}
+                }
+              </div>
+              <p>{{ step.label | translate }}</p>
             </div>
           }
         </div>
-      </div>
+      }
 
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">* {{ "Name" | translate }}</div>
-        <div class="col-sm-9">
-          <input type="text" class="form-control" placeholder="Enter Name Here" formControlName="name" required />
-
-          @if (profileForm.controls.name?.errors?.required) {
-            <div class="text-danger">
-              {{ "Name Of Organisation Required" | translate }}
+      <!-- Step 1: Select Organisation -->
+      @if (currentStep === 1) {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+          @for (type of orgTypes; track type.id) {
+            <div class="col">
+              <button type="button" class="org-type-card w-100 h-100"
+                      [class.selected]="selectedOrgType()?.id === type.id"
+                      (click)="selectOrgType(type)">
+                @if (selectedOrgType()?.id === type.id) {
+                  <span class="org-type-check"><i class="fa fa-check"></i></span>
+                }
+                <span class="org-type-icon"><i [class]="'fa ' + orgTypeIcon(type)"></i></span>
+                <span class="org-type-name">{{ type.name | titlecase }}</span>
+                <span class="org-type-includes">
+                  {{ "Automatically sets up the default categories, settings and permissions for this organisation type" | translate }}
+                </span>
+              </button>
             </div>
           }
         </div>
-      </div>
 
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">* {{ "Email" | translate }}</div>
-        <div class="col-sm-9">
-          <input type="email" class="form-control" placeholder="e.g. info@example.com" formControlName="email" required="" />
+        @if (profileForm.controls.organisation_type_id?.touched && profileForm.controls.organisation_type_id?.errors?.required) {
+          <div class="text-danger mt-2">
+            {{ "Organisation Type Required" | translate }}
+          </div>
+        }
+      }
 
-          @if (profileForm.controls.email?.errors?.required) {
-            <div class="text-danger">
-              {{ "Email Required" | translate }}
+      <!-- Step 2: Complete Profile -->
+      @if (currentStep === 2) {
+        <section>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">* {{ "Name" | translate }}</label>
+              <input type="text" class="form-control" placeholder="Enter Name Here" formControlName="name" required />
+  
+              @if (profileForm.controls.name?.touched && profileForm.controls.name?.errors?.required) {
+                <div class="text-danger">
+                  {{ "Name Of Organisation Required" | translate }}
+                </div>
+              }
             </div>
-          }
-
-          @if (profileForm.controls.email?.errors?.email) {
-            <div class="text-danger">
-              {{ "Email Invalid" | translate }}
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">* {{ "Email" | translate }}</label>
+              <input type="email" class="form-control" placeholder="e.g. info@example.com" formControlName="email" required />
+  
+              @if (profileForm.controls.email?.touched && profileForm.controls.email?.errors?.required) {
+                <div class="text-danger">
+                  {{ "Email Required" | translate }}
+                </div>
+              }
+  
+              @if (profileForm.controls.email?.touched && profileForm.controls.email?.errors?.email) {
+                <div class="text-danger">
+                  {{ "Email Invalid" | translate }}
+                </div>
+              }
             </div>
-          }
-        </div>
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">* {{ "Phone" | translate }}</div>
-        <div class="col-sm-9">
-          <ngx-intl-tel-input [preferredCountries]="preferredCountries" [enableAutoCountrySelect]="true"
-                              [enablePlaceholder]="true" [searchCountryFlag]="true" [searchCountryField]="[
-              SearchCountryField.Iso2,
-              SearchCountryField.Name
-            ]" [selectFirstCountry]="true" [selectedCountryISO]="CountryISO.Ghana" [maxLength]="15"
-            [phoneValidation]="true" [separateDialCode]="separateDialCode"
-            [numberFormat]="PhoneNumberFormat.National" name="phone" formControlName="phone_intl" required>
-          </ngx-intl-tel-input>
-          @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.required) {
-            <div
-              class="text text-danger mt-1">
-              {{'Phone Number Required' | translate}}
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">* {{ "Phone" | translate }}</label>
+              <ngx-intl-tel-input [preferredCountries]="preferredCountries" [enableAutoCountrySelect]="true"
+                                  [enablePlaceholder]="true" [searchCountryFlag]="true" [searchCountryField]="[
+                  SearchCountryField.Iso2,
+                  SearchCountryField.Name
+                ]" [selectFirstCountry]="true" [selectedCountryISO]="CountryISO.Ghana" [maxLength]="15"
+                [phoneValidation]="true" [separateDialCode]="separateDialCode"
+                [numberFormat]="PhoneNumberFormat.National" name="phone" formControlName="phone_intl" required>
+              </ngx-intl-tel-input>
+              @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.required) {
+                <div class="text text-danger mt-1">
+                  {{'Phone Number Required' | translate}}
+                </div>
+              }
+              @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.minlength) {
+                <div class="text text-danger mt-1">
+                  {{'Phone Number must be at least 6 characters long' | translate}}.
+                </div>
+              }
+              @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.maxlength) {
+                <div class="text text-danger mt-1">
+                  {{'Phone Number must be at most 15 characters long' | translate}}
+                </div>
+              }
+              @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.validatePhoneNumber) {
+                <div class="text text-danger mt-1">
+                  {{'Phone Number Not Valid For Selected Country' | translate}}
+                </div>
+              }
             </div>
-          }
-          @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.minlength) {
-            <div
-              class="text text-danger mt-1">
-              {{'Phone Number must be at least 6 characters long' | translate}}.
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">* {{ "Country" | translate }}</label>
+              <select class="form-select" formControlName="country_id" required>
+                <option value="">{{ "Select Country" | translate }}</option>
+                @for (country of countries; track country) {
+                  <option [value]="country.id">
+                    {{ country.name }}
+                  </option>
+                }
+              </select>
+  
+              @if (profileForm.controls.country_id?.touched && profileForm.controls.country_id?.errors?.required) {
+                <div class="text-danger">
+                  {{ "Country Required" | translate }}
+                </div>
+              }
             </div>
-          }
-          @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.maxlength) {
-            <div
-              class="text text-danger mt-1">
-              {{'Phone Number must be at most 15 characters long' | translate}}
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">{{ "Street Address" | translate }}</label>
+              <input type="text" class="form-control" placeholder="" formControlName="address" />
             </div>
-          }
-          @if (profileForm.controls.phone_intl.touched && profileForm.controls.phone_intl.errors?.validatePhoneNumber) {
-            <div
-              class="text text-danger mt-1">
-              {{'Phone Number Not Valid For Selected Country' | translate}}
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">{{ "City" | translate }}</label>
+              <input type="text" class="form-control" placeholder="" formControlName="city" />
             </div>
-          }
-        </div><!-- end of col-sm-9 -->
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">* {{ "Country" | translate }}</div>
-        <div class="col-sm-9">
-          <select class="form-select" formControlName="country_id" required>
-            <option value="">{{ "Select Country" | translate }}</option>
-            @for (country of countries; track country) {
-              <option [value]="country.id">
-                {{ country.name }}
-              </option>
-            }
-          </select>
-
-          @if (profileForm.controls.country_id?.errors?.required) {
-            <div class="text-danger">
-              {{ "Country Required" | translate }}
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">{{ "State / Region" | translate }}</label>
+              <input type="text" class="form-control" placeholder="" formControlName="state" />
             </div>
-          }
-        </div>
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">
-          {{ "Street Address" | translate }}
-        </div>
-        <div class="col-sm-9">
-          <input type="text" class="form-control" placeholder="" formControlName="address" />
-        </div>
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">{{ "City" | translate }}</div>
-        <div class="col-sm-9">
-          <input type="text" class="form-control" placeholder="" formControlName="city" />
-        </div>
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">
-          {{ "State / Region" | translate }}
-        </div>
-        <div class="col-sm-9">
-          <input type="text" class="form-control" placeholder="" formControlName="state" />
-        </div>
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">
-          {{ "Post Code / Zip / Digital Address" | translate }}
-        </div>
-        <div class="col-sm-9">
-          <input type="text" class="form-control" placeholder="e.g. 00000" formControlName="post_code" />
-        </div>
-      </div>
-
-      <div class="form-group row">
-        <div class="col-form-label col-sm-3">
-          {{ "Website Address" | translate }}
-        </div>
-        <div class="col-sm-9">
-          <input type="url" class="form-control" placeholder="e.g. http://www.example.com" formControlName="website" />
-
-          @if (profileForm.controls.website.errors?.invalidUrl) {
-            <div
-              class="text text-danger mt-1">
-              {{'Website URL not valid. Must begin with http:// or https://' | translate}}
+  
+            <div class="col-md-6 mb-3">
+              <label class="form-label">{{ "Post Code / Zip / Digital Address" | translate }}</label>
+              <input type="text" class="form-control" placeholder="e.g. 00000" formControlName="post_code" />
             </div>
-          }
+  
+            <div class="col-12 mb-3">
+              <label class="form-label">{{ "Website Address" | translate }}</label>
+              <input type="url" class="form-control" placeholder="e.g. http://www.example.com" formControlName="website" />
+  
+              @if (profileForm.controls.website.errors?.invalidUrl) {
+                <div class="text text-danger mt-1">
+                  {{'Website URL not valid. Must begin with http:// or https://' | translate}}
+                </div>
+              }
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- Step 3: Review -->
+      @if (currentStep === 3) {
+        <div class="review-type-card">
+          <span class="review-type-icon"><i [class]="'fa ' + orgTypeIcon(selectedOrgType())"></i></span>
+          <div class="review-type-info">
+            <span class="review-type-label">{{ "Type of Organisation" | translate }}</span>
+            <span class="review-type-name">{{ selectedOrgType()?.name | titlecase }}</span>
+            <span class="review-type-hint">{{ "Default categories, settings and permissions for this type will be applied." | translate }}</span>
+          </div>
+          <span class="review-plan-badge">{{ "Free Plan" | translate }}</span>
+          <a href="javascript:void(0)" class="review-edit-link" (click)="goToStep(1)">{{ "Change" | translate }}</a>
         </div>
-      </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="review-section">
+              <div class="review-section-header">
+                <span>{{ "Basic Information" | translate }}</span>
+                <a href="javascript:void(0)" class="review-edit-link" (click)="goToStep(2)">{{ "Edit" | translate }}</a>
+              </div>
+              <div class="review-row">
+                <span class="review-label">* {{ "Name" | translate }}</span>
+                <span class="review-value">{{ profileForm.value.name }}</span>
+              </div>
+              <div class="review-row">
+                <span class="review-label">* {{ "Email" | translate }}</span>
+                <span class="review-value">{{ profileForm.value.email }}</span>
+              </div>
+              <div class="review-row">
+                <span class="review-label">* {{ "Phone" | translate }}</span>
+                <span class="review-value">{{ profileForm.value.phone_intl?.e164Number || profileForm.value.phone_intl }}</span>
+              </div>
+              <div class="review-row">
+                <span class="review-label">* {{ "Country" | translate }}</span>
+                <span class="review-value">{{ selectedCountry()?.name }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="review-section">
+              <div class="review-section-header">
+                <span>{{ "Address" | translate }}</span>
+                <a href="javascript:void(0)" class="review-edit-link" (click)="goToStep(2)">{{ "Edit" | translate }}</a>
+              </div>
+              <div class="review-row">
+                <span class="review-label">{{ "Street Address" | translate }}</span>
+                <span class="review-value" [class.text-muted]="!profileForm.value.address" [class.fst-italic]="!profileForm.value.address">
+                  {{ profileForm.value.address || ('Not provided' | translate) }}
+                </span>
+              </div>
+              <div class="review-row">
+                <span class="review-label">{{ "City" | translate }}</span>
+                <span class="review-value" [class.text-muted]="!profileForm.value.city" [class.fst-italic]="!profileForm.value.city">
+                  {{ profileForm.value.city || ('Not provided' | translate) }}
+                </span>
+              </div>
+              <div class="review-row">
+                <span class="review-label">{{ "State / Region" | translate }}</span>
+                <span class="review-value" [class.text-muted]="!profileForm.value.state" [class.fst-italic]="!profileForm.value.state">
+                  {{ profileForm.value.state || ('Not provided' | translate) }}
+                </span>
+              </div>
+              <div class="review-row">
+                <span class="review-label">{{ "Post Code / Zip / Digital Address" | translate }}</span>
+                <span class="review-value" [class.text-muted]="!profileForm.value.post_code" [class.fst-italic]="!profileForm.value.post_code">
+                  {{ profileForm.value.post_code || ('Not provided' | translate) }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="review-section">
+              <div class="review-section-header">
+                <span>{{ "Online Presence" | translate }}</span>
+                <a href="javascript:void(0)" class="review-edit-link" (click)="goToStep(2)">{{ "Edit" | translate }}</a>
+              </div>
+              <div class="review-row">
+                <span class="review-label">{{ "Website Address" | translate }}</span>
+                <span class="review-value" [class.text-muted]="!profileForm.value.website" [class.fst-italic]="!profileForm.value.website">
+                  {{ profileForm.value.website || ('Not provided' | translate) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-plan-note">
+          <i class="fa fa-check-circle"></i>
+          {{ "The organisation will be created on the" | translate }} <strong>{{ "Free Plan" | translate }}</strong>. {{ "You can upgrade at any time from the subscription settings." | translate }}
+        </div>
+      }
     </div>
 
     <div class="modal-footer">
@@ -189,9 +288,22 @@
         </span>
       }
 
-      <button type="submit" class="btn btn-primary">
-        {{ "Save Changes" | translate }}
-      </button>
+      @if (!isEditing && currentStep > 1) {
+        <button type="button" class="btn btn-outline-primary" (click)="previousStep()">
+          {{ "Back" | translate }}
+        </button>
+      }
+
+      @if (!isEditing && currentStep < totalSteps) {
+        <button type="button" class="btn btn-primary" (click)="nextStep()">
+          {{ "Next" | translate }}
+        </button>
+      } @else {
+        <button type="submit" class="btn btn-primary">
+          {{ "Save Changes" | translate }}
+        </button>
+      }
+
       <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">
         {{ "Cancel" | translate }}
       </button>

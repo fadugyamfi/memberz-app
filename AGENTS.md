@@ -180,6 +180,63 @@ In the list, vertical cards flow through `.vertical-card-grid` — a wrapping fl
 row that fits 4 per row on large screens and 3 per row within the printable
 width of A4 portrait (9 cards per sheet).
 
+## Adding a Memberships settings sub-page
+
+`categories`, `groups` (`group-manager`), `anniversaries`, `custom-fields` all
+follow one shape and live under `organisation/memberships/<name>/`, not under
+`organisation/settings/`:
+
+- Standalone component, registered with `loadComponent` in
+  `memberships-routing.module.ts` (not added to `memberships.module.ts`'s
+  `imports`, which only lists legacy non-lazy components).
+- List/CRUD UI lives in one component with `ng-template #searchModal` and
+  `#editorModal` opened via `NgbModal` (no separate modal component files) —
+  see `categories/categories.component.ts`.
+- Nav entry goes under **Settings → Memberships** in
+  `shared/services/nav.service.ts` (`setupOrgAdminMenuItems()`), each child
+  gated by a `permission: 'settings:<name>:view'` string checked by the
+  `adminHasPermission` directive. There's a stale commented-out duplicate menu
+  under the top-level "Memberships" item — ignore it, the real one is nested
+  under "Settings".
+- Model in `shared/model/api/<name>.ts` extends `AppModel`; service in
+  `shared/services/api/<name>.service.ts` extends `APIService<T>` with `url`,
+  `model`, `model_name` set in the constructor, plus a convenience finder
+  method (e.g. `findCategories()`) that layers on default `sort`/`with_count`/
+  `active` params before calling `this.search()`.
+
+## "Find X" search modals
+
+E.g. `organisation/memberships/profiles/search-members-modal.component.ts`:
+a standalone component with an **inline template string** (not a `.html`
+file), opened via `NgbModal` from the parent list component. The parent owns
+the `UntypedFormGroup` (`searchForm`) and passes it in via `@Input() form`;
+the modal only renders controls and closes itself with
+`activeModal.close(this.form.value)`. Follow this when adding a new filter
+(e.g. a tags multi-select) rather than duplicating the form elsewhere.
+
+## Many-to-many assignment tabs on a profile
+
+`shared/components/profile-view/profile-groups/` is the template for "assign
+X to this membership" tabs (groups, and by extension tags): a standalone
+component that takes `@Input() membership`, loads the pivot records for that
+membership via a dedicated pivot service (`OrganisationMemberGroupService`),
+and opens an `ng-template` modal (not a separate component) for
+create/edit, wired through the usual `EventsService` `:created`/`:updated`/
+`:deleted` triggers. New tabs are added as another `<li [ngbNavItem]="N">` in
+`profile-view.component.html`/`.ts` and imported into that component's
+`imports` array — don't add a new top-level route for something that belongs
+on the profile.
+
+## Multi-select dropdowns
+
+Tags use `@ng-select/ng-select` (`<ng-select [multiple]="true" [items]="...">`,
+theme CSS already bundled in `project.json`) — see
+`memberships/profiles/search-members-modal.component.ts` (reactive form,
+`bindLabel`/`bindValue`) and `profile-view/profile-tags` (`ngModel` with
+objects, so set `[compareWith]`). `ng-select2-component` (`<select2>`) is still
+used in `finance/reports/income-and-expenditure-report.component.ts`; prefer
+`ng-select` for new multi-selects.
+
 ## Known rough edges
 
 - `src/app/shared/shared.module.ts` is a large legacy aggregate module. Several

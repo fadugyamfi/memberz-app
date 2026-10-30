@@ -7,6 +7,7 @@ import { OrganisationMemberCategory } from './organisation-member-category';
 import { OrganisationMemberAnniversary } from './organisation-member-anniversary';
 import { OrganisationMemberGroup } from './organisation-member-group';
 import { OrganisationRegistrationForm } from './organisation-registration-form';
+import { Tag } from './tag';
 
 export class OrganisationMember extends AppModel {
 
@@ -27,6 +28,7 @@ export class OrganisationMember extends AppModel {
   public last_attendance?: OrganisationEventAttendee | null;
   public last_contribution!: Contribution;
   public custom_attributes!: Record<string, any>;
+  public tags!: Tag[];
 
   constructor(data: object) {
     super(data);

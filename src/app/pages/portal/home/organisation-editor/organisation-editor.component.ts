@@ -48,6 +48,29 @@ export class OrganisationEditorComponent implements OnInit, OnDestroy {
   private modalRef!: NgbModalRef;
   private freePlan?: SubscriptionType | null;
   public modalTitle!: string;
+  public currentStep = 1;
+  public isEditing = false;
+  public readonly totalSteps = 3;
+  public readonly steps = [
+    { number: 1, label: 'Select Organisation' },
+    { number: 2, label: 'Complete Profile' },
+    { number: 3, label: 'Review' }
+  ];
+
+  private readonly orgTypeIcons: [string, string][] = [
+    ['bank', 'fa-university'],
+    ['financial', 'fa-university'],
+    ['school', 'fa-graduation-cap'],
+    ['travel', 'fa-plane'],
+    ['leisure', 'fa-plane'],
+    ['non-governmental', 'fa-globe'],
+    ['ngo', 'fa-globe'],
+    ['non-profit', 'fa-heart-o'],
+    ['political', 'fa-flag-o'],
+    ['religious', 'fa-building'],
+    ['business', 'fa-briefcase'],
+    ['association', 'fa-building-o']
+  ];
 
   separateDialCode = true;
   SearchCountryField = SearchCountryField;
@@ -101,7 +124,6 @@ export class OrganisationEditorComponent implements OnInit, OnDestroy {
   loadOrganisationTypes() {
     this.orgTypeService.getAll({ sort: 'name:asc' }).subscribe((types: OrganisationType[]) => {
       this.orgTypes = types;
-      console.log(this.orgTypes);
     });
   }
 
@@ -126,10 +148,70 @@ export class OrganisationEditorComponent implements OnInit, OnDestroy {
     this.events.off('Organisation:updated');
   }
 
+  selectOrgType(type: OrganisationType) {
+    this.profileForm.patchValue({ organisation_type_id: type.id });
+    // this.goToStep(2);
+  }
+
+  selectedOrgType(): OrganisationType | undefined {
+    return this.orgTypes?.find((type) => Number(type.id) === Number(this.profileForm.value.organisation_type_id));
+  }
+
+  // The country <select> binds [value] as a string while ids are numbers.
+  selectedCountry(): Country | undefined {
+    return this.countries?.find((country) => Number(country.id) === Number(this.profileForm.value.country_id));
+  }
+
+  orgTypeIcon(type: OrganisationType | undefined): string {
+    const name = type?.name?.toLowerCase() ?? '';
+    const match = this.orgTypeIcons.find(([keyword]) => name.includes(keyword));
+
+    return match ? match[1] : 'fa-building-o';
+  }
+
+  get step2Fields() {
+    return ['name', 'email', 'phone_intl', 'country_id', 'website'];
+  }
+
+  get step2Valid(): boolean {
+    return this.step2Fields.every((field) => this.profileForm.controls[field].valid);
+  }
+
+  nextStep() {
+    if (this.currentStep === 1 && this.profileForm.controls['organisation_type_id'].invalid) {
+      this.profileForm.controls['organisation_type_id'].markAsTouched();
+      return;
+    }
+
+    if (this.currentStep === 2 && !this.step2Valid) {
+      this.step2Fields.forEach((field) => this.profileForm.controls[field].markAsTouched());
+      return;
+    }
+
+    this.goToStep(this.currentStep + 1);
+  }
+
+  previousStep() {
+    this.goToStep(this.currentStep - 1);
+  }
+
+  goToStep(step: number) {
+    if (step < 1 || step > this.totalSteps) {
+      return;
+    }
+
+    this.currentStep = step;
+  }
+
   onSubmit(e: Event) {
     e.preventDefault();
 
+    if (!this.isEditing && this.currentStep !== this.totalSteps) {
+      return;
+    }
+
     if (!this.profileForm.valid) {
+      this.profileForm.markAllAsTouched();
       return;
     }
 
@@ -148,6 +230,9 @@ export class OrganisationEditorComponent implements OnInit, OnDestroy {
 
   show(organisation: Organisation | null = null) {
     this.setupProfileForm();
+    this.isEditing = !!organisation;
+    // Editing skips the wizard: the type is already chosen, so go straight to the profile form.
+    this.currentStep = this.isEditing ? 2 : 1;
     this.modalRef = this.modalService.open(this.editorModal(), { size: 'lg' });
 
     if (organisation) {

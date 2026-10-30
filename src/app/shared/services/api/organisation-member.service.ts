@@ -53,7 +53,7 @@ export class OrganisationMemberService extends APIService<OrganisationMember> {
   }
 
   getProfile(id: number | string): Observable<OrganisationMember> {
-    const params = {};
+    const params = { contain: 'tags' };
 
     return this.getById(id as string, params);
   }

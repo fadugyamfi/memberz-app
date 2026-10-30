@@ -6,6 +6,7 @@ import { OrganisationSettingService } from '../../../services/api/organisation-s
 import { EventsService } from '../../../services/events.service';
 import { OrganisationSetting } from '../../../model/api/organisation-setting';
 import { OrganisationSettingType } from '../../../model/api/organisation-setting-type';
+import { ProfileTagsComponent } from '../profile-tags/profile-tags.component';
 
 interface DisplayableCustomAttribute {
   key: string;
@@ -18,7 +19,7 @@ interface DisplayableCustomAttribute {
     selector: 'app-profile-summary',
     templateUrl: './profile-summary.component.html',
     styleUrls: ['./profile-summary.component.scss'],
-    imports: [TitleCasePipe, DatePipe, TranslateModule]
+    imports: [TitleCasePipe, DatePipe, ProfileTagsComponent, TranslateModule]
 })
 export class ProfileSummaryComponent implements OnInit, OnDestroy {
 

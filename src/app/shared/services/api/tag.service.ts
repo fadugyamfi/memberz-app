@@ -18,4 +18,13 @@ export class TagService extends APIService<Tag> {
     this.model_name = 'Tag';
   }
 
+  findMembershipTags(organisationId?: number | string) {
+    return this.getAll({
+      organisation_id: organisationId,
+      type: 'membership',
+      sort: 'name:asc',
+      limit: 1000
+    });
+  }
+
 }

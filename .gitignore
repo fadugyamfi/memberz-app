@@ -56,3 +56,4 @@ scullyStats.json
 .nx/cache
 .nx/workspace-data
 build-output.txt
+docs/tasks/

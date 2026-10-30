@@ -337,11 +337,11 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.members = [];
     this.clearCacheData();
 
-    options = Object.assign({}, options, { 
+    options = Object.assign({}, this.withJoinedTagIds(options), {
       contain: [
         'organisation_member_group.organisation_group',
         'organisation_member_anniversary.organisation_anniversary',
-      ].join() 
+      ].join()
     });
 
     const sub = this.organisationMemberService.findMembers(options, page, limit).subscribe((members: OrganisationMember[]) => {
@@ -351,6 +351,17 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.subscriptions.push(sub);
+  }
+
+  /**
+   * The backend expects `tag_ids` as a comma-separated string ("1,2"), while
+   * the search form (and select2) work with an array of ids so the modal can
+   * round-trip the selection like any other filter.
+   */
+  private withJoinedTagIds(options: any) {
+    return Object.assign({}, options, {
+      tag_ids: Array.isArray(options?.tag_ids) ? options.tag_ids.join() : options?.tag_ids
+    });
   }
 
   /**
@@ -414,7 +425,8 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       organisation_group_id: new UntypedFormControl(''),
       organisation_anniversary_id: new UntypedFormControl(''),
       anniversary_start_date: new UntypedFormControl(''),
-      anniversary_end_date: new UntypedFormControl('')
+      anniversary_end_date: new UntypedFormControl(''),
+      tag_ids: new UntypedFormControl([])
     });
 
     this.searchForm.valueChanges.subscribe(values => {
@@ -643,7 +655,7 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     );
     Swal.showLoading();
 
-    const sub = this.organisationMemberService.findMembers(this.searchForm.value, 1, 99999).subscribe((members: OrganisationMember[]) => {
+    const sub = this.organisationMemberService.findMembers(this.withJoinedTagIds(this.searchForm.value), 1, 99999).subscribe((members: OrganisationMember[]) => {
       this.excelService.generateExcel(this.formatMembersDataForExport(members), 'members_data');
       this.loadMemberships(this.searchForm.value);
     });

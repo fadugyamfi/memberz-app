@@ -1,0 +1,78 @@
+/* :host must lead each selector; nesting it under .profile-tags produced an
+   unmatchable ".profile-tags :host" descendant combinator and silently
+   dropped all of these rules. */
+:host ::ng-deep .ng-select {
+  display: block;
+  font-size: 0.95rem;
+}
+
+:host ::ng-deep .ng-select .ng-select-container {
+  background: #fff;
+  border: 1px solid #dfe6ef;
+  border-radius: 6px;
+  min-height: 42px;
+  line-height: 40px;
+  padding: 0.2rem 0.45rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+:host ::ng-deep .ng-select.ng-select-focused:not(.ng-select-opened) .ng-select-container,
+:host ::ng-deep .ng-select.ng-select-opened .ng-select-container {
+  border-color: var(--theme-default, #4c9ff3);
+  box-shadow: 0 0 0 0.2rem rgba(76, 159, 243, 0.14);
+}
+
+:host ::ng-deep .ng-select .ng-value-container {
+  gap: 0.35rem;
+}
+
+:host ::ng-deep .ng-select .ng-value {
+  align-items: center;
+  background: #edf5ff;
+  border: 1px solid #c8e0ff;
+  border-radius: 4px;
+  color: #2467a8;
+  display: inline-flex;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  margin: 0;
+  padding: 0.28rem 0.45rem;
+}
+
+:host ::ng-deep .ng-select .ng-value-icon {
+  border: 0;
+  color: #2467a8;
+  padding-left: 0.35rem;
+}
+
+:host ::ng-deep .ng-select .ng-value-icon:hover {
+  background: transparent;
+  color: #174b7d;
+}
+
+:host ::ng-deep .ng-select .ng-input > input {
+  color: #25324a;
+  min-height: 30px;
+}
+
+:host ::ng-deep .ng-dropdown-panel {
+  border: 1px solid #dfe6ef;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(44, 62, 80, 0.14);
+  margin-top: 0.25rem;
+  overflow: hidden;
+}
+
+:host ::ng-deep .ng-dropdown-panel .ng-option {
+  color: #25324a;
+  padding: 0.65rem 0.75rem;
+}
+
+:host ::ng-deep .ng-dropdown-panel .ng-option-marked {
+  background: #edf5ff;
+  color: #2467a8;
+}
+
+:host ::ng-deep .ng-select .ng-placeholder {
+  color: #8b98aa;
+}

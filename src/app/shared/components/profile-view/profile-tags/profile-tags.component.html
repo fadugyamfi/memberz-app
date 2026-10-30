@@ -1,0 +1,38 @@
+<section class="profile-tags w-100">
+
+  @if( !editing ) {
+    <div class="d-flex justify-content-between">
+      <div class="d-flex align-items-center">
+        @for(tag of selectedTags; track tag.id) {
+          <div class="rounded-pill badge badge-primary me-2 px-2 py-1">
+            {{ tag.name }}
+          </div>
+        }
+      </div>
+
+      <button class="btn text-primary" (click)="startEditing()">
+        <i class="fa fa-pencil"></i>
+      </button>
+    </div>
+  } 
+
+  @else {
+    <ng-select
+      class="form-control-sm"
+      [items]="tagOptions"
+      bindLabel="name"
+      [compareWith]="compareTags"
+      [(ngModel)]="selectedTags"
+      [multiple]="true"
+      [addTag]="true"
+      [closeOnSelect]="false"
+      [clearable]="true"
+      [loading]="membershipService.updating"
+      [placeholder]="'Select or create tags' | translate"
+      (focus)="onTagFocus()"
+      (blur)="onTagBlur()"
+      (change)="onTagsChange($event)"
+      (add)="onAddTag($event)">
+    </ng-select>
+  }
+</section>

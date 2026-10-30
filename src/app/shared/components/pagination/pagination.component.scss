@@ -1,1 +1,15 @@
 
+/* Custom CSS for Circle Pagination */
+.pagination-circle .page-item {
+    margin: 0 4px; /* Adds spacing between the circles */
+}
+
+.pagination-circle .page-link {
+    border-radius: 50% !important; /* Forces the border to be a perfect circle */
+    width: 40px;                   /* Equal width and height are required */
+    height: 40px;
+    padding: 0;                    /* Removes default padding to center the text */
+    display: flex;
+    align-items: center;           /* Vertically centers the text/number */
+    justify-content: center;       /* Horizontally centers the text/number */
+}

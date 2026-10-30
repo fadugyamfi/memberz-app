@@ -1,3 +1,254 @@
+@use "../../../../../assets/scss/theme/variables" as *;
+
 ::ng-deep .iti {
   width: 100%;
+}
+
+.modal-header {
+  background: #fff;
+  border-bottom: 1px solid #e6edef;
+}
+
+// Step indicator
+.wizard-steps {
+  display: flex;
+  position: relative;
+  margin: 4px 0 28px;
+}
+
+.wizard-progress {
+  position: absolute;
+  top: 18px;
+  left: 16.6667%;
+  right: 16.6667%;
+  height: 2px;
+  background: $light-gray;
+}
+
+.wizard-progress-fill {
+  height: 100%;
+  background: $primary-color;
+  transition: width 0.25s ease;
+}
+
+.wizard-step {
+  position: relative;
+  flex: 1;
+  text-align: center;
+
+  p {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: $dark-gray;
+  }
+
+  &.active p,
+  &.completed p {
+    color: $primary-color;
+    font-weight: 600;
+  }
+}
+
+.wizard-step-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  width: 38px;
+  height: 38px;
+  line-height: 34px;
+  border-radius: 50%;
+  font-weight: 600;
+  background: #fff;
+  border: 2px solid $light-gray;
+  color: $dark-gray;
+  box-shadow: 0 0 0 6px #fff;
+}
+
+.wizard-step.active .wizard-step-icon,
+.wizard-step.completed .wizard-step-icon {
+  background: $primary-color;
+  border-color: $primary-color;
+  color: #fff;
+}
+
+// Step 1: organisation type cards
+.org-type-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e6edef;
+  border-radius: 6px;
+  color: #2b2b2b;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  text-align: left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:hover,
+  &:focus {
+    border-color: $primary-color;
+    box-shadow: 0 6px 18px rgba($primary-color, 0.12);
+    outline: none;
+  }
+
+  &.selected {
+    background: rgba($primary-color, 0.05);
+    border-color: $primary-color;
+    border-width: 2px;
+    box-shadow: 0 6px 18px rgba($primary-color, 0.16);
+  }
+}
+
+.org-type-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: $primary-color;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.org-type-icon {
+  color: $primary-color;
+  font-size: 20px;
+}
+
+.org-type-name {
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.org-type-includes {
+  color: #898989;
+  font-size: 12px;
+}
+
+// Step 3: review
+.review-type-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba($primary-color, 0.05);
+  border: 1px solid rgba($primary-color, 0.2);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.review-type-icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: #fff;
+  color: $primary-color;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.review-type-info {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.review-type-label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #898989;
+}
+
+.review-type-name {
+  font-weight: 600;
+}
+
+.review-type-hint {
+  font-size: 12px;
+  color: #898989;
+}
+
+.review-plan-badge {
+  flex: 0 0 auto;
+  background: rgba($primary-color, 0.12);
+  color: $primary-color;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+.review-edit-link {
+  flex: 0 0 auto;
+  color: $primary-color;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.review-section {
+  border: 1px solid #e6edef;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.review-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e6edef;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #898989;
+}
+
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+
+  &:not(:last-child) {
+    border-bottom: 1px solid #e6edef;
+  }
+}
+
+.review-label {
+  color: #898989;
+}
+
+.review-value {
+  font-weight: 600;
+  text-align: right;
+}
+
+.review-plan-note {
+  background: rgba($primary-color, 0.05);
+  border: 1px solid rgba($primary-color, 0.2);
+  border-radius: 6px;
+  color: $primary-color;
+  padding: 10px 14px;
+  font-size: 13px;
+
+  i {
+    margin-right: 6px;
+  }
 }

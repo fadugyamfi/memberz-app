@@ -1,18 +1,31 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule, NgClass } from '@angular/common';
 import { UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import { OrganisationMemberCategory } from '../../../shared/model/api/organisation-member-category';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { OrganisationGroupType } from '../../../shared/model/api/organisation-group-type';
+import { Tag } from '../../../shared/model/api/tag';
 import { OrganisationGroupTypeService } from '../../../shared/services/api/organisation-group-type.service';
 import { OrganisationAnniversaryService } from '../../../shared/services/api/organisation-anniversary.service';
 import { OrganisationMemberCategoryService } from '../../../shared/services/api/organisation-member-category.service';
+import { TagService } from '../../../shared/services/api/tag.service';
+import { OrganisationService } from '../../../shared/services/api/organisation.service';
+
+interface TagOption {
+  value: number;
+  label: string;
+}
 
 @Component({
   selector: 'app-search-members-modal',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, NgClass],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, NgClass, NgSelectModule],
+  styles: [`
+    :host ::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
+      margin-top: 3px;
+    }
+  `],
   template: `
   <form (submit)="onSubmit($event)" class="form form-horizontal theme-form" [formGroup]="form">
     <div class="modal-header">
@@ -31,6 +44,22 @@ import { OrganisationMemberCategoryService } from '../../../shared/services/api/
               <option [value]="category.id">{{ category.name }}</option>
             }
           </select>
+        </div>
+      </div>
+
+      <!-- TAGS -->
+      <div class="form-group row">
+        <label class="col-sm-4 col-form-label">{{ 'Tags' | translate }}</label>
+        <div class="col-sm-8">
+          <ng-select
+            formControlName="tag_ids"
+            [items]="tagOptions"
+            bindLabel="label"
+            bindValue="value"
+            [multiple]="true"
+            [closeOnSelect]="false"
+            [placeholder]="'Select tags' | translate">
+          </ng-select>
         </div>
       </div>
 
@@ -247,17 +276,38 @@ import { OrganisationMemberCategoryService } from '../../../shared/services/api/
   </form>
   `
 })
-export class SearchMembersModalComponent {
+export class SearchMembersModalComponent implements OnInit {
   @Input() form!: UntypedFormGroup;
   @Input() selectedGroupType?: OrganisationGroupType;
   @Input() showAdvanced = false;
+
+  public tagOptions: TagOption[] = [];
 
   constructor(
     public activeModal: NgbActiveModal,
     public groupTypeService: OrganisationGroupTypeService,
     public anniversaryService: OrganisationAnniversaryService,
-    public organisationMemberCategoryService: OrganisationMemberCategoryService
+    public organisationMemberCategoryService: OrganisationMemberCategoryService,
+    public tagService: TagService,
+    public organisationService: OrganisationService
   ) {}
+
+  ngOnInit() {
+    // Seed from the root-scoped TagService (already filled by the parent page
+    // or a previous open) so previously selected tags have labels on first render.
+    this.tagOptions = this.toOptions(this.tagService.getItems());
+    this.loadTags();
+  }
+
+  loadTags(): void {
+    this.tagService.findMembershipTags(this.organisationService.getActiveOrganisation()?.id).subscribe((tags) => {
+      this.tagOptions = this.toOptions(tags);
+    });
+  }
+
+  private toOptions(tags: Tag[]): TagOption[] {
+    return tags.map(tag => ({ value: tag.id, label: this.tagLabel(tag) }));
+  }
 
   onSubmit(e: Event) {
     e.preventDefault();
@@ -269,7 +319,16 @@ export class SearchMembersModalComponent {
   }
 
   get categories() {
-    return this.organisationMemberCategoryService.getItems(); 
+    return this.organisationMemberCategoryService.getItems();
+  }
+
+  private tagLabel(tag: Tag): string {
+    if (typeof tag.name === 'string') {
+      return tag.name;
+    }
+
+    const names = tag.name as Record<string, string>;
+    return names?.['en'] || Object.values(names || {})[0] || String(tag.slug || '');
   }
 
   setSelectedGroupType(groupTypeId: string) {

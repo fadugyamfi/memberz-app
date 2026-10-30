@@ -202,9 +202,11 @@ export class APIService<T extends AppModel> {
     this.httpOptions.params = qparams;
 
     this.requesting = true;
+    this.saving = true;
 
     return this.http.put(fullUrl, params, this.httpOptions).pipe(map(res => {
       this.requesting = false;
+      this.saving = false;
       this.processMeta(res);
       return res;
     }));
@@ -382,7 +384,7 @@ export class APIService<T extends AppModel> {
    *
    * @param model Model data to pass
    */
-  update(model: T, qparams: object|null = null) {
+  update(model: T, qparams: object|null = null, options: { triggerEvent?: boolean; onSuccess?: (model: T) => void } = { triggerEvent: true }) {
     this.updating = this.saving = true;
 
     return this.put(`${this.url}/${model.id}`, model, qparams).pipe(
@@ -393,7 +395,10 @@ export class APIService<T extends AppModel> {
           this.setSelectedModel(model);
           this.updateItem(model);
           this.clearCache();
-          this.events.trigger(`${this.model_name}:updated`, model);
+          if (options.triggerEvent !== false) {
+            this.events.trigger(`${this.model_name}:updated`, model);
+          }
+          options.onSuccess?.(model);
         },
         error: (error: HttpErrorResponse) => {
           this.events.trigger(`${this.model_name}:update:error`, error);

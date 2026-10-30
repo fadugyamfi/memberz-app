@@ -1,4 +1,18 @@
 <div class="p-20 profile-overview">
+  <div class="card profile-summary-card profile-tags-card">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-sm-2 f-14 d-flex align-items-center">
+            <i class="fa fa-tags"></i>
+            {{ 'Tags' | translate }}
+        </div>
+        <div class="col-sm-10">
+          <app-profile-tags [membership]="membership"></app-profile-tags>
+        </div>
+      </div>
+    </div>
+  </div>
+
   @if (hasWorkInformation()) {
     <div class="card profile-summary-card">
       <div class="card-header">
