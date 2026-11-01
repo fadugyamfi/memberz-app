@@ -3,7 +3,7 @@
     <div class="row">
       <div class="col-auto text-center">
         <ngx-avatars [src]="profileImageUrl" [name]="membership?.name()" size="120" initialsSize="2"
-                     (dblclick)="onImageDoubleClick()" style="cursor: pointer;"></ngx-avatars>
+                     (click)="onImageDoubleClick()"></ngx-avatars>
         <!-- <div class="p-b-15 image-cropper">
 
         <img [src]="profileImageUrl" class="profile-img" default="/assets/images/user/no-photo-icon.jpg" />
