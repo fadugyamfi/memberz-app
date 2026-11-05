@@ -4,43 +4,51 @@
     <div class="col">
       <div class="card">
         <div class="card-header b-l-success d-flex justify-content-between align-items-center gap-3 flex-wrap">
-          <form class="form row w-75" [formGroup]="searchForm" (submit)="fetchReportData()">
-            <div class="col-md-4 mb-2">
-              <div class="row align-items-center">
-                <label class="col-auto title">{{ 'Years' | translate }}</label>
-                <div class="col">
-                  <select2
-                    class="w-100 years-select"
-                    formControlName="years"
-                    [data]="yearOptions"
-                    [multiple]="true"
-                    [placeholder]="'Select years' | translate"
-                    [displaySearchStatus]="'always'"
-                    [showSelectAll]="false"
-                    [selectAllText]="'Select all' | translate"
-                    [removeAllText]="'Remove all' | translate"
-                    (update)="onYearsChange($event)">
-                  </select2>
-                </div>
-              </div>
+          <form class="filters d-flex flex-wrap align-items-center gap-2" [formGroup]="searchForm" (submit)="fetchReportData()">
+            <div class="btn-group" role="group">
+              <input type="radio" class="btn-check" id="view-month" value="month" formControlName="view" autocomplete="off">
+              <label class="btn btn-outline-primary" for="view-month">{{ 'Monthly' | translate }}</label>
+              <input type="radio" class="btn-check" id="view-year" value="year" formControlName="view" autocomplete="off">
+              <label class="btn btn-outline-primary" for="view-year">{{ 'Year comparison' | translate }}</label>
             </div>
 
-            <div class="col-md-5 mb-2">
-              <div class="row align-items-center">
-                <label class="col-auto title">{{ 'Currency' | translate }}</label>
-                <div class="col">
-                  <app-select-currency-control formControlName="currency_id" classes="form-select-sm"></app-select-currency-control>
-                </div>
+            @if (searchForm.value.view === 'month') {
+              <div class="filter-year">
+                <app-select-year-control formControlName="year"></app-select-year-control>
               </div>
+              <div class="filter-month">
+                <app-select-month-control formControlName="month" [emptyLabel]="'All Months'"></app-select-month-control>
+              </div>
+            } @else {
+              <div class="filter-years">
+                <select2
+                  class="w-100 years-select"
+                  formControlName="years"
+                  [data]="yearOptions"
+                  [multiple]="true"
+                  [placeholder]="'Select years' | translate"
+                  [displaySearchStatus]="'always'"
+                  [showSelectAll]="false"
+                  [selectAllText]="'Select all' | translate"
+                  [removeAllText]="'Remove all' | translate"
+                  (update)="onYearsChange($event)">
+                </select2>
+              </div>
+            }
+
+            <div class="filter-currency">
+              <app-select-currency-control formControlName="currency_id"></app-select-currency-control>
             </div>
 
-            <div class="col-md-3 mb-2 d-flex justify-content-md-start justify-content-end">
-              <button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Run Report' | translate }}</button>
-            </div>
+            <button type="submit" class="btn btn-outline-primary">{{ 'Run Report' | translate }}</button>
           </form>
 
-          <section>
-            <button class="btn btn-sm btn-pill btn-outline-dark" [disabled]="!hasDataAvailable()" ngxPrint printSectionId="report_content" [useExistingCss]="true">
+          <section class="d-flex align-items-center gap-3">
+            <div class="form-check form-switch charts-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="show-charts" [(ngModel)]="showCharts" [ngModelOptions]="{ standalone: true }">
+              <label class="form-check-label" for="show-charts">{{ 'Show charts' | translate }}</label>
+            </div>
+            <button class="btn btn-pill btn-outline-dark" [disabled]="!hasDataAvailable()" ngxPrint printSectionId="report_content" [useExistingCss]="true">
               <i class="fa fa-print"></i> {{ 'Print' | translate }}
             </button>
           </section>
@@ -52,59 +60,79 @@
           }
 
           @if (showData && !hasDataAvailable()) {
-            <app-no-data-available message="No income or expenditure records found for the selected year and currency"></app-no-data-available>
+            <app-no-data-available message="No income or expenditure records found for the selected period and currency"></app-no-data-available>
           }
 
           @if (showData && hasDataAvailable()) {
+            <div class="report-header mb-3">
+              <h5 class="report-title mb-0">{{ reportTitle }}</h5>
+            </div>
+
             <div class="row g-3 mb-4">
               <div class="col-4">
                 <div class="summary-card summary-card--income">
                   <p class="summary-card__label mb-1">{{ 'Total Income' | translate }}</p>
-                  <h4 class="summary-card__value mb-0">{{ totalIncome | currency: summaryCurrencyCode }}</h4>
+                  <h5 class="summary-card__value mb-0">{{ totalIncome | currency: summaryCurrencyCode }}</h5>
                 </div>
               </div>
               <div class="col-4">
                 <div class="summary-card summary-card--expense">
                   <p class="summary-card__label mb-1">{{ 'Total Expenditure' | translate }}</p>
-                  <h4 class="summary-card__value mb-0">{{ totalExpenditure | currency: summaryCurrencyCode }}</h4>
+                  <h5 class="summary-card__value mb-0">{{ totalExpenditure | currency: summaryCurrencyCode }}</h5>
                 </div>
               </div>
               <div class="col-4">
-                <div class="summary-card summary-card--balance">
+                <div class="summary-card summary-card--balance" [class.summary-card--negative]="netBalance < 0">
                   <p class="summary-card__label mb-1">{{ 'Net Balance' | translate }}</p>
-                  <h4 class="summary-card__value mb-0">{{ netBalance | currency: summaryCurrencyCode }}</h4>
+                  <h5 class="summary-card__value mb-0" [class.text-danger]="netBalance < 0">{{ netBalance | currency: summaryCurrencyCode }}</h5>
                 </div>
               </div>
             </div>
 
+            @if (showCharts) {
+              <div class="chart-wrapper mb-4">
+                <canvas baseChart [type]="'bar'" [data]="chartData" [options]="chartOptions"></canvas>
+              </div>
+            }
+
             <div class="report-section mb-4">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <h5 class="mb-0">{{ 'Income' | translate }}</h5>
+                <span class="section-total text-success">{{ totalIncome | currency: summaryCurrencyCode }}</span>
               </div>
 
-              @if (incomeLabels.length) {
+              @if (incomeRows.length) {
                 <div class="table-responsive">
-                  <table class="table table-striped table-bordered comparison-table">
+                  <table class="table comparison-table">
                     <colgroup>
                       <col class="comparison-table__label-col" />
-                      @for (year of comparisonYears; track year) {
+                      @for (col of columns; track col.key) {
+                        <col class="comparison-table__year-col" />
+                      }
+                      @if (columns.length > 1) {
                         <col class="comparison-table__year-col" />
                       }
                     </colgroup>
                     <thead>
                       <tr>
                         <th>{{ 'Type' | translate }}</th>
-                        @for (year of comparisonYears; track year) {
-                          <th class="text-end">{{ year }}</th>
+                        @for (col of columns; track col.key) {
+                          <th class="text-end">{{ col.label }}</th>
+                        }
+                        @if (columns.length > 1) {
+                          <th class="text-end">{{ 'Total' | translate }}</th>
                         }
                       </tr>
                     </thead>
                     <tbody>
-                      @for (label of incomeLabels; track label) {
+                      @for (row of incomeRows; track row.label) {
                         <tr>
-                          <td>{{ label }}</td>
-                          @for (year of comparisonYears; track year) {
-                            <td class="text-end">{{ getAmountForYear(incomeByYear, label, year) | currency: summaryCurrencyCode }}</td>
+                          <td>{{ row.label }}</td>
+                          @for (amount of row.amounts; track $index) {
+                            <td class="text-end">{{ amount | currency: summaryCurrencyCode }}</td>
+                          }
+                          @if (columns.length > 1) {
+                            <td class="text-end fw-bold">{{ row.total | currency: summaryCurrencyCode }}</td>
                           }
                         </tr>
                       }
@@ -112,8 +140,11 @@
                     <tfoot>
                       <tr>
                         <td class="fw-bold">{{ 'Total' | translate }}</td>
-                        @for (year of comparisonYears; track year) {
-                          <td class="text-end fw-bold">{{ getTotalForYear(incomeByYear, year) | currency: summaryCurrencyCode }}</td>
+                        @for (total of incomeTotals; track $index) {
+                          <td class="text-end fw-bold">{{ total | currency: summaryCurrencyCode }}</td>
+                        }
+                        @if (columns.length > 1) {
+                          <td class="text-end fw-bold">{{ totalIncome | currency: summaryCurrencyCode }}</td>
                         }
                       </tr>
                     </tfoot>
@@ -127,31 +158,41 @@
             <div class="report-section">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <h5 class="mb-0">{{ 'Expenditure' | translate }}</h5>
+                <span class="section-total text-danger">{{ totalExpenditure | currency: summaryCurrencyCode }}</span>
               </div>
 
-              @if (expenseLabels.length) {
+              @if (expenseRows.length) {
                 <div class="table-responsive">
-                  <table class="table table-striped table-bordered comparison-table">
+                  <table class="table comparison-table">
                     <colgroup>
                       <col class="comparison-table__label-col" />
-                      @for (year of comparisonYears; track year) {
+                      @for (col of columns; track col.key) {
+                        <col class="comparison-table__year-col" />
+                      }
+                      @if (columns.length > 1) {
                         <col class="comparison-table__year-col" />
                       }
                     </colgroup>
                     <thead>
                       <tr>
                         <th>{{ 'Type' | translate }}</th>
-                        @for (year of comparisonYears; track year) {
-                          <th class="text-end">{{ year }}</th>
+                        @for (col of columns; track col.key) {
+                          <th class="text-end">{{ col.label }}</th>
+                        }
+                        @if (columns.length > 1) {
+                          <th class="text-end">{{ 'Total' | translate }}</th>
                         }
                       </tr>
                     </thead>
                     <tbody>
-                      @for (label of expenseLabels; track label) {
+                      @for (row of expenseRows; track row.label) {
                         <tr>
-                          <td>{{ label }}</td>
-                          @for (year of comparisonYears; track year) {
-                            <td class="text-end">{{ getAmountForYear(expenseByYear, label, year) | currency: summaryCurrencyCode }}</td>
+                          <td>{{ row.label }}</td>
+                          @for (amount of row.amounts; track $index) {
+                            <td class="text-end">{{ amount | currency: summaryCurrencyCode }}</td>
+                          }
+                          @if (columns.length > 1) {
+                            <td class="text-end fw-bold">{{ row.total | currency: summaryCurrencyCode }}</td>
                           }
                         </tr>
                       }
@@ -159,8 +200,11 @@
                     <tfoot>
                       <tr>
                         <td class="fw-bold">{{ 'Total' | translate }}</td>
-                        @for (year of comparisonYears; track year) {
-                          <td class="text-end fw-bold">{{ getTotalForYear(expenseByYear, year) | currency: summaryCurrencyCode }}</td>
+                        @for (total of expenseTotals; track $index) {
+                          <td class="text-end fw-bold">{{ total | currency: summaryCurrencyCode }}</td>
+                        }
+                        @if (columns.length > 1) {
+                          <td class="text-end fw-bold">{{ totalExpenditure | currency: summaryCurrencyCode }}</td>
                         }
                       </tr>
                     </tfoot>
@@ -169,6 +213,31 @@
               } @else {
                 <p class="text-muted mb-0">{{ 'No expenditure records found' | translate }}</p>
               }
+
+              <div class="table-responsive mt-3">
+                <table class="table comparison-table comparison-table--net">
+                  <colgroup>
+                    <col class="comparison-table__label-col" />
+                    @for (col of columns; track col.key) {
+                      <col class="comparison-table__year-col" />
+                    }
+                    @if (columns.length > 1) {
+                      <col class="comparison-table__year-col" />
+                    }
+                  </colgroup>
+                  <tbody>
+                    <tr>
+                      <td class="fw-bold">{{ 'Net (Income − Expenditure)' | translate }}</td>
+                      @for (net of netTotals; track $index) {
+                        <td class="text-end fw-bold" [class.text-danger]="net < 0">{{ net | currency: summaryCurrencyCode }}</td>
+                      }
+                      @if (columns.length > 1) {
+                        <td class="text-end fw-bold" [class.text-danger]="netBalance < 0">{{ netBalance | currency: summaryCurrencyCode }}</td>
+                      }
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           }
         </div>

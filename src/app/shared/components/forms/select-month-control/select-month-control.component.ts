@@ -33,6 +33,7 @@ export class SelectMonthControlComponent implements OnInit {
   ];
 
   public readonly shortNames = input(false);
+  public readonly emptyLabel = input('Select Month');
 
   constructor(private injector: Injector) { }
 

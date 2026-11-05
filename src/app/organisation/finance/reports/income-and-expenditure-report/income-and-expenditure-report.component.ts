@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { CurrencyPipe } from '@angular/common';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgxPrintDirective } from 'ngx-print';
 import { ContributionReceiptSettingService } from '../../../../shared/services/api/contribution-receipt-setting.service';
 import { FinanceReportingService } from '../../../../shared/services/api/finance-reporting.services';
@@ -10,23 +10,47 @@ import { SelectCurrencyControlComponent } from '../../../../shared/components/fo
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
 import { ContributionService } from '../../../../shared/services/api/contribution.service';
+import { SelectYearControlComponent } from '../../../../shared/components/forms/select-year-control/select-year-control.component';
+import { SelectMonthControlComponent } from '../../../../shared/components/forms/select-month-control/select-month-control.component';
+import { monthObjLabels } from '../../../../shared/data/chart/chartjs';
+import { NgChartsModule } from 'ng2-charts';
+import { ChartData, ChartOptions } from 'chart.js';
 import { Select2, Select2Data, Select2UpdateEvent } from 'ng-select2-component';
 
-type ReportYearMap = Record<number, any[]>;
+type ReportPeriodMap = Record<number, any[]>;
+type ReportRow = { label: string; amounts: number[]; total: number };
 
 @Component({
     selector: 'app-income-and-expenditure-report',
     templateUrl: './income-and-expenditure-report.component.html',
     styleUrls: ['./income-and-expenditure-report.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, Select2, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, CurrencyPipe, TranslateModule]
+    imports: [FormsModule, ReactiveFormsModule, Select2, SelectYearControlComponent, SelectMonthControlComponent, NgChartsModule, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, CurrencyPipe, TranslateModule]
 })
 export class IncomeAndExpenditureReportComponent implements OnInit {
 
   public availableYears: number[] = [];
   public yearOptions: Select2Data = [];
-  public comparisonYears: number[] = [];
-  public incomeByYear: ReportYearMap = {};
-  public expenseByYear: ReportYearMap = {};
+  public columns: { key: number; label: string }[] = [];
+  public incomeByPeriod: ReportPeriodMap = {};
+  public expenseByPeriod: ReportPeriodMap = {};
+  public incomeRows: ReportRow[] = [];
+  public expenseRows: ReportRow[] = [];
+  public incomeTotals: number[] = [];
+  public expenseTotals: number[] = [];
+  public netTotals: number[] = [];
+  public reportTitle = '';
+  public showCharts = false;
+  private reportSub?: Subscription;
+  private lastParamsKey = '';
+  private autoRun = false;
+  public chartData: ChartData<'bar' | 'line'> = { labels: [], datasets: [] };
+  public chartOptions: ChartOptions<'bar' | 'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'bottom' } },
+    scales: { y: { beginAtZero: true } }
+  };
   public incomeLabels: string[] = [];
   public expenseLabels: string[] = [];
   public subscriptions: Subscription[] = [];
@@ -38,7 +62,8 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
   constructor(
     public reportingService: FinanceReportingService,
     public receiptSettingService: ContributionReceiptSettingService,
-    public contributionService: ContributionService
+    public contributionService: ContributionService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -51,35 +76,50 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
     const currentYear = new Date().getFullYear();
 
     this.searchForm = new UntypedFormGroup({
+      view: new UntypedFormControl('month'),
+      year: new UntypedFormControl(currentYear),
+      month: new UntypedFormControl(''),
       years: new UntypedFormControl([currentYear]),
       currency_id: new UntypedFormControl(this.default_currency)
     });
+
+    // Re-run whenever a filter actually changes so the table never disagrees with the controls.
+    this.subscriptions.push(this.searchForm.valueChanges.subscribe(() => {
+      if (this.autoRun && this.paramsKey() !== this.lastParamsKey) {
+        this.fetchReportData();
+      }
+    }));
+  }
+
+  private paramsKey() {
+    const { view, currency_id, year, month, years } = this.searchForm.value;
+    return JSON.stringify(view === 'month' ? [view, currency_id, year, month] : [view, currency_id, this.getSelectedYears()]);
   }
 
   fetchReportData() {
     this.showData = false;
+    this.lastParamsKey = this.paramsKey();
+    this.reportSub?.unsubscribe();
 
-    const years = this.getSelectedYears();
-    const params: {
-      year?: number;
-      years?: number[];
-      currency_id: number;
-    } = {
-      currency_id: this.searchForm.value.currency_id,
-      years
-    };
+    const { view, currency_id, year, month } = this.searchForm.value;
+    let params: any;
 
-    if (years.length === 1) {
-      params.year = years[0];
+    if (view === 'month') {
+      params = { currency_id, group_by: 'month', year, month: month || null };
+    } else {
+      const years = this.getSelectedYears();
+      params = { currency_id, years };
+
+      if (years.length === 1) {
+        params.year = years[0];
+      }
     }
 
-    const sub = this.reportingService.getIncomeAndExpenditureReport(params)
+    this.reportSub = this.reportingService.getIncomeAndExpenditureReport(params)
       .subscribe((data: any) => {
         this.showData = true;
         this.bindReportData(data);
       });
-
-    this.subscriptions.push(sub);
   }
 
   fetchReceiptSettings() {
@@ -89,24 +129,25 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
 
       this.searchForm.patchValue({
         currency_id: this.default_currency
-      });
+      }, { emitEvent: false });
 
       this.fetchReportData();
+      this.autoRun = true;
     });
 
     this.subscriptions.push(sub);
   }
 
   hasDataAvailable() {
-    return this.getYearMapCount(this.incomeByYear) > 0 || this.getYearMapCount(this.expenseByYear) > 0;
+    return this.getPeriodMapCount(this.incomeByPeriod) > 0 || this.getPeriodMapCount(this.expenseByPeriod) > 0;
   }
 
   get totalIncome() {
-    return this.getGrandTotal(this.incomeByYear);
+    return this.sum(this.incomeTotals);
   }
 
   get totalExpenditure() {
-    return this.getGrandTotal(this.expenseByYear);
+    return this.sum(this.expenseTotals);
   }
 
   get netBalance() {
@@ -114,8 +155,8 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
   }
 
   get summaryCurrencyCode() {
-    return this.getCurrencyCode(this.incomeByYear)
-      || this.getCurrencyCode(this.expenseByYear)
+    return this.getCurrencyCode(this.incomeByPeriod)
+      || this.getCurrencyCode(this.expenseByPeriod)
       || this.currencyCode;
   }
 
@@ -130,15 +171,6 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
       || row?.title
       || row?.description
       || '-';
-  }
-
-  getAmountForYear(yearMap: ReportYearMap, label: string, year: number) {
-    const row = yearMap[year]?.find((item) => this.getRowLabel(item) === label);
-    return row ? this.getRowAmount(row) : 0;
-  }
-
-  getTotalForYear(yearMap: ReportYearMap, year: number) {
-    return (yearMap[year] || []).reduce((total, row) => total + this.getRowAmount(row), 0);
   }
 
   getRowAmount(row: any) {
@@ -161,9 +193,14 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
     this.searchForm.patchValue({
       years: years.length ? years : [new Date().getFullYear()]
     }, { emitEvent: false });
+
+    if (this.autoRun && this.paramsKey() !== this.lastParamsKey) {
+      this.fetchReportData();
+    }
   }
 
   ngOnDestroy() {
+    this.reportSub?.unsubscribe();
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
@@ -186,35 +223,83 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
   }
 
   private bindReportData(data: any) {
-    this.incomeByYear = this.normalizeYearMap(data?.income);
-    this.expenseByYear = this.normalizeYearMap(data?.expenses);
-    this.comparisonYears = this.getComparisonYears();
-    this.incomeLabels = this.collectLabels(this.incomeByYear);
-    this.expenseLabels = this.collectLabels(this.expenseByYear);
+    this.incomeByPeriod = this.normalizePeriodMap(data?.income);
+    this.expenseByPeriod = this.normalizePeriodMap(data?.expenses);
+    this.columns = this.getColumns();
+
+    this.incomeRows = this.buildRows(this.incomeByPeriod, this.collectLabels(this.incomeByPeriod));
+    this.expenseRows = this.buildRows(this.expenseByPeriod, this.collectLabels(this.expenseByPeriod));
+    this.incomeTotals = this.columns.map((c) => this.columnTotal(this.incomeByPeriod, c.key));
+    this.expenseTotals = this.columns.map((c) => this.columnTotal(this.expenseByPeriod, c.key));
+    this.netTotals = this.incomeTotals.map((total, i) => total - this.expenseTotals[i]);
 
     this.currencyCode = this.summaryCurrencyCode;
+    this.reportTitle = this.buildTitle();
+    this.chartData = {
+      labels: this.columns.map((c) => c.label),
+      datasets: [
+        { type: 'bar', label: this.translate.instant('Income'), data: this.incomeTotals, backgroundColor: 'rgba(40, 167, 69, 0.75)' },
+        { type: 'bar', label: this.translate.instant('Expenditure'), data: this.expenseTotals, backgroundColor: 'rgba(220, 53, 69, 0.75)' },
+        { type: 'line', label: this.translate.instant('Net'), data: this.netTotals, borderColor: '#4466f2', backgroundColor: '#4466f2', tension: 0.25 }
+      ]
+    };
   }
 
-  private normalizeYearMap(source: any): ReportYearMap {
-    const yearMap: ReportYearMap = {};
+  private buildRows(periodMap: ReportPeriodMap, labels: string[]): ReportRow[] {
+    return labels.map((label) => {
+      const amounts = this.columns.map((c) =>
+        (periodMap[c.key] || [])
+          .filter((row) => this.getRowLabel(row) === label)
+          .reduce((total, row) => total + this.getRowAmount(row), 0));
+      return { label, amounts, total: this.sum(amounts) };
+    });
+  }
 
-    if (!source || typeof source !== 'object') {
-      return yearMap;
+  private columnTotal(periodMap: ReportPeriodMap, key: number) {
+    return (periodMap[key] || []).reduce((total, row) => total + this.getRowAmount(row), 0);
+  }
+
+  private sum(values: number[]) {
+    return values.reduce((total, value) => total + value, 0);
+  }
+
+  private buildTitle() {
+    const base = this.translate.instant('Income & Expenditure');
+    const code = this.currencyCode ? ` (${this.currencyCode})` : '';
+
+    if (this.searchForm.value.view !== 'month') {
+      return `${base} — ${this.columns.map((c) => c.label).join(', ')}${code}`;
     }
 
-    Object.entries(source).forEach(([year, rows]) => {
-      const numericYear = Number(year);
-      if (!Number.isFinite(numericYear)) {
+    const { year, month } = this.searchForm.value;
+    const first = this.columns[0]?.label;
+    const last = this.columns[this.columns.length - 1]?.label;
+    const range = first === last ? first : `${first}–${last}`;
+    const period = month ? new Date(2000, Number(month) - 1, 1).toLocaleString('en', { month: 'long' }) : range;
+
+    return `${base} — ${period} ${year}${code}`;
+  }
+
+  private normalizePeriodMap(source: any): ReportPeriodMap {
+    const periodMap: ReportPeriodMap = {};
+
+    if (!source || typeof source !== 'object') {
+      return periodMap;
+    }
+
+    Object.entries(source).forEach(([period, rows]) => {
+      const numericPeriod = Number(period);
+      if (!Number.isFinite(numericPeriod)) {
         return;
       }
 
-      yearMap[numericYear] = Array.isArray(rows) ? rows : [];
+      periodMap[numericPeriod] = Array.isArray(rows) ? rows : [];
     });
 
-    return yearMap;
+    return periodMap;
   }
 
-  private getCurrencyCode(yearMap: ReportYearMap) {
+  private getCurrencyCode(yearMap: ReportPeriodMap) {
     return Object.values(yearMap)
       .flat()
       .find((row) => !!row?.currency_code)?.currency_code;
@@ -231,16 +316,28 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
       .sort((a: number, b: number) => a - b);
   }
 
-  private getComparisonYears() {
-    const payloadYears = [
-      ...Object.keys(this.incomeByYear),
-      ...Object.keys(this.expenseByYear)
-    ].map((year) => Number(year)).filter((year) => Number.isFinite(year));
+  private getColumns() {
+    const payloadKeys = [
+      ...Object.keys(this.incomeByPeriod),
+      ...Object.keys(this.expenseByPeriod)
+    ].map((key) => Number(key)).filter((key) => Number.isFinite(key));
 
-    return Array.from(new Set([...this.getSelectedYears(), ...payloadYears])).sort((a, b) => a - b);
+    if (this.searchForm.value.view === 'month') {
+      const now = new Date();
+      const lastMonth = Number(this.searchForm.value.year) === now.getFullYear() ? now.getMonth() + 1 : 12;
+
+      return Array.from(new Set(payloadKeys))
+        .sort((a, b) => a - b)
+        .filter((key) => key <= lastMonth)
+        .map((key) => ({ key, label: monthObjLabels[key] }));
+    }
+
+    return Array.from(new Set([...this.getSelectedYears(), ...payloadKeys]))
+      .sort((a, b) => a - b)
+      .map((key) => ({ key, label: `${key}` }));
   }
 
-  private collectLabels(yearMap: ReportYearMap) {
+  private collectLabels(yearMap: ReportPeriodMap) {
     const labels = Object.values(yearMap)
       .flat()
       .map((row) => this.getRowLabel(row))
@@ -249,12 +346,8 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
     return Array.from(new Set(labels)).sort((a, b) => a.localeCompare(b));
   }
 
-  private getYearMapCount(yearMap: ReportYearMap) {
-    return Object.values(yearMap).reduce((total, rows) => total + rows.length, 0);
-  }
-
-  private getGrandTotal(yearMap: ReportYearMap) {
-    return this.comparisonYears.reduce((total, year) => total + this.getTotalForYear(yearMap, year), 0);
+  private getPeriodMapCount(periodMap: ReportPeriodMap) {
+    return Object.values(periodMap).reduce((total, rows) => total + rows.length, 0);
   }
 
   private toNumber(value: any) {

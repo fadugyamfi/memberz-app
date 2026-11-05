@@ -70,11 +70,15 @@ export class FinanceReportingService extends APIService<MemberAccount> {
     year?: number,
     years?: number[],
     currency_id: number,
+    group_by?: 'year' | 'month',
+    month?: number | null,
     start_date?: string,
     end_date?: string
   }) {
     const queryParams: any = {
       year: params.year,
+      group_by: params.group_by,
+      month: params.month,
       currency_id: params.currency_id,
       start_date: params.start_date,
       end_date: params.end_date
