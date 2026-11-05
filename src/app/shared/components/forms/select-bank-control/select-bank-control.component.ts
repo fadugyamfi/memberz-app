@@ -2,6 +2,7 @@ import { Component, Injector, forwardRef, OnDestroy, OnInit, input } from '@angu
 import { Subscription } from 'rxjs';
 import { BankService } from '../../../services/api/bank.service';
 import { NG_VALUE_ACCESSOR, FormsModule, NgControl } from '@angular/forms';
+import { groupBanksByCategory } from '../../../model/api/bank';
 import { OrganisationService } from '../../../services/api/organisation.service';
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -24,6 +25,7 @@ export class SelectBankControlComponent implements OnInit, OnDestroy {
 
   public readonly classes = input<string>('');
   public readonly controlClass = input<string>('', { alias: 'controlClass' });
+  public readonly groupBanks = groupBanksByCategory;
   public ngControl: NgControl | null = null;
 
   private bankSub!: Subscription;
@@ -58,6 +60,7 @@ export class SelectBankControlComponent implements OnInit, OnDestroy {
     this.bankSub = this.bankService.getAll({
       cacheResults: true,
       country_id: countryId,
+      sort: 'name:asc',
       limit: 100
     }).subscribe();
   }

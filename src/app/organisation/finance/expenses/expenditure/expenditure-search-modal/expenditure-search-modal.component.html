@@ -46,8 +46,10 @@
         <div class="col-sm-8">
           <select class="form-select" formControlName="bank_id">
             <option value="">{{ 'All Banks' | translate }}</option>
-            @for (bank of banks; track bank) {
-              <option [value]="bank.id">{{ bank.name }}</option>
+            @for (group of groupBanks(banks); track group.label) {
+              <optgroup [label]="group.label | translate">
+                @for (bank of group.banks; track bank.id) { <option [value]="bank.id">{{ bank.name }}</option> }
+              </optgroup>
             }
           </select>
         </div>

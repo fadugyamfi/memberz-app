@@ -123,8 +123,10 @@
         <div class="col-sm-9">
           <select class="form-select" formControlName="bank_id">
             <option value="">{{ 'Select Bank' | translate }}</option>
-            @for (bank of bankService.getItems(); track bank) {
-              <option [value]="bank.id">{{ bank.name }}</option>
+            @for (group of groupBanks(bankService.getItems()); track group.label) {
+              <optgroup [label]="group.label | translate">
+                @for (bank of group.banks; track bank.id) { <option [value]="bank.id">{{ bank.name }}</option> }
+              </optgroup>
             }
           </select>
           @if (editorForm.controls.bank_id?.errors?.required) {

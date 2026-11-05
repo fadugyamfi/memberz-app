@@ -6,6 +6,7 @@ import Swal from 'sweetalert2';
 import { PageEvent, PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ExpenseAccount } from '../../../../shared/model/api/expense-account';
 import { BankService } from '../../../../shared/services/api/bank.service';
+import { groupBanksByCategory } from '../../../../shared/model/api/bank';
 import { CurrencyService } from '../../../../shared/services/api/currency.service';
 import { ExpenseAccountService } from '../../../../shared/services/api/expense-account.service';
 import { OrganisationService } from '../../../../shared/services/api/organisation.service';
@@ -20,6 +21,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   imports: [PaginationComponent, FormsModule, ReactiveFormsModule, DecimalPipe, TranslateModule]
 })
 export class ExpenseAccountsComponent implements OnInit, OnDestroy {
+  public readonly groupBanks = groupBanksByCategory;
 
   private subscriptions: Subscription[] = [];
   public editorForm!: UntypedFormGroup;

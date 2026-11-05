@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, viewChild } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { groupBanksByCategory } from '../../../../../shared/model/api/bank';
 
 @Component({
   selector: 'app-expenditure-search-modal',
@@ -9,6 +10,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   standalone: false
 })
 export class ExpenditureSearchModalComponent implements OnInit {
+  public readonly groupBanks = groupBanksByCategory;
   readonly modalTpl = viewChild<any>('searchModal');
 
   @Input() currentYear = new Date().getFullYear();
