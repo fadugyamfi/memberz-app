@@ -2,7 +2,7 @@
   <div class="card-header b-l-info">
     <div class="row">
       <div class="col-12 col-md mb-2 mb-md-0">
-        <h5 class="chart-title">{{ "Category Breakdown" | translate }}</h5>
+        <h6 class="chart-title">{{ "Income Breakdown by Category" | translate }}</h6>
       </div>
       <!-- end of col -->
       <div class="col-6 col-md-auto">
@@ -32,22 +32,22 @@
       ></app-no-data-available>
     }
 
-    <div class="col mb-2">
-      <div class="chart-container" style="height: 35vh; position: relative;">
-        @if (showChart && hasDataAvailable()) {
-          <canvas
-            baseChart
-            class="chart"
-            [data]="doughnutChartData"
-            [labels]="labels"
-            [options]="doughnutChartOptions"
-            [type]="doughnutChartType"
-            [colors]="doughnutChartColors"
-          ></canvas>
-        }
+    @if (showChart && hasDataAvailable()) {
+      <div class="col mb-2">
+        <div class="chart-container" style="height: 35vh; position: relative;">
+            <canvas
+              baseChart
+              class="chart"
+              [data]="doughnutChartData"
+              [labels]="labels"
+              [options]="doughnutChartOptions"
+              [type]="doughnutChartType"
+              [colors]="doughnutChartColors"
+            ></canvas>
+        </div>
+        
       </div>
-
-    </div>
+    }
     <!-- end of col -->
     @if (currencyCodes.length > 1) {
       <div

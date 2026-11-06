@@ -109,3 +109,11 @@ export let polarChartOptions: any = {
   responsive: true,
   maintainAspectRatio: false
 };
+
+// Expenditure datasets (red / danger tone)
+export const expenseChartColors = {
+  backgroundColor: 'rgba(220, 53, 69, 0.75)',
+  borderColor: '#dc3545',
+  borderWidth: 1,
+};
+export const expenseDoughnutColors = ['#dc3545', '#fd7e14', '#ffc107', '#6f42c1', '#e83e8c', '#6c757d'];

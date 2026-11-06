@@ -1,18 +1,58 @@
 <!-- Container-fluid starts -->
 <div class="container-fluid">
+  <div class="d-flex justify-content-end mb-3">
+    <button type="button" class="btn btn-sm btn-outline-primary" (click)="openCustomise(customiseModal)">
+      <i class="fa fa-sliders"></i> {{ 'Customise' | translate }}
+    </button>
+  </div>
+
   <div class="row">
-    <div class="col-xl-6 col-md-12">
-      <app-finance-trend></app-finance-trend>
-    </div>
-    <div class="col-xl-6 col-md-12">
-      <app-finance-totals-by-category></app-finance-totals-by-category>
-    </div>
-    <div class="col-xl-6 col-md-12">
-      <app-finance-weekly-breakdown></app-finance-weekly-breakdown>
-    </div>
-    <div class="col-xl-6 col-md-12">
-      <app-finance-category-breakdown></app-finance-category-breakdown>
-    </div>
+    @for (w of visibleWidgets(); track w.id) {
+      <div class="col-xl-6 col-md-12">
+        @switch (w.id) {
+          @case ('income-trend') { <app-finance-trend></app-finance-trend> }
+          @case ('income-totals-by-category') { <app-finance-totals-by-category></app-finance-totals-by-category> }
+          @case ('income-weekly-breakdown') { <app-finance-weekly-breakdown></app-finance-weekly-breakdown> }
+          @case ('income-category-breakdown') { <app-finance-category-breakdown></app-finance-category-breakdown> }
+          @case ('expense-trend') { <app-finance-expense-trend></app-finance-expense-trend> }
+          @case ('expense-category-breakdown') { <app-finance-expense-category-breakdown></app-finance-expense-category-breakdown> }
+          @case ('income-vs-expenditure') { <app-finance-income-vs-expenditure></app-finance-income-vs-expenditure> }
+          @case ('account-balances') { <app-finance-account-balances></app-finance-account-balances> }
+        }
+      </div>
+    } @empty {
+      <div class="col-12">
+        <app-no-data-available message="All widgets are hidden. Use Customise to show them."></app-no-data-available>
+      </div>
+    }
   </div>
 </div>
 <!-- Container-fluid Ends -->
+
+<ng-template #customiseModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">{{ 'Customise Dashboard' | translate }}</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+  </div>
+  <div class="modal-body">
+    <div cdkDropList class="widget-list" (cdkDropListDropped)="dropped($event)">
+      @for (p of prefs(); track p.id; let i = $index; let first = $first; let last = $last) {
+        <div cdkDrag class="widget-row d-flex align-items-center gap-2 py-2 border-bottom">
+          <i class="fa fa-bars text-muted" cdkDragHandle style="cursor: grab"></i>
+          <input type="checkbox" class="form-check-input mt-0" [id]="'widget-' + p.id" [checked]="p.visible" (change)="toggle(p.id)">
+          <label class="form-check-label flex-grow-1" [for]="'widget-' + p.id">{{ titles[p.id] | translate }}</label>
+          <button type="button" class="btn btn-sm btn-light" [disabled]="first" [attr.aria-label]="'Move up' | translate" (click)="move(i, -1)">
+            <i class="fa fa-arrow-up"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-light" [disabled]="last" [attr.aria-label]="'Move down' | translate" (click)="move(i, 1)">
+            <i class="fa fa-arrow-down"></i>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-outline-secondary" (click)="reset()">{{ 'Reset to default' | translate }}</button>
+    <button type="button" class="btn btn-primary" (click)="modal.close()">{{ 'Done' | translate }}</button>
+  </div>
+</ng-template>

@@ -38,4 +38,12 @@ export class FinanceDashboardService extends APIService<MemberAccount> {
     return this.get(`${this.url}/category_breakdown`, params);
   }
 
+  getExpenseTrend(year: number | null = null) {
+    return this.get('/expense_summaries/trend_report', { year });
+  }
+
+  getExpenseCategoryBreakdown(month: number | null = null, year: number | null = null) {
+    return this.get('/expense_summaries/category_breakdown', { month, year });
+  }
+
 }

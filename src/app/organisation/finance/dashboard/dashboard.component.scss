@@ -7,3 +7,16 @@
     color: #495057;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
+
+.widget-row {
+    background: #fff;
+}
+
+.cdk-drag-preview {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    background: #fff;
+}
+
+.cdk-drag-placeholder {
+    opacity: 0.3;
+}

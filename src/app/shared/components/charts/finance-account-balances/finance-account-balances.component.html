@@ -1,0 +1,44 @@
+<div class="card">
+  <div class="card-header b-l-success">
+    <h6 class="fw-bold chart-title">{{ 'Account Balances' | translate }}</h6>
+  </div>
+  <div class="card-body chart-block">
+    @if (loading) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
+    @if (!loading && accounts.length === 0) {
+      <app-no-data-available></app-no-data-available>
+      <div class="text-center mt-2">
+        <a [routerLink]="['/organisation/finance/settings/expense-accounts']">{{ 'Expense Accounts' | translate }}</a>
+      </div>
+    }
+    @if (!loading && accounts.length > 0) {
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead>
+            <tr>
+              <th>{{ 'Account' | translate }}</th>
+              <th>{{ 'Type' | translate }}</th>
+              <th class="text-end">{{ 'Balance' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of accounts; track a.id) {
+              <tr>
+                <td>{{ a.name }}</td>
+                <td>{{ a.account_type }}</td>
+                <td class="text-end">{{ a.balance | currency: a.currency?.currency_code }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            @for (t of totals; track t.code) {
+              <tr class="fw-bold">
+                <td colspan="2">{{ 'Total' | translate }} {{ t.code }}</td>
+                <td class="text-end">{{ t.total | currency: t.code }}</td>
+              </tr>
+            }
+          </tfoot>
+        </table>
+      </div>
+    }
+  </div>
+</div>

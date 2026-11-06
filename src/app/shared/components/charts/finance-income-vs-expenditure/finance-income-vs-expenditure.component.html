@@ -1,0 +1,24 @@
+<div class="card">
+  <div class="card-header b-l-primary">
+    <div class="row align-items-center" [formGroup]="chartForm">
+      <div class="col-12 col-md mb-2 mb-md-0">
+        <h6 class="fw-bold chart-title">{{ 'Income vs Expenditure' | translate }}</h6>
+      </div>
+      <div class="col-5 col-md-auto">
+        <app-select-year-control formControlName="year"></app-select-year-control>
+      </div>
+      <div class="col-7 col-md-4">
+        <app-select-currency-control formControlName="currency_id" [showCurrencyName]="false"></app-select-currency-control>
+      </div>
+    </div>
+  </div>
+  <div class="card-body chart-block">
+    @if (!showChart) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
+    @if (showChart && !hasData) { <app-no-data-available></app-no-data-available> }
+    @if (showChart && hasData) {
+      <div style="height: 35vh; position: relative;">
+        <canvas baseChart type="bar" [data]="chartData" [options]="chartOptions"></canvas>
+      </div>
+    }
+  </div>
+</div>
