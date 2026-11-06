@@ -23,7 +23,7 @@
           <tbody>
             @for (a of accounts; track a.id) {
               <tr>
-                <td>{{ a.name }}</td>
+                <td><a [routerLink]="['/organisation/finance/reports/account-statement']" [queryParams]="{ account_id: a.id }">{{ a.name }}</a></td>
                 <td>{{ a.account_type }}</td>
                 <td class="text-end">{{ a.balance | currency: a.currency?.currency_code }}</td>
               </tr>

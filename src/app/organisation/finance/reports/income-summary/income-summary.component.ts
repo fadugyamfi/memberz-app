@@ -10,7 +10,8 @@ import { NgxPrintDirective } from 'ngx-print';
 import { CurrencyPipe } from '@angular/common';
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ExcelService } from '../../../../shared/services/excel.service';
 
 
 @Component({
@@ -35,6 +36,8 @@ export class IncomeSummaryComponent implements OnInit {
     public reportingService: FinanceReportingService,
     public receiptSettingService: ContributionReceiptSettingService,
     private fb: UntypedFormBuilder,
+    public excelService: ExcelService,
+    private translate: TranslateService,
   ) {
     this.searchForm = fb.group({
       start_date: new UntypedFormControl(moment().format('YYYY-MM-DD')),
@@ -103,6 +106,19 @@ export class IncomeSummaryComponent implements OnInit {
     });
 
     this.subscriptions.push(sub);
+  }
+
+  exportToExcel(): void {
+    const t = (k: string) => this.translate.instant(k);
+    const rows: any[] = this.rawData.map(r => ({
+    [t('Income Source')]: r.contribution_type_name,
+    [t('Payment Type')]: r.payment_type_name,
+    [t('Amount')]: Number(r.amount),
+    [t('Currency')]: r.currency_code
+    }));
+    rows.push({ [t('Income Source')]: t('Total'), [t('Amount')]: this.grandTotal, [t('Currency')]: this.currency_code });
+    const { start_date, end_date } = this.searchForm.value;
+    this.excelService.generateExcel(rows, `income_summary_${start_date}_${end_date}`);
   }
 
   hasDataAvailable() {

@@ -90,4 +90,20 @@ export class FinanceReportingService extends APIService<MemberAccount> {
 
     return this.get(`${this.url}/income_and_expenditure_report`, queryParams);
   }
+
+  getExpenseRequestsReport(params: { start_date: string; end_date: string; currency_id: number }) {
+    return this.get(`${this.url}/expense_requests_report`, params);
+  }
+
+  getExpenseLedger(params: { start_date: string; end_date: string; currency_id: number; expense_type_id?: number | null; account_id?: number | null }) {
+    return this.get(`${this.url}/expense_ledger`, params);
+  }
+
+  getDuesArrears(params: { contribution_type_id: number; year: number; organisation_member_category_id?: number | null }) {
+    return this.get(`${this.url}/dues_arrears`, params);
+  }
+
+  getAccountStatement(params: { account_id: number; start_date: string; end_date: string }) {
+    return this.get(`${this.url}/account_statement`, params);
+  }
 }

@@ -31,7 +31,10 @@
 
           </form>
 
-          <section>
+          <section class="d-flex gap-2">
+            <button class="btn btn-sm btn-pill btn-outline-success" [disabled]="!hasDataAvailable()" (click)="exportToExcel()">
+              <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+            </button>
             <button class="btn btn-sm btn-pill btn-outline-dark" ngxPrint printSectionId="report_content"
               [useExistingCss]="true">
               <i class="fa fa-print"></i> {{ 'Print' | translate }}

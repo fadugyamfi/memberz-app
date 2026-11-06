@@ -11,7 +11,8 @@ import { NgxPrintDirective } from 'ngx-print';
 import { DecimalPipe } from '@angular/common';
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ExcelService } from '../../../../shared/services/excel.service';
 
 
 @Component({
@@ -48,7 +49,9 @@ export class YearlySummaryReportComponent implements OnInit {
     public reportingService: FinanceReportingService,
     public receiptSettingService: ContributionReceiptSettingService,
     private fb: UntypedFormBuilder,
-    public currencyService: CurrencyService
+    public currencyService: CurrencyService,
+    public excelService: ExcelService,
+    private translate: TranslateService
   ) {
 
   }
@@ -107,6 +110,34 @@ export class YearlySummaryReportComponent implements OnInit {
     });
 
     this.subscriptions.push(sub);
+  }
+
+  exportToExcel(): void {
+    const t = (k: string) => this.translate.instant(k);
+    const grid = (section: string, names: string[], amount: (name: string, m: number) => number, monthTotal: (m: number) => number, rowTotal: (name: string) => number, grand: number) => {
+    const line = (label: string, get: (m: number) => number, total: number) => {
+    const row: any = { [t('section')]: section, [t('Name')]: label };
+    this.months.forEach((m, i) => row[t(m.substring(0, 3))] = get(i + 1));
+    row[t('Total')] = total;
+    return row;
+    };
+    return [
+    ...names.map(n => line(n, m => Number(amount(n, m) || 0), rowTotal(n))),
+    line(t('Total'), monthTotal, grand)
+    ];
+    };
+    const rows: any[] = [
+    ...grid(t('Income'), this.contributionTypeNames,
+    (n, m) => this.getContributionByTypeNameAndMonth(n, this.months[m - 1])?.amount,
+    m => this.getTotalContributionByMonth(this.months[m - 1]),
+    n => this.getTotalContributionByTypeName(n), this.getTotalContribution()),
+    {},
+    ...grid(t('Payment Types'), this.paymentTypeNames,
+    (n, m) => this.getPaymentsTypeNameAndMonth(n, m)?.amount,
+    m => this.getTotalPaymentByMonth(m),
+    n => this.getTotalByPaymentType(n), this.getTotalPayments())
+    ];
+    this.excelService.generateExcel(rows, `yearly_summary_${this.searchForm.value.year}`);
   }
 
   hasDataAvailable() {

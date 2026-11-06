@@ -190,18 +190,48 @@ export class NavService {
           { path: '/organisation/finance/income', title: 'Income', type: 'link', permission: 'finance:income:view' },
           { path: '/organisation/finance/expenses', title: 'Expense', type: 'link' },
           { path: '/organisation/finance/expenses/requests', title: 'Expense Requests', type: 'link' },
+          // { path: '/organisation/finance/reports', title: 'Report Hub', type: 'link', permission: 'finance:reports:view' },
           {
-            title: 'Reports',
+            title: 'Income Reports',
             type: 'sub',
             active: false,
             permission: 'finance:reports:view',
             children: [
               { path: '/organisation/finance/reports/income-summary', title: 'Income Summary', type: 'link' },
-              { path: '/organisation/finance/reports/income-and-expenditure', title: 'Income & Expense', type: 'link' },
               { path: '/organisation/finance/reports/yearly-summary', title: 'Yearly Summary', type: 'link' },
-              { path: '/organisation/finance/reports/contributors-by-type', title: 'Contributor Summary', type: 'link' },
+              { path: '/organisation/finance/reports/contributors-by-type', title: 'Contributor Summary', type: 'link' }
+            ]
+          },
+          {
+            title: 'Expense Reports',
+            type: 'sub',
+            active: false,
+            permission: 'finance:reports:view',
+            children: [
+              { path: '/organisation/finance/reports/expense-ledger', title: 'Expense Ledger', type: 'link' },
+              { path: '/organisation/finance/reports/expense-requests', title: 'Request Analysis', type: 'link' }
+            ]
+          },
+          {
+            title: 'Member Reports',
+            type: 'sub',
+            active: false,
+            permission: 'finance:reports:view',
+            children: [
               { path: '/organisation/finance/reports/top-contributors', title: 'Top Contributors', type: 'link' },
-              { path: '/organisation/finance/reports/non-contributing-members', title: 'Non Contributors', type: 'link' }
+              { path: '/organisation/finance/reports/non-contributing-members', title: 'Non Contributors', type: 'link' },
+              { path: '/organisation/finance/reports/dues-arrears', title: 'Dues Arrears', type: 'link' },
+              { path: '/organisation/finance/reports/member-statement', title: 'Member Statement', type: 'link' }
+            ]
+          },
+          {
+            title: 'Accounts & Overview',
+            type: 'sub',
+            active: false,
+            permission: 'finance:reports:view',
+            children: [
+              { path: '/organisation/finance/reports/income-and-expenditure', title: 'Income & Expense', type: 'link' },
+              { path: '/organisation/finance/reports/account-statement', title: 'Account Statement', type: 'link' }
             ]
           },
           // {

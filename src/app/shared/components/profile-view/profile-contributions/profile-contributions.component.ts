@@ -8,15 +8,18 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { PaginationComponent } from '../../pagination/pagination.component';
 import { ContributionsFilterBarComponent, ContributionFilterOptions } from '../contributions-filter-bar/contributions-filter-bar.component';
 import { TranslateModule } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
+import { AdminHasPermissionDirective } from '../../../directives/admin-has-permission.directive';
 
 @Component({
     selector: 'app-profile-contributions',
     templateUrl: './profile-contributions.component.html',
     styleUrls: ['./profile-contributions.component.scss'],
-    imports: [PaginationComponent, ContributionsFilterBarComponent, CurrencyPipe, DatePipe, TranslateModule]
+    imports: [RouterLink, AdminHasPermissionDirective, PaginationComponent, ContributionsFilterBarComponent, CurrencyPipe, DatePipe, TranslateModule]
 })
 export class ProfileContributionsComponent implements OnInit, OnDestroy {
 
+  public currentYear = new Date().getFullYear();
   public mbsp: OrganisationMember | undefined;
   public subscriptions: Subscription[] = [];
   public contributions: Contribution[] = [];

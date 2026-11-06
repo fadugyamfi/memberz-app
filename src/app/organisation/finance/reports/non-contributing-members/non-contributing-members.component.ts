@@ -6,7 +6,8 @@ import { FormsModule } from '@angular/forms';
 
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ExcelService } from '../../../../shared/services/excel.service';
 
 @Component({
     selector: 'app-non-contributing-members',
@@ -22,7 +23,9 @@ export class NonContributingMembersComponent implements OnInit {
   public showData = false;
 
   constructor(
-    public reportingService: FinanceReportingService
+    public reportingService: FinanceReportingService,
+    public excelService: ExcelService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -42,6 +45,17 @@ export class NonContributingMembersComponent implements OnInit {
 
   hasDataAvailable() {
     return this.reportData && this.reportData.length > 0;
+  }
+
+  exportToExcel(): void {
+    const t = (key: string) => this.translate.instant(key);
+    const rows = this.reportData.map((r: any) => ({
+      [t('Name')]: r.full_name,
+      [t('Mobile Number')]: r.mobile_number,
+      [t('Email')]: r.email,
+      [t('Membership Category')]: r.membership_category,
+    }));
+    this.excelService.generateExcel(rows, `non_contributing_members_${this.yearValue}`);
   }
 
   ngOnDestroy() {

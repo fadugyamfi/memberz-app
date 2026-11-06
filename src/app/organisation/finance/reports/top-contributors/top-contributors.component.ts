@@ -11,7 +11,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
 import { ViewProfileDirective } from '../../../../shared/directives/view-profile.directive';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ExcelService } from '../../../../shared/services/excel.service';
 
 @Component({
     selector: 'app-top-contributors',
@@ -31,7 +32,9 @@ export class TopContributorsComponent implements OnInit {
 
   constructor(
     public reportingService: FinanceReportingService,
-    public receiptSettingService: ContributionReceiptSettingService
+    public receiptSettingService: ContributionReceiptSettingService,
+    public excelService: ExcelService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit(): void {
@@ -71,6 +74,20 @@ export class TopContributorsComponent implements OnInit {
 
   hasDataAvailable() {
     return this.reportData && this.reportData.length > 0;
+  }
+
+  exportToExcel(): void {
+    const t = (key: string) => this.translate.instant(key);
+    const rows = this.reportData.map((r: any, i: number) => ({
+      [t('Rank')]: i + 1,
+      [t('Member')]: r.member_name,
+      [t('Mobile Number')]: r.mobile_number,
+      [t('Total')]: Number(r.total_amount),
+      [t('Average')]: Number(r.avg_amount),
+      [t('Last Contribution')]: r.last_contribution_date,
+      [t('Currency')]: r.currency_code,
+    }));
+    this.excelService.generateExcel(rows, `top_contributors_${this.searchForm.value.year}`);
   }
 
   ngOnDestroy() {

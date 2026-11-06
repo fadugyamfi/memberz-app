@@ -1,0 +1,107 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header b-l-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <form class="form row g-2 align-items-center" [formGroup]="searchForm" (submit)="fetchReportData()">
+        <div class="col-auto"><input type="date" class="form-control form-control-sm" formControlName="start_date"></div>
+        <div class="col-auto"><input type="date" class="form-control form-control-sm" formControlName="end_date"></div>
+        <div class="col-auto"><app-select-currency-control formControlName="currency_id" classes="form-select-sm"></app-select-currency-control></div>
+        <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-primary">{{ 'Run Report' | translate }}</button></div>
+      </form>
+      <section class="d-flex gap-2">
+        <button class="btn btn-sm btn-pill btn-outline-success" [disabled]="!hasDataAvailable()" (click)="exportToExcel()">
+          <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+        </button>
+        <button class="btn btn-sm btn-pill btn-outline-dark" ngxPrint printSectionId="report_content" [useExistingCss]="true">
+          <i class="fa fa-print"></i> {{ 'Print' | translate }}
+        </button>
+      </section>
+    </div>
+
+    <div class="card-body chart-block" id="report_content">
+      @if (!showData) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
+      @if (showData && !hasDataAvailable()) { <app-no-data-available></app-no-data-available> }
+
+      @if (showData && hasDataAvailable()) {
+        <div class="row mb-3">
+          @for (s of report.summary; track s.status) {
+            <div class="col-6 col-md-3 mb-2">
+              <div class="border rounded p-3 h-100">
+                <span class="badge bg-{{ badges[s.status] }}">{{ s.status | translate }}</span>
+                <h4 class="mt-2 mb-0">{{ s.amount | currency: currencyCode }}</h4>
+                <small class="text-muted">{{ s.count }}</small>
+              </div>
+            </div>
+          }
+        </div>
+
+        <p class="mb-4">
+          <strong>{{ 'Average approval time' | translate }}:</strong>
+          {{ report.turnaround.avg_days_to_approve ?? '—' }} {{ 'days' | translate }}
+          ({{ report.turnaround.approved_count }})
+        </p>
+
+        <h5>{{ 'By expense type' | translate }}</h5>
+        <table class="table table-sm table-bordered mb-4">
+          <thead>
+            <tr>
+              <th>{{ 'Type' | translate }}</th>
+              <th class="text-end">{{ 'Requested' | translate }}</th>
+              <th class="text-end">{{ 'Approved' | translate }}</th>
+              <th class="text-end">{{ 'Rejected' | translate }}</th>
+              <th class="text-end">{{ 'Posted' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of report.by_type; track r.expense_type_name) {
+              <tr>
+                <td>{{ r.expense_type_name === 'Uncategorised' ? ('Uncategorised' | translate) : r.expense_type_name }}</td>
+                <td class="text-end">{{ r.requested | currency: currencyCode }}</td>
+                <td class="text-end">{{ r.approved | currency: currencyCode }}</td>
+                <td class="text-end">{{ r.rejected | currency: currencyCode }}</td>
+                <td class="text-end">{{ r.posted | currency: currencyCode }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="fw-bold">
+              <td>{{ 'Total' | translate }}</td>
+              <td class="text-end">{{ total('requested') | currency: currencyCode }}</td>
+              <td class="text-end">{{ total('approved') | currency: currencyCode }}</td>
+              <td class="text-end">{{ total('rejected') | currency: currencyCode }}</td>
+              <td class="text-end">{{ total('posted') | currency: currencyCode }}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center">
+          <h5>{{ 'Pending requests' | translate }}</h5>
+          <a class="d-print-none" routerLink="/organisation/finance/expenses/requests">{{ 'Review' | translate }}</a>
+        </div>
+        <table class="table table-sm table-bordered">
+          <thead>
+            <tr>
+              <th>{{ 'Voucher #' | translate }}</th>
+              <th>{{ 'Date' | translate }}</th>
+              <th>{{ 'Requested by' | translate }}</th>
+              <th class="text-end">{{ 'Amount' | translate }}</th>
+              <th class="text-end">{{ 'Age (days)' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of report.pending; track p.id) {
+              <tr [class.text-danger]="p.age_days > 14">
+                <td>{{ p.voucher_no }}</td>
+                <td>{{ p.request_dt | date }}</td>
+                <td>{{ p.requested_by }}</td>
+                <td class="text-end">{{ p.amount | currency: currencyCode }}</td>
+                <td class="text-end">{{ p.age_days }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="text-center text-muted">{{ 'No Data Available' | translate }}</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</div>

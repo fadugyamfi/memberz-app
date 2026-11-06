@@ -1,0 +1,94 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header b-l-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <form class="form row g-2 align-items-center" [formGroup]="searchForm" (submit)="fetchReportData()">
+        <div class="col-auto">
+          <select class="form-select form-select-sm" formControlName="contribution_type_id">
+            @for (t of fixedTypes; track t.id) { <option [value]="t.id">{{ t.name }}</option> }
+          </select>
+        </div>
+        <div class="col-auto"><app-select-year-control formControlName="year" classes="form-select-sm"></app-select-year-control></div>
+        <div class="col-auto"><app-select-membership-category-control formControlName="organisation_member_category_id"></app-select-membership-category-control></div>
+        <div class="col-auto form-check ms-2">
+          <input class="form-check-input" type="checkbox" id="arrearsOnly" [(ngModel)]="arrearsOnly" [ngModelOptions]="{ standalone: true }">
+          <label class="form-check-label" for="arrearsOnly">{{ 'Show only members in arrears' | translate }}</label>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-primary" [disabled]="!fixedTypes.length">{{ 'Run Report' | translate }}</button></div>
+      </form>
+      <section class="d-flex gap-2 d-print-none">
+        <button class="btn btn-sm btn-pill btn-outline-primary" [disabled]="smsContacts.length === 0" (click)="sendReminder()">
+          <i class="fa fa-comment-o"></i> {{ 'Send SMS reminder' | translate }}
+        </button>
+        <button class="btn btn-sm btn-pill btn-outline-success" [disabled]="!hasDataAvailable()" (click)="exportToExcel()">
+          <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+        </button>
+        <button class="btn btn-sm btn-pill btn-outline-dark" ngxPrint printSectionId="report_content" [useExistingCss]="true">
+          <i class="fa fa-print"></i> {{ 'Print' | translate }}
+        </button>
+      </section>
+    </div>
+
+    <div class="card-body chart-block" id="report_content">
+      @if (typesLoaded && !fixedTypes.length) {
+        <app-no-data-available></app-no-data-available>
+        <div class="text-center mt-2">
+          <a [routerLink]="['/organisation/finance/settings/income-sources']">{{ 'Income Sources' | translate }}</a>
+        </div>
+      }
+      @if (fixedTypes.length && !showData) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
+      @if (showData && !report) { <app-no-data-available></app-no-data-available> }
+
+      @if (showData && report) {
+        <h5 class="mb-3">
+          {{ report.contribution_type.name }} —
+          {{ report.contribution_type.fixed_amount | currency: report.contribution_type.currency_code }}/{{ report.contribution_type.period | translate }} —
+          {{ searchForm.value.year }}
+        </h5>
+
+        <div class="row mb-3">
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Members in arrears' | translate }}</small><h5 class="mb-0">{{ report.summary.members_in_arrears }} / {{ report.summary.members }}</h5></div></div>
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Outstanding' | translate }}</small><h5 class="mb-0 text-danger">{{ report.summary.outstanding | currency: report.contribution_type.currency_code }}</h5></div></div>
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Expected' | translate }} / {{ 'Paid' | translate }}</small><h6 class="mb-0">{{ report.summary.expected | currency: report.contribution_type.currency_code }} / {{ report.summary.paid | currency: report.contribution_type.currency_code }}</h6></div></div>
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Collection rate' | translate }}</small><h5 class="mb-0">{{ collectionRate }}</h5></div></div>
+        </div>
+
+        @if (!hasDataAvailable()) { <app-no-data-available></app-no-data-available> }
+        @if (hasDataAvailable()) {
+          <table class="table table-sm table-striped table-bordered">
+            <thead>
+              <tr>
+                <th>{{ 'Member' | translate }}</th>
+                <th>{{ 'Category' | translate }}</th>
+                <th class="text-center">{{ 'Periods' | translate }}</th>
+                <th class="text-end">{{ 'Expected' | translate }}</th>
+                <th class="text-end">{{ 'Paid' | translate }}</th>
+                <th class="text-end">{{ 'Outstanding' | translate }}</th>
+                <th class="text-end">{{ 'Credit' | translate }}</th>
+                <th class="text-end">{{ 'Last paid' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows; track r.organisation_member_id) {
+                <tr>
+                  <td>
+                    <a class="d-print-none" href="javascript:void(0)" viewProfile [membershipId]="r.organisation_member_id">{{ r.first_name }} {{ r.last_name }}</a>
+                    <span class="d-none d-print-block">{{ r.first_name }} {{ r.last_name }}</span>
+                  </td>
+                  <td>{{ r.membership_category }}</td>
+                  <td class="text-center">{{ r.periods_paid }} / {{ r.periods_due }}</td>
+                  <td class="text-end">{{ r.expected | currency: report.contribution_type.currency_code }}</td>
+                  <td class="text-end">{{ r.paid | currency: report.contribution_type.currency_code }}</td>
+                  <td class="text-end" [class.text-danger]="r.outstanding > 0">{{ r.outstanding | currency: report.contribution_type.currency_code }}</td>
+                  <td class="text-end" [class.text-success]="r.credit > 0">{{ r.credit | currency: report.contribution_type.currency_code }}</td>
+                  <td class="text-end">{{ r.last_paid | date }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+    </div>
+  </div>
+</div>
+
+<app-sms-messenger #smsMessenger></app-sms-messenger>

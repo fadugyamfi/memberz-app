@@ -48,6 +48,9 @@
               <input class="form-check-input" type="checkbox" role="switch" id="show-charts" [(ngModel)]="showCharts" [ngModelOptions]="{ standalone: true }">
               <label class="form-check-label" for="show-charts">{{ 'Show charts' | translate }}</label>
             </div>
+            <button class="btn btn-sm btn-pill btn-outline-success" [disabled]="!hasDataAvailable()" (click)="exportToExcel()">
+              <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+            </button>
             <button class="btn btn-pill btn-outline-dark" [disabled]="!hasDataAvailable()" ngxPrint printSectionId="report_content" [useExistingCss]="true">
               <i class="fa fa-print"></i> {{ 'Print' | translate }}
             </button>
@@ -187,7 +190,10 @@
                     <tbody>
                       @for (row of expenseRows; track row.label) {
                         <tr>
-                          <td>{{ row.label }}</td>
+                          <td>
+                            <a class="d-print-none" routerLink="/organisation/finance/reports/expense-ledger" [queryParams]="ledgerParams(row)">{{ row.label }}</a>
+                            <span class="d-none d-print-inline">{{ row.label }}</span>
+                          </td>
                           @for (amount of row.amounts; track $index) {
                             <td class="text-end">{{ amount | currency: summaryCurrencyCode }}</td>
                           }

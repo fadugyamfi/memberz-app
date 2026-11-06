@@ -9,6 +9,7 @@ export class ContributionType extends AppModel {
   public currency_id!: number;
   public fix_amount_per_period!: boolean;
   public fixed_amount!: number;
+  public period!: 'Weekly' | 'Monthly' | 'Quarterly' | 'Yearly';
   public member_required!: string;
   public system_generated!: boolean;
 

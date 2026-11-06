@@ -1,0 +1,89 @@
+<div class="container-fluid">
+  <div class="card">
+    <div class="card-header b-l-secondary d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <form class="form row g-2 align-items-center" [formGroup]="searchForm" (submit)="fetchReportData()">
+        <div class="col-auto">
+          <select class="form-select form-select-sm" formControlName="account_id">
+            <option value="">{{ 'Select Account' | translate }}</option>
+            @for (a of accounts; track a.id) { <option [value]="a.id">{{ a.name }} ({{ a.currency?.currency_code }})</option> }
+          </select>
+        </div>
+        <div class="col-auto"><input type="date" class="form-control form-control-sm" formControlName="start_date"></div>
+        <div class="col-auto"><input type="date" class="form-control form-control-sm" formControlName="end_date"></div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-sm btn-outline-primary" [disabled]="searchForm.invalid">{{ 'Run Report' | translate }}</button>
+        </div>
+      </form>
+      <section class="d-flex gap-2">
+        <button class="btn btn-sm btn-pill btn-outline-success" [disabled]="!statement" (click)="exportToExcel()">
+          <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+        </button>
+        <button class="btn btn-sm btn-pill btn-outline-dark" [disabled]="!statement" ngxPrint printSectionId="report_content" [useExistingCss]="true">
+          <i class="fa fa-print"></i> {{ 'Print' | translate }}
+        </button>
+      </section>
+    </div>
+
+    <div class="card-body chart-block" id="report_content">
+      @if (loading) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
+
+      @if (!loading && statement) {
+        <div class="mb-3">
+          <h5 class="mb-1">{{ statement.account.name }}</h5>
+          <div class="text-muted">
+            {{ statement.account.account_type }}
+            @if (statement.account.bank_name) { · {{ statement.account.bank_name }} }
+            · {{ statement.account.currency_code }}
+            · {{ statement.start_date | date }} – {{ statement.end_date | date }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Opening balance' | translate }}</small><h5 class="mb-0">{{ statement.opening_balance | currency: statement.account.currency_code }}</h5></div></div>
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Total Credits' | translate }}</small><h5 class="mb-0 text-success">{{ statement.total_credits | currency: statement.account.currency_code }}</h5></div></div>
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Total Debits' | translate }}</small><h5 class="mb-0 text-danger">{{ statement.total_debits | currency: statement.account.currency_code }}</h5></div></div>
+          <div class="col-6 col-md-3 mb-2"><div class="border rounded p-3 h-100"><small>{{ 'Closing balance' | translate }}</small><h5 class="mb-0">{{ statement.closing_balance | currency: statement.account.currency_code }}</h5></div></div>
+        </div>
+
+        <table class="table table-sm table-bordered">
+          <thead>
+            <tr>
+              <th>{{ 'Date' | translate }}</th>
+              <th>{{ 'Description' | translate }}</th>
+              <th>{{ 'Type' | translate }}</th>
+              <th>{{ 'Payee' | translate }}</th>
+              <th>{{ 'Cheque #' | translate }}</th>
+              <th class="text-end">{{ 'Credit' | translate }}</th>
+              <th class="text-end">{{ 'Debit' | translate }}</th>
+              <th class="text-end">{{ 'Balance' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="table-light">
+              <td colspan="7">{{ 'Opening balance' | translate }}</td>
+              <td class="text-end">{{ statement.opening_balance | currency: statement.account.currency_code }}</td>
+            </tr>
+            @for (tx of statement.transactions; track tx.id) {
+              <tr>
+                <td>{{ tx.transaction_dt | date }}</td>
+                <td>{{ tx.description }}</td>
+                <td>{{ typeLabel(tx) }}</td>
+                <td>{{ tx.payee }}</td>
+                <td>{{ tx.cheque_number }}</td>
+                <td class="text-end text-success">{{ tx.credit ? (tx.credit | currency: statement.account.currency_code) : '' }}</td>
+                <td class="text-end text-danger">{{ tx.debit ? (tx.debit | currency: statement.account.currency_code) : '' }}</td>
+                <td class="text-end" [class.text-danger]="tx.running_balance < 0">{{ tx.running_balance | currency: statement.account.currency_code }}</td>
+              </tr>
+            }
+            <tr class="fw-bold">
+              <td colspan="5">{{ 'Closing balance' | translate }}</td>
+              <td class="text-end">{{ statement.total_credits | currency: statement.account.currency_code }}</td>
+              <td class="text-end">{{ statement.total_debits | currency: statement.account.currency_code }}</td>
+              <td class="text-end" [class.text-danger]="statement.closing_balance < 0">{{ statement.closing_balance | currency: statement.account.currency_code }}</td>
+            </tr>
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</div>

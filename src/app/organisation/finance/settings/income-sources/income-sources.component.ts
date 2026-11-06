@@ -89,6 +89,7 @@ export class IncomeSourcesComponent implements OnInit, OnDestroy {
       member_required: new UntypedFormControl(),
       fix_amount_per_period: new UntypedFormControl(),
       fixed_amount: new UntypedFormControl(),
+      period: new UntypedFormControl('Monthly'),
       currency_id: new UntypedFormControl('')
     });
 

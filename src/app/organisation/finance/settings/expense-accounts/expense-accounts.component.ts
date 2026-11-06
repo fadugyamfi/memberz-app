@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -18,7 +19,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   selector: 'app-expense-accounts',
   templateUrl: './expense-accounts.component.html',
   styleUrls: ['./expense-accounts.component.scss'],
-  imports: [PaginationComponent, FormsModule, ReactiveFormsModule, DecimalPipe, TranslateModule]
+  imports: [RouterLink, PaginationComponent, FormsModule, ReactiveFormsModule, DecimalPipe, TranslateModule]
 })
 export class ExpenseAccountsComponent implements OnInit, OnDestroy {
   public readonly groupBanks = groupBanksByCategory;

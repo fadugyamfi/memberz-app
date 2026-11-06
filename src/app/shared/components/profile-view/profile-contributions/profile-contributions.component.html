@@ -7,6 +7,16 @@
   </button> -->
   </div>
 
+  @if (membership) {
+    <div class="d-flex justify-content-end mb-2">
+      <a class="btn btn-sm btn-outline-primary" adminHasPermission="finance:reports:view"
+         routerLink="/organisation/finance/reports/member-statement"
+         [queryParams]="{ membership_id: membership.id, year: currentFilters.year || currentYear }">
+        <i class="fa fa-file-text-o"></i> {{ 'Statement' | translate }}
+      </a>
+    </div>
+  }
+
   <app-contributions-filter-bar
     [filterOptions]="filterOptions"
     (filterChange)="onFilterChange($event)"

@@ -126,14 +126,6 @@ export class ContributorsByTypeComponent implements OnInit {
   }
 
   exportToExcel(): void {
-
-    Swal.fire(
-      this.translate.instant('Exporting Report'),
-      this.translate.instant('Please wait as report is exported') + '...',
-      'info'
-    );
-    Swal.showLoading();
-
     this.excelService.generateExcel(this.formatMembersDataForExport(), 'report_data');
   }
 

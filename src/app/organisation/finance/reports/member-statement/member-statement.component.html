@@ -1,0 +1,93 @@
+<div class="container-fluid">
+  <div class="card filter-card d-print-none">
+    <div class="card-header b-l-secondary">
+      <form class="form row g-2 align-items-center" [formGroup]="searchForm" (submit)="fetchReportData()">
+        <div class="col-md-5">
+          <app-member-control formControlName="organisation_member_id" [returnMembershipId]="true" [membership]="selectedMembership"></app-member-control>
+        </div>
+        <div class="col-auto"><app-select-year-control formControlName="year" classes="form-select-sm"></app-select-year-control></div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-sm btn-outline-primary" [disabled]="searchForm.invalid">{{ 'Run Report' | translate }}</button>
+        </div>
+        <div class="col d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-sm btn-pill btn-outline-success" [disabled]="!hasDataAvailable()" (click)="exportToExcel()">
+            <i class="fa fa-file-excel-o"></i> {{ 'Export' | translate }}
+          </button>
+          <button type="button" class="btn btn-sm btn-pill btn-outline-dark" [disabled]="!hasDataAvailable()" ngxPrint printSectionId="statement_content" [useExistingCss]="true">
+            <i class="fa fa-print"></i> {{ 'Print' | translate }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card statement-card">
+    <div class="card-body" id="statement_content">
+      @if (loading) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
+      @if (showData && !hasDataAvailable()) { <app-no-data-available></app-no-data-available> }
+
+      @if (showData && hasDataAvailable()) {
+        <div class="letterhead text-center mb-3">
+          @if (organisation?.logo) { <img [src]="organisation?.logo" alt="" class="letterhead-logo mb-2"> }
+          <h4 class="mb-1">{{ organisation?.name }}</h4>
+          <div>{{ organisation?.address }}</div>
+          <div>{{ organisation?.phone }} @if (organisation?.email) { · {{ organisation?.email }} }</div>
+        </div>
+
+        <h5 class="text-center mb-3">{{ 'Contribution Statement' | translate }} — {{ statementYear }}</h5>
+
+        <div class="member-block mb-3">
+          <div><strong>{{ statementMember?.fullname() }}</strong></div>
+          @if (statementMember?.organisation_no) { <div>#{{ statementMember?.organisation_no }}</div> }
+          <div>{{ 'Statement date' | translate }}: {{ today | date }}</div>
+        </div>
+
+        @for (cur of currencies; track cur.code) {
+          <table class="table table-sm table-bordered">
+            <thead>
+              <tr>
+                <th>{{ 'Date' | translate }}</th>
+                <th>{{ 'Receipt #' | translate }}</th>
+                <th>{{ 'Income Source' | translate }}</th>
+                <th>{{ 'Payment Method' | translate }}</th>
+                <th>{{ 'Description' | translate }}</th>
+                <th class="text-end">{{ 'Amount' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of cur.rows; track r.id) {
+                <tr>
+                  <td>{{ dateOf(r) | date }}</td>
+                  <td>{{ receiptOf(r) }}</td>
+                  <td>{{ r.contribution_type?.name }}</td>
+                  <td>{{ methodOf(r) }}</td>
+                  <td>{{ r.description }}</td>
+                  <td class="text-end">{{ r.amount | currency: cur.code }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="summary-block mb-4">
+            <h6>{{ 'Summary by income source' | translate }}</h6>
+            <table class="table table-sm table-bordered w-auto">
+              <thead><tr><th>{{ 'Source' | translate }}</th><th class="text-end">{{ 'Total' | translate }}</th></tr></thead>
+              <tbody>
+                @for (s of cur.bySource; track s.name) {
+                  <tr><td>{{ s.name }}</td><td class="text-end">{{ s.total | currency: cur.code }}</td></tr>
+                }
+              </tbody>
+            </table>
+            <div class="fw-bold">{{ 'Total contributions in' | translate }} {{ cur.code }}: {{ cur.total | currency: cur.code }}</div>
+          </div>
+        }
+
+        <div class="footer-block mt-4">
+          <p>{{ 'Thank you for your faithful giving.' | translate }}</p>
+          <p class="mt-4">{{ 'Authorised signature' | translate }} ____________________</p>
+          <small class="text-muted">{{ 'Generated on' | translate }} {{ today | date: 'medium' }}</small>
+        </div>
+      }
+    </div>
+  </div>
+</div>

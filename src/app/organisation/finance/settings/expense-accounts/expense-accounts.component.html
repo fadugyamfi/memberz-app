@@ -53,6 +53,7 @@
                     {{ account.balance || 0 | number:'1.2-2' }}
                 </td>
                 <td class="text-center">
+                  <a class="btn btn-xs px-2 py-1 btn-outline-secondary m-r-10" [routerLink]="['/organisation/finance/reports/account-statement']" [queryParams]="{ account_id: account.id }" [attr.aria-label]="'Statement' | translate"><i class="fa fa-file-text-o"></i></a>
                   <button type="button" class="btn btn-xs px-2 py-1 btn-primary m-r-10" (click)="showEditorModal(account)">
                     <i class="fa fa-pencil"></i> {{ 'Edit' | translate }}
                   </button>

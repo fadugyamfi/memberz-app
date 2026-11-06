@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { ExcelService } from '../../../../shared/services/excel.service';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { NgxPrintDirective } from 'ngx-print';
 import { ContributionReceiptSettingService } from '../../../../shared/services/api/contribution-receipt-setting.service';
@@ -18,13 +20,13 @@ import { ChartData, ChartOptions } from 'chart.js';
 import { Select2, Select2Data, Select2UpdateEvent } from 'ng-select2-component';
 
 type ReportPeriodMap = Record<number, any[]>;
-type ReportRow = { label: string; amounts: number[]; total: number };
+type ReportRow = { label: string; amounts: number[]; total: number; expenseTypeId?: number };
 
 @Component({
     selector: 'app-income-and-expenditure-report',
     templateUrl: './income-and-expenditure-report.component.html',
     styleUrls: ['./income-and-expenditure-report.component.scss'],
-    imports: [FormsModule, ReactiveFormsModule, Select2, SelectYearControlComponent, SelectMonthControlComponent, NgChartsModule, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, CurrencyPipe, TranslateModule]
+    imports: [RouterLink, FormsModule, ReactiveFormsModule, Select2, SelectYearControlComponent, SelectMonthControlComponent, NgChartsModule, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, CurrencyPipe, TranslateModule]
 })
 export class IncomeAndExpenditureReportComponent implements OnInit {
 
@@ -63,6 +65,7 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
     public reportingService: FinanceReportingService,
     public receiptSettingService: ContributionReceiptSettingService,
     public contributionService: ContributionService,
+    public excelService: ExcelService,
     private translate: TranslateService
   ) { }
 
@@ -199,6 +202,48 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
     }
   }
 
+  ledgerParams(row: ReportRow) {
+    const { view, year, month, currency_id } = this.searchForm.value;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let start_date: string;
+    let end_date: string;
+
+    if (view === 'month') {
+      const y = Number(year);
+      const m = Number(month);
+      start_date = m ? `${y}-${pad(m)}-01` : `${y}-01-01`;
+      end_date = m ? `${y}-${pad(m)}-${pad(new Date(y, m, 0).getDate())}` : `${y}-12-31`;
+    } else {
+      const years = this.getSelectedYears();
+      start_date = `${years[0]}-01-01`;
+      end_date = `${years[years.length - 1]}-12-31`;
+    }
+
+    return { expense_type_id: row.expenseTypeId, currency_id, start_date, end_date };
+  }
+
+  exportToExcel(): void {
+    const t = (k: string) => this.translate.instant(k);
+    const toRow = (section: string, label: string, amounts: number[], total: number) => {
+      const out: any = { [t('Section')]: t(section), [t('Type')]: label };
+      this.columns.forEach((c, i) => out[c.label] = amounts[i]);
+      out[t('Total')] = total;
+      return out;
+    };
+
+    const rows = [
+      ...this.incomeRows.map((r) => toRow('Income', r.label, r.amounts, r.total)),
+      toRow('Income', t('Total'), this.incomeTotals, this.totalIncome),
+      ...this.expenseRows.map((r) => toRow('Expenditure', r.label, r.amounts, r.total)),
+      toRow('Expenditure', t('Total'), this.expenseTotals, this.totalExpenditure),
+      toRow('Net', t('Net'), this.netTotals, this.netBalance)
+    ];
+
+    const { view, year } = this.searchForm.value;
+    const period = view === 'month' ? `${year}` : this.getSelectedYears().join('_');
+    this.excelService.generateExcel(rows, `income_and_expenditure_${period}`);
+  }
+
   ngOnDestroy() {
     this.reportSub?.unsubscribe();
     this.subscriptions.forEach((sub) => sub.unsubscribe());
@@ -251,7 +296,8 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
         (periodMap[c.key] || [])
           .filter((row) => this.getRowLabel(row) === label)
           .reduce((total, row) => total + this.getRowAmount(row), 0));
-      return { label, amounts, total: this.sum(amounts) };
+      const expenseTypeId = Object.values(periodMap).flat().find((row) => this.getRowLabel(row) === label)?.expense_type_id;
+      return { label, amounts, total: this.sum(amounts), expenseTypeId };
     });
   }
 
