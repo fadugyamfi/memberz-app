@@ -224,19 +224,21 @@ export class IncomeAndExpenditureReportComponent implements OnInit {
 
   exportToExcel(): void {
     const t = (k: string) => this.translate.instant(k);
-    const toRow = (section: string, label: string, amounts: number[], total: number) => {
-      const out: any = { [t('Section')]: t(section), [t('Type')]: label };
+    const toRow = (label: string, amounts: number[], total: number) => {
+      const out: any = { [t('Type')]: label };
       this.columns.forEach((c, i) => out[c.label] = amounts[i]);
       out[t('Total')] = total;
       return out;
     };
 
     const rows = [
-      ...this.incomeRows.map((r) => toRow('Income', r.label, r.amounts, r.total)),
-      toRow('Income', t('Total'), this.incomeTotals, this.totalIncome),
-      ...this.expenseRows.map((r) => toRow('Expenditure', r.label, r.amounts, r.total)),
-      toRow('Expenditure', t('Total'), this.expenseTotals, this.totalExpenditure),
-      toRow('Net', t('Net'), this.netTotals, this.netBalance)
+      { [t('Type')]: t('Income') },
+      ...this.incomeRows.map((r) => toRow(r.label, r.amounts, r.total)),
+      toRow(t('Total'), this.incomeTotals, this.totalIncome),
+      { [t('Type')]: t('Expenditure') },
+      ...this.expenseRows.map((r) => toRow(r.label, r.amounts, r.total)),
+      toRow(t('Total'), this.expenseTotals, this.totalExpenditure),
+      toRow(t('Net'), this.netTotals, this.netBalance)
     ];
 
     const { view, year } = this.searchForm.value;

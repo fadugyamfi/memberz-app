@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FinanceReportingService } from 'src/app/shared/services/api/finance-reporting.services';
+import { FinanceReportingService } from '../../../../shared/services/api/finance-reporting.services';
 import { Subscription } from 'rxjs';
 import { SelectYearControlComponent } from '../../../../shared/components/forms/select-year-control/select-year-control.component';
 import { FormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { ExcelService } from '../../../../shared/services/excel.service';
 })
 export class NonContributingMembersComponent implements OnInit {
 
-  public reportData = [];
+  public reportData: any = [];
   public subscriptions: Subscription[] = [];
   public yearValue: number = new Date().getFullYear();
   public showData = false;
@@ -35,9 +35,11 @@ export class NonContributingMembersComponent implements OnInit {
   fetchReportData(value : number){
     this.showData = false;
     this.yearValue = value ? value : new Date().getFullYear();
-    const sub = this.reportingService.getNonContributingMembers(this.yearValue).subscribe((data: any[]) => {
-      this.showData = true;
-      this.reportData = data;
+    const sub = this.reportingService.getNonContributingMembers(this.yearValue).subscribe({
+      next: (data: any) => {
+        this.showData = true;
+        this.reportData = data;
+      }
     });
 
     this.subscriptions.push(sub);

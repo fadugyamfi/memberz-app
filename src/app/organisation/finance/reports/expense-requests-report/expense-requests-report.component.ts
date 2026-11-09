@@ -75,15 +75,20 @@ export class ExpenseRequestsReportComponent implements OnInit, OnDestroy {
     const t = (k: string) => this.translate.instant(k);
     const code = this.currencyCode;
     const rows: any[] = [
+      { [t('Item')]: t('Summary') },
       ...this.report.summary.map((s: any) => ({
-        [t('Section')]: t('Summary'), [t('Item')]: t(s.status), [t('Count')]: s.count, [t('Amount')]: Number(s.amount), [t('Currency')]: code
+        [t('Item')]: t(s.status), [t('Count')]: s.count, [t('Amount')]: Number(s.amount), [t('Currency')]: code
       })),
+      {},
+      { [t('Item')]: t('By expense type') },
       ...this.report.by_type.map((r: any) => ({
-        [t('Section')]: t('By expense type'), [t('Item')]: r.expense_type_name === 'Uncategorised' ? t('Uncategorised') : r.expense_type_name,
+        [t('Item')]: r.expense_type_name === 'Uncategorised' ? t('Uncategorised') : r.expense_type_name,
         [t('Requested')]: Number(r.requested), [t('Approved')]: Number(r.approved), [t('Rejected')]: Number(r.rejected), [t('Posted')]: Number(r.posted), [t('Currency')]: code
       })),
+      {},
+      { [t('Item')]: t('Pending requests') },
       ...this.report.pending.map((p: any) => ({
-        [t('Section')]: t('Pending requests'), [t('Item')]: p.voucher_no, [t('Date')]: p.request_dt, [t('Requested by')]: p.requested_by,
+        [t('Item')]: p.voucher_no, [t('Date')]: p.request_dt, [t('Requested by')]: p.requested_by,
         [t('Amount')]: Number(p.amount), [t('Age (days)')]: p.age_days, [t('Currency')]: code
       }))
     ];

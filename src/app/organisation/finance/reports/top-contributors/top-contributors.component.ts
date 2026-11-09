@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { FinanceReportingService } from 'src/app/shared/services/api/finance-reporting.services';
+import { FinanceReportingService } from '../../../../shared/services/api/finance-reporting.services';
 import { Subscription } from 'rxjs';
-import { ContributionReceiptSettingService } from 'src/app/shared/services/api/contribution-receipt-setting.service';
-import { ContributionReceiptSetting } from 'src/app/shared/model/api/contribution-receipt-setting';
+import { ContributionReceiptSettingService } from '../../../../shared/services/api/contribution-receipt-setting.service';
+import { ContributionReceiptSetting } from '../../../../shared/model/api/contribution-receipt-setting';
 import { UntypedFormControl, UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SelectYearControlComponent } from '../../../../shared/components/forms/select-year-control/select-year-control.component';
 import { SelectCurrencyControlComponent } from '../../../../shared/components/forms/select-currency-control/select-currency-control.component';
@@ -22,13 +22,13 @@ import { ExcelService } from '../../../../shared/services/excel.service';
 })
 export class TopContributorsComponent implements OnInit {
 
-  public reportData = [];
+  public reportData: any = [];
   public subscriptions: Subscription[] = [];
   public yearValue: number = new Date().getFullYear();
   public showData = false;
-  public settings: ContributionReceiptSetting;
+  public settings!: ContributionReceiptSetting;
   public default_currency = 80;
-  public searchForm: UntypedFormGroup;
+  public searchForm!: UntypedFormGroup;
 
   constructor(
     public reportingService: FinanceReportingService,
@@ -55,16 +55,18 @@ export class TopContributorsComponent implements OnInit {
     const sub = this.reportingService.getTopContributors(
       this.searchForm.value.year,
       this.searchForm.value.currency_id
-    ).subscribe((data: any[]) => {
-      this.showData = true;
-      this.reportData = data;
+    ).subscribe({
+      next: (data: any) => {
+        this.showData = true;
+        this.reportData = data;
+      }
     });
 
     this.subscriptions.push(sub);
   }
 
   fetchReceiptSettings() {
-    const sub = this.receiptSettingService.fetchSettings().subscribe(settings => {
+    const sub = this.receiptSettingService.fetchSettings().subscribe((settings: ContributionReceiptSetting) => {
       this.default_currency = settings.default_currency;
       this.fetchReportData();
     });

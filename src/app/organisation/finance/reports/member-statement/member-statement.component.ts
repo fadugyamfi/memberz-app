@@ -14,6 +14,7 @@ import { MemberControlComponent } from '../../../../shared/components/forms/memb
 import { SelectYearControlComponent } from '../../../../shared/components/forms/select-year-control/select-year-control.component';
 import { LoadingRotateDashedComponent } from '../../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../../../shared/components/forms/no-data-available/no-data-available.component';
+import { Organisation } from '../../../../shared/model/api/organisation';
 
 type CurrencyStatement = { code: string; rows: any[]; bySource: { name: string; total: number }[]; total: number };
 
@@ -33,7 +34,7 @@ export class MemberStatementComponent implements OnInit, OnDestroy {
   public today = new Date();
   public showData = false;
   public loading = false;
-  public organisation = this.organisationService.getActiveOrganisation();
+  public organisation: Organisation | null;
   public subscriptions: Subscription[] = [];
 
   constructor(
@@ -43,7 +44,9 @@ export class MemberStatementComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     public excelService: ExcelService,
     private translate: TranslateService
-  ) { }
+  ) { 
+    this.organisation = this.organisationService.getActiveOrganisation();
+  }
 
   ngOnInit(): void {
     const q = this.route.snapshot.queryParamMap;
@@ -120,6 +123,12 @@ export class MemberStatementComponent implements OnInit, OnDestroy {
   dateOf(c: any) { return c.contribution_receipt?.receipt_dt || c.receipt_dt || c.created; }
   receiptOf(c: any) { return c.contribution_receipt?.receipt_no || c.receipt_no; }
   methodOf(c: any) { return c.contribution_payment_type?.name || c.payment_type_name; }
+  descriptionOf(c: any) { 
+    // {{ 'Wk' | translate }} {{ contribution.week }},
+              // {{ contribution.month_name.substring(0,3) | translate }}
+              // {{ contribution.year }}
+    return c.description || `Wk ${c.week} ${c.month_name?.substring(0,3) ?? ''} ${c.year ?? ''}`; 
+  }
 
   hasDataAvailable() {
     return this.currencies.length > 0;

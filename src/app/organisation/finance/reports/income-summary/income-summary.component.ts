@@ -20,16 +20,16 @@ import { ExcelService } from '../../../../shared/services/excel.service';
     styleUrls: ['./income-summary.component.scss'],
     imports: [FormsModule, ReactiveFormsModule, SelectCurrencyControlComponent, NgxPrintDirective, LoadingRotateDashedComponent, NoDataAvailableComponent, CurrencyPipe, TranslateModule]
 })
-export class IncomeSummaryComponent implements OnInit {
+export class IncomeSummaryComponent implements OnInit, OnDestroy {
 
   public reportData: any[] = [];
   public rawData: any[] = [];
   public subscriptions: Subscription[] = [];
   public showData = false;
-  public settings: ContributionReceiptSetting;
-  public default_currency;
+  public settings!: ContributionReceiptSetting;
+  public default_currency!: number;
   public searchForm: UntypedFormGroup;
-  public currency_code: string;
+  public currency_code!: string;
 
 
   constructor(
@@ -50,21 +50,30 @@ export class IncomeSummaryComponent implements OnInit {
     this.fetchReceiptSettings();
   }
 
+  ngOnDestroy() {
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
+  }
+
   fetchReportData() {
     this.showData = false;
-    const sub = this.reportingService.getIncomeSummary(this.searchForm.value).subscribe((data: any[]): void => {
-      this.showData = true;
-      this.reportData = data;
-      this.rawData = data;
-      if (data.length > 0) {
-        this.processData(data);
+    const sub = this.reportingService.getIncomeSummary(this.searchForm.value).subscribe({
+      next: (data: any): void => {
+        this.showData = true;
+        this.reportData = data;
+        this.rawData = data;
+        if (data.length > 0) {
+          this.processData(data);
+        }
+      },
+      error: () => {
+        this.showData = false;
       }
     });
 
     this.subscriptions.push(sub);
   }
 
-  processData(data) {
+  processData(data: any[]) {
     let contributionTypes = new Set;
     this.reportData = [];
     this.currency_code = data[0].currency_code;
@@ -123,10 +132,6 @@ export class IncomeSummaryComponent implements OnInit {
 
   hasDataAvailable() {
     return this.reportData && this.reportData.length > 0;
-  }
-
-  ngOnDestroy() {
-    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   get totalCash() {
