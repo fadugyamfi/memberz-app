@@ -92,6 +92,8 @@ export let lineChartLegend = false;
 export let lineChartType = 'line';
 
 export let doughnutChartColors: any[] = [{ backgroundColor: ['#4466f2', '#1ea6ec', '#FF5370', '#22af47', '#007bff', '#ff2046', ] }];
+// Membership categories: 10 distinct, theme-led colours (cycled with i % length)
+export const membershipDoughnutColors = ['#4466f2', '#1ea6ec', '#22af47', '#ff9f40', '#a855f7', '#ff5370', '#9ca3af', '#0b6e9e', '#a85500', '#1a7f37'];
 export let doughnutChartType = 'doughnut';
 export let doughnutChartOptions: ChartConfiguration['options'] = {
   responsive: true,
@@ -110,10 +112,10 @@ export let polarChartOptions: any = {
   maintainAspectRatio: false
 };
 
-// Expenditure datasets (red / danger tone)
+// Expenditure datasets (theme warning / orange — reads apart from primary blue for colour-blind users)
 export const expenseChartColors = {
-  backgroundColor: 'rgba(220, 53, 69, 0.75)',
-  borderColor: '#dc3545',
+  backgroundColor: 'rgba(255, 159, 64, 0.85)',
+  borderColor: '#ff9f40',
   borderWidth: 1,
 };
 export const expenseDoughnutColors = ['#dc3545', '#fd7e14', '#ffc107', '#6f42c1', '#e83e8c', '#6c757d'];

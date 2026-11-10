@@ -10,6 +10,7 @@ export class CountToDirective implements OnChanges, OnInit {
   readonly duration = model(4);
 
   e: any;
+  private timer: any;
   num: number;
   refreshInterval = 30;
   steps: number;
@@ -32,15 +33,14 @@ export class CountToDirective implements OnChanges, OnInit {
   }
 
   calculate() {
-    this.duration.update(value => value * 1000);
-
-    this.steps = Math.ceil(this.duration() / this.refreshInterval);
+    this.step = 0;
+    this.steps = Math.ceil((this.duration() * 1000) / this.refreshInterval);
     this.increment = ((this.CountTo() - this.from()) / this.steps);
     this.num = this.from();
   }
 
   tick() {
-    setTimeout(() => {
+    this.timer = setTimeout(() => {
       this.num += this.increment;
       this.step++;
       if (this.step >= this.steps) {
@@ -54,6 +54,7 @@ export class CountToDirective implements OnChanges, OnInit {
   }
 
   start() {
+    clearTimeout(this.timer);
     this.calculate();
     this.tick();
   }

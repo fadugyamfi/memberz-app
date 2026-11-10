@@ -1,50 +1,33 @@
-import { Component, OnInit, viewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
-import { BaseChartDirective, NgChartsModule } from 'ng2-charts';
+import { NgChartsModule } from 'ng2-charts';
 import * as chartData from '../../../shared/data/chart/chartjs';
 import { OrganisationMemberService } from '../../../shared/services/api/organisation-member.service';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
-
+import { LoadingRotateDashedComponent } from '../../../shared/components/forms/loading-rotate-dashed/loading-rotate-dashed.component';
+import { NoDataAvailableComponent } from '../../../shared/components/forms/no-data-available/no-data-available.component';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-membership-overview',
     templateUrl: './membership-overview.component.html',
     styleUrls: ['./membership-overview.component.scss'],
-    imports: [NgChartsModule, TranslateModule]
+    imports: [NgChartsModule, RouterLink, LoadingRotateDashedComponent, NoDataAvailableComponent, TranslateModule]
 })
 export class MembershipOverviewComponent implements OnInit {
 
-  readonly chart = viewChild(BaseChartDirective);
-
-  // Membership Categories chart
-  public membershipCategoriesData;
-  public categoryChartColorScheme = {
-    domain: [
-      '#303', '#980', '#490', '#19c', '#a09', '#b98', '#63f', '#f90', '#ae9', '#cfc',
-      '#9c3', '#099', '#39c', '#c33', '#609', '#319', '#444', '#ccc', '#909',
-    ]
-  };
-
-  // Doughnut
-  public doughnutChartLabels: string[] = [ 'Download Sales', 'In-Store Sales', 'Mail-Order Sales' ];
-  public doughnutChartData: ChartData<'doughnut'> = {
-    labels: this.doughnutChartLabels,
-    datasets: []
-  };
-  public doughnutChartOptions: ChartConfiguration['options'] = {
+  public doughnutChartData: ChartData<'doughnut'> = { labels: [], datasets: [] };
+  public doughnutChartOptions: ChartConfiguration<'doughnut'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: true,
-        position: 'right'
-      }
-    }
+    cutout: '70%',
+    plugins: { legend: { display: false } }
   };
-
   public doughnutChartType: ChartType = 'doughnut';
   public renderChart = false;
+  public total = 0;
+  public legend: { name: string; n: number; color: string }[] = [];
 
   constructor(
     public organisationMemberService: OrganisationMemberService,
@@ -52,22 +35,21 @@ export class MembershipOverviewComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    if (this.organisationService.getActiveOrganisation()) {
-      this.organisationMemberService.statistics().subscribe(results => {
-        this.membershipCategoriesData = results;
+    if (!this.organisationService.getActiveOrganisation()) { return; }
 
-        const labels = this.membershipCategoriesData.map(item => item.name);
-        const dataset = this.membershipCategoriesData.map(item => item.value);
-
-        this.doughnutChartData.labels = labels;
-        this.doughnutChartData.datasets.push({
-          data: dataset,
-          ...chartData.doughnutChartColors[0]
-        });
-
+    this.organisationMemberService.statistics().subscribe({
+      next: (results: any[]) => {
+        const colors = chartData.membershipDoughnutColors;
+        this.legend = results.map((item, i) => ({ name: item.name, n: Number(item.value), color: colors[i % colors.length] }));
+        this.total = this.legend.reduce((t, c) => t + c.n, 0);
+        // A fresh object: ng2-charts doesn't see in-place mutation.
+        this.doughnutChartData = {
+          labels: this.legend.map(c => c.name),
+          datasets: [{ data: this.legend.map(c => c.n), backgroundColor: this.legend.map(c => c.color), borderWidth: 2 }]
+        };
         this.renderChart = true;
-      });
-    }
+      },
+      error: () => { this.renderChart = true; }
+    });
   }
-
 }

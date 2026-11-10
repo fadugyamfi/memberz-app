@@ -1,20 +1,23 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, input } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ExpenseAccountService } from '../../../services/api/expense-account.service';
 import { ExpenseAccount } from '../../../model/api/expense-account';
+import { AdminHasPermissionDirective } from '../../../directives/admin-has-permission.directive';
+import { FeatherIconsComponent } from '../../feather-icons/feather-icons.component';
 import { LoadingRotateDashedComponent } from '../../forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../forms/no-data-available/no-data-available.component';
 
 @Component({
   selector: 'app-finance-account-balances',
   templateUrl: './finance-account-balances.component.html',
-  styleUrls: ['./finance-account-balances.component.scss'],
-  imports: [CurrencyPipe, RouterLink, TranslateModule, LoadingRotateDashedComponent, NoDataAvailableComponent]
+  imports: [CurrencyPipe, RouterLink, TranslateModule, FeatherIconsComponent, AdminHasPermissionDirective, LoadingRotateDashedComponent, NoDataAvailableComponent]
 })
 export class FinanceAccountBalancesComponent implements OnInit {
 
+  readonly limit = input(5);
+  readonly footerLink = input(true);
   public accounts: ExpenseAccount[] = [];
   public totals: { code: string; total: number }[] = [];
   public loading = true;

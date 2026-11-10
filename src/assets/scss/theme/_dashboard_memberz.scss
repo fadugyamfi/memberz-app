@@ -1,0 +1,64 @@
+// Organisation dashboard (memberz). Shared by the dashboard widgets so
+// their components need no stylesheet. Theme variables come from _variables.scss.
+
+// 02 — equal-height cards in every dashboard row.
+// Widgets render their own <div class="card"> inside a host element, so stretch the host as well.
+.dashboard-grid > [class*="col"] {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 30px;              // the theme's .card margin, moved to the column
+  > * { flex: 1 1 auto; display: flex; flex-direction: column; }
+  .card { flex: 1 1 auto; margin-bottom: 0; }
+}
+
+// 03, 04 — coloured icon chip (KPI tiles, quick actions).
+.icon-chip {
+  width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  &.round { width: 44px; height: 44px; border-radius: 50%; }
+  // app-feather-icons is an inline host; make it a flex box so the svg centres exactly.
+  app-feather-icons { display: flex; align-items: center; justify-content: center; }
+  svg { display: block; width: 22px; height: 22px; margin: 0; }
+  @each $name, $color in (primary: $primary-color, secondary: $secondary-color,
+                          success: $success-color, warning: $warning-color, purple: #7e22ce) {
+    &.chip-#{$name} { background: rgba($color, .12); color: darken($color, 18%); }
+  }
+}
+
+// 04 — quick action tiles.
+.quick-actions-grid {
+  display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  @media (max-width: 575px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.quick-action {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; min-height: 104px; padding: 14px 8px; text-align: center;
+  border: 1px solid #e8eaf2; border-radius: 10px; background: #fff;
+  color: $theme-body-font-color; font-weight: 500; font-size: 13px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+  &:hover, &:focus-visible { border-color: $primary-color; color: $theme-body-font-color;
+    box-shadow: 0 6px 18px rgba($primary-color, .14); transform: translateY(-2px); }
+  .badge { position: absolute; top: 8px; right: 8px; }
+}
+
+// 05, 02 — small colour key used in card headers and under the donut.
+.legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+// 07 — celebrations card. The theme's $gradient-primary starts at secondary (#1ea6ec),
+// where white text is only ~2.9:1, so use a darker primary-only gradient.
+.card-celebrations {
+  background-image: linear-gradient(135deg, darken($primary-color, 12%), $primary-color);
+  color: #fff;
+  a { color: #fff; }
+  .celebrations-tab {
+    border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 13px;
+    background: rgba(#fff, .16); color: #fff;
+    &.active { background: #fff; color: darken($primary-color, 18%); }
+  }
+  .celebrations-item { border-bottom: 1px solid rgba(#fff, .16); &:last-child { border-bottom: 0; } }
+  .celebrations-photo { width: 46px; height: 46px; border-radius: 50%; background: #fff; overflow: hidden; flex-shrink: 0; }
+  // Auto-messaging toggle rendered as a translucent pill (its tick/cross colours fail on blue).
+  .btn-auto { background: rgba(#fff, .16); color: #fff; border: 0; font-weight: 600;
+    .text-success, .text-danger { color: #fff !important; } }
+}

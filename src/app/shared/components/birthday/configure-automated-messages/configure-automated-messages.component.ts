@@ -1,5 +1,5 @@
 import Swal from "sweetalert2";
-import { Component, OnInit, viewChild } from "@angular/core";
+import { Component, OnInit, input, viewChild } from "@angular/core";
 import { EventsService } from "../../../services/events.service";
 import {
   UntypedFormGroup,
@@ -31,6 +31,7 @@ import { NgClass } from "@angular/common";
   ],
 })
 export class ConfigureAutomatedMessagesComponent implements OnInit {
+  readonly buttonClass = input("btn btn-outline-primary");
   readonly modal = viewChild<any>("configureModal");
 
   public messageForm!: UntypedFormGroup;

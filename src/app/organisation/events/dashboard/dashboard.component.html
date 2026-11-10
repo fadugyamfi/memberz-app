@@ -86,42 +86,7 @@
 <div class="row">
 
   <div class="col-lg-6">
-    <div class="card">
-      <div class="card-header">
-        <h5>{{ 'Upcoming Events' | translate }}</h5>
-      </div>
-
-      <div class="card-body">
-
-        @if (($upcomingEvents | async); as upcomingEvents) {
-          <div>
-            @if (upcomingEvents.length) {
-              <ul class="crm-activity">
-                @for (event of upcomingEvents; track event) {
-                  <li class="d-flex">
-                    <div class="flex-shrink-0 me-3">
-                      <ngx-avatars [name]="event.event_name" initialsSize="2" size="48"></ngx-avatars>
-                    </div>
-                    <div class="flex-grow-1">
-                      <h5 class="fw-bold f-18">{{ event.event_name }}</h5>
-                      <ul class="dates">
-                        <li class="digits">{{ event.dates }}</li>
-                        <li class="digits">{{ event.times }}</li>
-                      </ul>
-                    </div>
-                  </li>
-                }
-              </ul>
-            } @else {
-              <h6 class="text-center">{{ 'No upcoming events scheduled' | translate }}</h6>
-            }
-          </div>
-        } @else {
-          <app-loading-rotate-dashed></app-loading-rotate-dashed>
-        }
-
-      </div>
-    </div>
+    <app-upcoming-events [limit]="5"></app-upcoming-events>
   </div>
 
   <div class="col-lg-6">

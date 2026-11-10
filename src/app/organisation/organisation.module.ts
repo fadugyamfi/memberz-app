@@ -6,8 +6,6 @@ import { SharedModule } from '../shared/shared.module';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { SmsAccountService } from '../shared/services/api/sms-account.service';
 import { MembershipOverviewComponent } from './dashboard/membership-overview/membership-overview.component';
-import { RecentlyUpdatedComponent } from './dashboard/recently-updated/recently-updated.component';
-import { GeneralStatisticsComponent } from './dashboard/general-statistics/general-statistics.component';
 import { ChartistModule } from 'ng-chartist';
 
 
@@ -18,9 +16,7 @@ import { ChartistModule } from 'ng-chartist';
         ChartistModule,
         OrganisationRoutingModule,
         DashboardComponent,
-        MembershipOverviewComponent,
-        RecentlyUpdatedComponent,
-        GeneralStatisticsComponent
+        MembershipOverviewComponent
     ]
 })
 export class OrganisationModule {

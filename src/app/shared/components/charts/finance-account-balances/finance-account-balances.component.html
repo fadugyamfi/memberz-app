@@ -1,8 +1,8 @@
 <div class="card">
   <div class="card-header b-l-success">
-    <h6 class="fw-bold chart-title">{{ 'Account Balances' | translate }}</h6>
+    <h5 class="mb-0">{{ 'Account Balances' | translate }}</h5>
   </div>
-  <div class="card-body chart-block">
+  <div class="card-body d-flex flex-column py-2">
     @if (loading) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
     @if (!loading && accounts.length === 0) {
       <app-no-data-available></app-no-data-available>
@@ -11,34 +11,32 @@
       </div>
     }
     @if (!loading && accounts.length > 0) {
-      <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0">
-          <thead>
-            <tr>
-              <th>{{ 'Account' | translate }}</th>
-              <th>{{ 'Type' | translate }}</th>
-              <th class="text-end">{{ 'Balance' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (a of accounts; track a.id) {
-              <tr>
-                <td><a [routerLink]="['/organisation/finance/reports/account-statement']" [queryParams]="{ account_id: a.id }">{{ a.name }}</a></td>
-                <td>{{ a.account_type }}</td>
-                <td class="text-end">{{ a.balance | currency: a.currency?.currency_code }}</td>
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-            @for (t of totals; track t.code) {
-              <tr class="fw-bold">
-                <td colspan="2">{{ 'Total' | translate }} {{ t.code }}</td>
-                <td class="text-end">{{ t.total | currency: t.code }}</td>
-              </tr>
-            }
-          </tfoot>
-        </table>
-      </div>
+      <ul class="list-unstyled mb-0 flex-grow-1">
+        @for (a of accounts.slice(0, limit()); track a.id) {
+          <li class="d-flex align-items-center gap-3 py-3 border-bottom">
+            <span class="icon-chip chip-primary"><app-feather-icons [icon]="'briefcase'"></app-feather-icons></span>
+            <div class="flex-grow-1" style="min-width: 0">
+              <a class="fw-semibold d-block text-truncate" [routerLink]="['/organisation/finance/reports/account-statement']" [queryParams]="{ account_id: a.id }">{{ a.name }}</a>
+              <span class="small text-muted">{{ a.account_type }}</span>
+            </div>
+            <span class="fw-bold fs-6 text-nowrap">{{ a.balance | currency: a.currency?.currency_code }}</span>
+          </li>
+        }
+        @if (accounts.length > limit()) {
+          <li class="py-2 small text-muted">+ {{ accounts.length - limit() }} {{ 'more accounts' | translate }}</li>
+        }
+      </ul>
+      @for (t of totals; track t.code) {
+        <div class="d-flex justify-content-between align-items-center pt-3 fw-bold fs-6">
+          <span>{{ 'Total' | translate }} {{ t.code }}</span>
+          <span>{{ t.total | currency: t.code }}</span>
+        </div>
+      }
     }
   </div>
+  @if (footerLink()) {
+    <div class="card-footer bg-transparent border-0 pt-0 pb-3">
+      <a [routerLink]="['/organisation/finance/dashboard']" adminHasPermission="finance:dashboard:view" class="fw-semibold">{{ 'Open Finance dashboard' | translate }} →</a>
+    </div>
+  }
 </div>

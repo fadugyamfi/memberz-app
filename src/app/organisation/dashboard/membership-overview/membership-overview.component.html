@@ -1,43 +1,30 @@
-<div class="donut-chart-widget">
-  <div class="card">
-    <div class="card-header b-l-danger">
-      <h5>{{'Membership Overview' | translate}}</h5>
-    </div>
-    <div class="card-body">
-      <div class="row">
-        <div class="col-sm-12">
-          @if (!membershipCategoriesData) {
-            <div class="loader-box m-auto">
-              <span class="rotate dashed colored"></span>
-            </div>
-          }
-
-          <div class="col-sm-12">
-            <div class="chart-container" style="height: 30vh; position: relative;">
-              @if (renderChart) {
-                <canvas baseChart
-                  class="chart"
-                  [data]="doughnutChartData"
-                  [options]="doughnutChartOptions"
-                  [type]="doughnutChartType">
-                </canvas>
-              }
-            </div>
-
-            <!-- <canvas baseChart *ngIf="renderChart" class="chart" [data]="chartData" [labels]="chartLabels"
-          [chartType]="chartType" [options]="chartOptions"></canvas> -->
+<div class="card">
+  <div class="card-header b-l-danger d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">{{ 'Membership Overview' | translate }}</h5>
+    <a [routerLink]="['/organisation/memberships/profiles']" class="fw-semibold small">{{ 'Members' | translate }}</a>
+  </div>
+  <div class="card-body">
+    @if (!renderChart) {
+      <app-loading-rotate-dashed></app-loading-rotate-dashed>
+    } @else if (!legend.length) {
+      <app-no-data-available></app-no-data-available>
+    } @else {
+      <div class="position-relative mb-3" style="height: 220px">
+        <canvas baseChart [data]="doughnutChartData" [options]="doughnutChartOptions" [type]="doughnutChartType"></canvas>
+        <div class="position-absolute top-50 start-50 translate-middle text-center">
+          <h3 class="fw-bold mb-0">{{ total }}</h3>
+          <div class="small text-muted text-uppercase">{{ 'Members' | translate }}</div>
         </div>
       </div>
-
-      <!-- <div class="col-sm-5">
-      <ul class="list-group list-group-flush">
-        <li class="list-group-item p-2" *ngFor="let item of membershipCategoriesData">
-          <span class="badge badge-info pull-right">{{ item.value }}</span>
-          <span>{{ item.name }}</span>
-        </li>
+      <ul class="list-unstyled row row-cols-2 g-2 small mb-0">
+        @for (c of legend; track c.name) {
+          <li class="d-flex align-items-center gap-2">
+            <span class="legend-swatch" [style.background]="c.color"></span>
+            <span class="flex-grow-1 text-truncate">{{ c.name }}</span>
+            <span class="fw-semibold">{{ c.n }}</span>
+          </li>
+        }
       </ul>
-    </div> -->
+    }
   </div>
-</div>
-</div>
 </div>

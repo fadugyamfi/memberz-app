@@ -6,9 +6,9 @@
     </button>
   </div>
 
-  <div class="row">
+  <div class="row dashboard-grid">
     @for (w of visibleWidgets(); track w.id) {
-      <div class="col-xl-6 col-md-12">
+      <div class="col-md-12" [class]="w.colSize ?? 'col-xl-6'">
         @switch (w.id) {
           @case ('income-trend') { <app-finance-trend></app-finance-trend> }
           @case ('income-totals-by-category') { <app-finance-totals-by-category></app-finance-totals-by-category> }
@@ -17,7 +17,7 @@
           @case ('expense-trend') { <app-finance-expense-trend></app-finance-expense-trend> }
           @case ('expense-category-breakdown') { <app-finance-expense-category-breakdown></app-finance-expense-category-breakdown> }
           @case ('income-vs-expenditure') { <app-finance-income-vs-expenditure></app-finance-income-vs-expenditure> }
-          @case ('account-balances') { <app-finance-account-balances></app-finance-account-balances> }
+          @case ('account-balances') { <app-finance-account-balances [footerLink]="false" [limit]="8"></app-finance-account-balances> }
         }
       </div>
     } @empty {

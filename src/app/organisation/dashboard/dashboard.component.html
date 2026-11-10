@@ -1,73 +1,32 @@
-<!-- Browser uses and website visiter widget Start-->
-<div class="row">
-
-  <div class="col-md-12">
-    <app-general-statistics></app-general-statistics>
+<!-- Welcome strip -->
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+  <div class="flex-grow-1">
+    <h4 class="mb-1">{{ greeting() | translate }}, {{ authService.userData?.firstName() }}</h4>
+    <p class="text-muted mb-0">{{ today | date: 'fullDate' }} · {{ 'Here is what is happening at' | translate }} {{ organisation?.name }} {{ 'today' | translate }}.</p>
   </div>
+  <app-subscription-status [organisation]="organisation" [compact]="true"></app-subscription-status>
+</div>
 
+<app-dashboard-kpi-tiles></app-dashboard-kpi-tiles>
 
-  <div class="col-lg-6">
-    <app-membership-overview></app-membership-overview>
+<div class="row dashboard-grid">
+  <div class="col-12"><app-dashboard-quick-actions></app-dashboard-quick-actions></div>
+</div>
+
+@if (financeEnabled) {
+  <div class="row dashboard-grid" adminHasPermission="finance:dashboard:view">
+    <div class="col-xl-8"><app-finance-income-vs-expenditure></app-finance-income-vs-expenditure></div>
+    <div class="col-xl-4"><app-finance-account-balances></app-finance-account-balances></div>
   </div>
+}
 
-  <div class="col-lg-6">
-    <div class="card">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <h5>{{ 'Birthdays' | translate }}</h5>
+<div class="row dashboard-grid">
+  <div class="col-xl-4"><app-upcoming-events [limit]="4"></app-upcoming-events></div>
+  <div class="col-xl-4"><app-membership-overview></app-membership-overview></div>
+  <div class="col-xl-4"><app-dashboard-celebrations></app-dashboard-celebrations></div>
+</div>
 
-        <app-configure-automated-messages></app-configure-automated-messages>
-      </div>
-
-      <div class="card-body">
-
-        @if ((todaysBirthdays$ | async); as birthdays) {
-          <div>
-            @if (birthdays.length) {
-              <ul class="crm-activity">
-                @for (membership of birthdays; track membership) {
-                  <li class="d-flex">
-                    <div class="flex-shrink-0 me-3">
-                      <ngx-avatars [name]="membership.name()" [src]="membership.member.profile_photo?.thumb_url"
-                        initialsSize="2" size="48"></ngx-avatars>
-                    </div>
-                    <div class="flex-grow-1">
-                      <h5 class="fw-bold f-18">
-                        <a href="javascript:void(0)" viewProfile [membership]="membership">{{ membership.name() }}</a>
-                      </h5>
-                      <ul class="dates">
-                        <li class="digits">{{ 'Turns' | translate }} <b>{{ membership.member.age }}</b>
-                          {{ 'today' | translate }}</li>
-                        <li class="digits">{{ 'Born' | translate }} {{ membership.member.dob | date: 'mediumDate' }}
-                        </li>
-                        <li class="digits">{{ membership.organisation_member_category.name }}</li>
-                      </ul>
-                    </div>
-                  </li>
-                }
-                <li class="d-flex justify-content-center align-items-center pt-3">
-                  <a [routerLink]="['/organisation/events/birthday']" class="f-14 fw-bold">
-                    {{ 'See All Upcoming' | translate }}
-                  </a>
-                </li>
-              </ul>
-            } @else {
-              <h6 class="text-center">{{ 'No birthdays today' | translate }}</h6>
-            }
-          </div>
-        } @else {
-          <app-loading-rotate-dashed></app-loading-rotate-dashed>
-        }
-
-      </div>
-    </div>
-  </div>
-
-  <div class="col-lg-6">
-    <app-sms-summary title="{{ 'Messaging' | translate }}"></app-sms-summary>
-  </div>
-
-  <div class="col-lg-6">
-    <app-finance-trend title="{{ 'Track Your Income' | translate }}"></app-finance-trend>
-  </div>
-
+<div class="row dashboard-grid">
+  <div class="col-xl-8"><app-sms-summary title="{{ 'Messaging' | translate }}"></app-sms-summary></div>
+  <div class="col-xl-4"><app-dashboard-recent-activity></app-dashboard-recent-activity></div>
 </div>

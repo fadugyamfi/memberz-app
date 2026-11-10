@@ -1,9 +1,10 @@
-import { Component, OnInit, input } from '@angular/core';
+import { Component, OnDestroy, OnInit, input } from '@angular/core';
 import { SmsAccountMessageService } from '../../../services/api/sms-account-message.service';
 import * as chartData from '../../../data/chart/chartjs';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import { SelectYearControlComponent } from '../../forms/select-year-control/select-year-control.component';
-import { FormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 import { LoadingRotateDashedComponent } from '../../forms/loading-rotate-dashed/loading-rotate-dashed.component';
 import { NoDataAvailableComponent } from '../../forms/no-data-available/no-data-available.component';
@@ -19,26 +20,22 @@ interface MessagingStats {
     selector: 'app-sms-summary',
     templateUrl: './sms-summary.component.html',
     styleUrls: ['./sms-summary.component.scss'],
-    imports: [SelectYearControlComponent, FormsModule, LoadingRotateDashedComponent, NoDataAvailableComponent, NgChartsModule, TranslateModule]
+    imports: [SelectYearControlComponent, ReactiveFormsModule, LoadingRotateDashedComponent, NoDataAvailableComponent, NgChartsModule, TranslateModule]
 })
-export class SmsSummaryComponent implements OnInit {
+export class SmsSummaryComponent implements OnInit, OnDestroy {
 
   readonly title = input('SMS Messages Sent');
 
   private monthObjLabels = chartData.monthObjLabels;
   public labels = [];
-  private months = [];
 
-  // lineGraph Chart
-  public lineGraphOptions = chartData.lineGraphOptions;
-  public lineGraphType = chartData.lineGraphType;
-  public lineGraphColors = chartData.lineGraphColors;
-
+  public barChartOptions = { ...chartData.barChartOptions, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+  public barChartType = chartData.barChartType;
 
   public chartData = [];
-  public currencyCodes = [];
   public fetching = false;
-  public yearValue: number = null;
+  public yearControl = new FormControl<number | string>(new Date().getFullYear());
+  private subs: Subscription[] = [];
 
   constructor(
     public messageService: SmsAccountMessageService,
@@ -46,39 +43,36 @@ export class SmsSummaryComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.searchByYear( new Date().getFullYear() );
+    this.loadSummary(new Date().getFullYear());
+    this.subs.push(this.yearControl.valueChanges.subscribe(year => year && this.loadSummary(Number(year))));
+  }
+
+  ngOnDestroy(): void {
+    this.subs.forEach(s => s.unsubscribe());
   }
 
   loadSummary(year: number) {
     this.fetching = true;
-    this.chartData = null;
+    this.chartData = [];
 
-    return this.messageService.summary({ year }).subscribe((data: MessagingStats) => {
-      this.fetching = false;
+    this.subs.push(this.messageService.summary({ year }).subscribe({
+      next: (data: MessagingStats) => {
+        this.fetching = false;
+        if (!data.trend?.length) { return; }
 
-      if( data.trend.length == 0 ) { return }
-
-      this.labels = data.trend.map(record => `${this.monthObjLabels[record.month]}`);
-      const dataset = data.trend.map(record => record.messages_sent);
-
-      this.chartData = [{
-        data: dataset,
-        label: this.translate.instant('Messages Sent'),
-        ...this.lineGraphColors[0],
-        tension: 0.4
-      }];
-
-    });
+        this.labels = data.trend.map(record => `${this.monthObjLabels[record.month]}`);
+        this.chartData = [{
+          data: data.trend.map(record => record.messages_sent),
+          label: this.translate.instant('Messages Sent'),
+          ...chartData.barChartColors[1],
+          borderRadius: 4
+        }];
+      },
+      error: () => { this.fetching = false; }
+    }));
   }
 
   hasDataAvailable() {
-    return this.chartData && this.chartData.length > 0;
-  }
-
-  searchByYear(value: number) {
-    if( this.fetching ) { return }
-
-    this.yearValue = value;
-    this.loadSummary( this.yearValue );
+    return this.chartData.length > 0;
   }
 }

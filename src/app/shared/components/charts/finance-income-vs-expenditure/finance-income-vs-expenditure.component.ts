@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { ChartData, ChartOptions } from 'chart.js';
 import { NgChartsModule } from 'ng2-charts';
@@ -18,8 +19,7 @@ const sumMonth = (map: any, key: number) =>
 @Component({
   selector: 'app-finance-income-vs-expenditure',
   templateUrl: './finance-income-vs-expenditure.component.html',
-  styleUrls: ['./finance-income-vs-expenditure.component.scss'],
-  imports: [FormsModule, ReactiveFormsModule, SelectYearControlComponent, SelectCurrencyControlComponent, LoadingRotateDashedComponent, NoDataAvailableComponent, NgChartsModule, TranslateModule]
+  imports: [FormsModule, ReactiveFormsModule, SelectYearControlComponent, SelectCurrencyControlComponent, LoadingRotateDashedComponent, NoDataAvailableComponent, NgChartsModule, TranslateModule, CurrencyPipe]
 })
 export class FinanceIncomeVsExpenditureComponent implements OnInit, OnDestroy {
 
@@ -28,9 +28,11 @@ export class FinanceIncomeVsExpenditureComponent implements OnInit, OnDestroy {
     responsive: true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
-    plugins: { legend: { position: 'bottom' } },
+    plugins: { legend: { display: false } },
     scales: { y: { beginAtZero: true } }
   };
+  public totals = { income: 0, expenses: 0, net: 0 };
+  public currencyCode = '';
   public showChart = false;
   public hasData = false;
   public chartForm!: UntypedFormGroup;
@@ -81,13 +83,18 @@ export class FinanceIncomeVsExpenditureComponent implements OnInit, OnDestroy {
     const income = months.map(m => sumMonth(data?.income, m));
     const expenses = months.map(m => sumMonth(data?.expenses, m));
 
+    const sum = (a: number[]) => a.reduce((t, v) => t + v, 0);
+    this.totals = { income: sum(income), expenses: sum(expenses), net: sum(income) - sum(expenses) };
+    const firstRow = [data?.income, data?.expenses].flatMap(m => Object.values(m ?? {}).flat() as any[]).find(r => r?.currency_code);
+    this.currencyCode = firstRow?.currency_code ?? '';
+
     this.hasData = [...income, ...expenses].some(v => v !== 0);
     this.chartData = {
       labels: months.map(m => chartData.monthObjLabels[m]),
       datasets: [
-        { type: 'bar', label: this.translate.instant('Income'), data: income, ...chartData.barChartColors[0] },
-        { type: 'bar', label: this.translate.instant('Expenditure'), data: expenses, ...chartData.expenseChartColors },
-        { type: 'line', label: this.translate.instant('Net'), data: income.map((v, i) => v - expenses[i]), borderColor: '#4466f2', backgroundColor: '#4466f2', tension: 0.3 }
+        { type: 'bar', label: this.translate.instant('Income'), data: income, ...chartData.barChartColors[0], borderRadius: 4 },
+        { type: 'bar', label: this.translate.instant('Expenditure'), data: expenses, ...chartData.expenseChartColors, borderRadius: 4 },
+        { type: 'line', label: this.translate.instant('Net'), data: income.map((v, i) => v - expenses[i]), borderColor: '#22af47', backgroundColor: '#22af47', borderWidth: 2, pointRadius: 3, tension: 0.3 }
       ]
     };
     this.showChart = true;

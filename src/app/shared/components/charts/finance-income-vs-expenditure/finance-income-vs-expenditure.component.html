@@ -1,22 +1,39 @@
 <div class="card">
   <div class="card-header b-l-primary">
-    <div class="row align-items-center" [formGroup]="chartForm">
-      <div class="col-12 col-md mb-2 mb-md-0">
-        <h6 class="fw-bold chart-title">{{ 'Income vs Expenditure' | translate }}</h6>
+    <div class="row align-items-center g-2" [formGroup]="chartForm">
+      <div class="col-12 col-lg">
+        <h5 class="mb-0">{{ 'Income vs Expenditure' | translate }}</h5>
       </div>
-      <div class="col-5 col-md-auto">
-        <app-select-year-control formControlName="year"></app-select-year-control>
+      <div class="col-12 col-md d-flex flex-wrap align-items-center gap-3 small">
+        <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background:#4466f2"></span>{{ 'Income' | translate }}</span>
+        <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background:#ff9f40"></span>{{ 'Expenditure' | translate }}</span>
+        <span class="d-inline-flex align-items-center gap-1"><span class="legend-swatch" style="background:#22af47"></span>{{ 'Net' | translate }}</span>
       </div>
-      <div class="col-7 col-md-4">
-        <app-select-currency-control formControlName="currency_id" [showCurrencyName]="false"></app-select-currency-control>
-      </div>
+      <div class="col-5 col-md-auto"><app-select-year-control formControlName="year"></app-select-year-control></div>
+      <div class="col-7 col-md-auto"><app-select-currency-control formControlName="currency_id" [showCurrencyName]="false"></app-select-currency-control></div>
     </div>
   </div>
   <div class="card-body chart-block">
     @if (!showChart) { <app-loading-rotate-dashed></app-loading-rotate-dashed> }
     @if (showChart && !hasData) { <app-no-data-available></app-no-data-available> }
     @if (showChart && hasData) {
-      <div style="height: 35vh; position: relative;">
+      <div class="d-flex flex-wrap gap-4 mb-3">
+        <div>
+          <div class="small text-muted text-uppercase fw-semibold">{{ 'Income' | translate }}</div>
+          <div class="fs-5 fw-bold text-primary">{{ totals.income | currency: currencyCode }}</div>
+        </div>
+        <div>
+          <div class="small text-muted text-uppercase fw-semibold">{{ 'Expenditure' | translate }}</div>
+          <div class="fs-5 fw-bold" style="color:#a85500">{{ totals.expenses | currency: currencyCode }}</div>
+        </div>
+        <div>
+          <div class="small text-muted text-uppercase fw-semibold">{{ 'Net' | translate }}</div>
+          <div class="fs-5 fw-bold" [class.text-success]="totals.net >= 0" [class.text-danger]="totals.net < 0">
+            {{ totals.net >= 0 ? '+' : '−' }} {{ (totals.net < 0 ? -totals.net : totals.net) | currency: currencyCode }}
+          </div>
+        </div>
+      </div>
+      <div style="height: 260px; position: relative;">
         <canvas baseChart type="bar" [data]="chartData" [options]="chartOptions"></canvas>
       </div>
     }

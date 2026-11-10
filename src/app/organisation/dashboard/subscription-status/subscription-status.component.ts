@@ -1,13 +1,23 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { FeatherIconsComponent } from '../../../shared/components/feather-icons/feather-icons.component';
+import { AdminHasPermissionDirective } from '../../../shared/directives/admin-has-permission.directive';
 import { Organisation } from '../../../shared/model/api/organisation';
 
 @Component({
   selector: 'app-subscription-status',
   template: `
+    @if (compact) {
+      <a class="btn btn-sm rounded-pill d-inline-flex align-items-center gap-2 bg-white border"
+         [ngClass]="pillClass()"
+         [routerLink]="['/organisation/settings/subscription']" adminHasPermission="settings:subscriptions:view">
+        @if (organisation?.active_subscription?.needsAttention()) { <i class="fa fa-exclamation-circle" [ngClass]="subscriptionExpired() ? 'text-danger' : 'text-warning'"></i> }
+        @else { <app-feather-icons [icon]="'credit-card'"></app-feather-icons> }
+        <span>{{ organisation?.active_subscription?.subscription_type?.description }} · {{ organisation?.active_subscription?.expiresIn() }}@if (!subscriptionExpired() && !subscriptionPaid()) { · {{ 'Payment due' | translate }} }</span>
+      </a>
+    } @else {
       <div class="card organisation-subscription-status" [ngClass]="planStatusIndicator()">
         <div class="card-body py-3">
           <div class="d-flex align-items-center chart-university">
@@ -52,21 +62,19 @@ import { Organisation } from '../../../shared/model/api/organisation';
           </div>
         </div>
       </div>
+    }
   `,
-  styleUrls: ['../general-statistics/general-statistics.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, FeatherIconsComponent, TranslateModule]
+  imports: [NgClass, RouterLink, AdminHasPermissionDirective, FeatherIconsComponent, TranslateModule]
 })
 export class SubscriptionStatusComponent {
   @Input() organisation: Organisation | null = null;
+  @Input() compact = false;
 
   constructor(private router: Router) {}
 
   planStatusIndicator() {
-    const showBorder =
-       this.organisation?.active_subscription?.isExpired() ||
-       this.organisation?.active_subscription?.isExpiring() ||
-      ! this.organisation?.active_subscription?.invoicePaid();
+    const showBorder = this.organisation?.active_subscription?.needsAttention();
 
     return {
       'border-start': showBorder,
@@ -74,6 +82,11 @@ export class SubscriptionStatusComponent {
       'border-danger':  this.organisation?.active_subscription?.isExpired(),
       'bg-warning-subtle border-warning':  this.organisation?.active_subscription?.isExpiring() || ! this.organisation?.active_subscription?.invoicePaid()
     }
+  }
+
+  pillClass() {
+    if (this.subscriptionExpired()) { return 'border-danger text-danger'; }
+    return this.organisation?.active_subscription?.needsAttention() ? 'border-warning text-body' : 'border-primary text-primary';
   }
 
   planStatusTextIndicator() {

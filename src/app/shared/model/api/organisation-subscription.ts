@@ -52,6 +52,10 @@ export class OrganisationSubscription extends AppModel {
     return !this.isExpired() && !this.validForever() && moment(this.end_dt).subtract(60, 'days').isBefore(moment());
   }
 
+  needsAttention(): boolean {
+    return this.isExpired() || this.isExpiring() || !this.invoicePaid();
+  }
+
   invoicePaid(): boolean {
     return this.organisation_invoice != null && this.organisation_invoice.paid;
   }

@@ -1,18 +1,13 @@
 <div class="card">
   <div class="card-header b-l-primary">
-    <div class="row">
+    <div class="row align-items-center g-2">
       <div class="col">
-        <h5 class="fw-bold">{{ title() | translate}}</h5>
+        <h5 class="mb-0">{{ title() | translate }}</h5>
       </div>
-      <!-- end of col -->
-
-      <div class="col-3">
-        <app-select-year-control [(ngModel)]="yearValue" (selectedYearEvent)="searchByYear($event)">
-        </app-select-year-control>
+      <div class="col-5 col-md-4 col-xl-3">
+        <app-select-year-control [formControl]="yearControl"></app-select-year-control>
       </div>
-      <!-- end of col -->
     </div>
-    <!-- end of row -->
   </div>
   <div class="card-body chart-block">
     @if (fetching) {
@@ -21,11 +16,10 @@
     @if (!fetching && !hasDataAvailable()) {
       <app-no-data-available></app-no-data-available>
     }
-
     @if (!fetching && hasDataAvailable()) {
-      <canvas baseChart class="chart" [datasets]="chartData" [labels]="labels"
-      [options]="lineGraphOptions" [legend]="true" [type]="lineGraphType" [colors]="lineGraphColors" ></canvas>
+      <div style="height: 260px; position: relative;">
+        <canvas baseChart [datasets]="chartData" [labels]="labels" [options]="barChartOptions" [legend]="false" [type]="barChartType"></canvas>
+      </div>
     }
   </div>
 </div>
-<!-- end of card -->

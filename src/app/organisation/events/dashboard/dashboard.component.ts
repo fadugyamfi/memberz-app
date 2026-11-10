@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import moment from 'moment';
 import { catchError, map, Observable } from 'rxjs';
-import { OrganisationEvent } from '../../../shared/model/api/organisation-event';
 import { OrganisationMember } from '../../../shared/model/api/organisation-member';
 import { MemberService } from '../../../shared/services/api/member.service';
 import { OrganisationEventService } from '../../../shared/services/api/organisation-event.service';
@@ -12,17 +11,17 @@ import { LoadingRotateDashedComponent } from '../../../shared/components/forms/l
 import { AvatarModule } from 'ngx-avatars';
 import { ViewProfileDirective } from '../../../shared/directives/view-profile.directive';
 import { RouterLink } from '@angular/router';
+import { UpcomingEventsComponent } from '../../../shared/components/upcoming-events/upcoming-events.component';
 import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
-    imports: [NgbTooltipModule, LoadingRotateDashedComponent, AvatarModule, ViewProfileDirective, RouterLink, AsyncPipe, DecimalPipe, DatePipe, TranslateModule]
+    imports: [UpcomingEventsComponent, NgbTooltipModule, LoadingRotateDashedComponent, AvatarModule, ViewProfileDirective, RouterLink, AsyncPipe, DecimalPipe, DatePipe, TranslateModule]
 })
 export class DashboardComponent implements OnInit {
 
-  public $upcomingEvents: Observable<OrganisationEvent[]>;
   public upcomingEventCount$: Observable<object>;
   public birthdaySummary$: Observable<object>;
   public eventStatistics$: Observable<object>;
@@ -36,15 +35,8 @@ export class DashboardComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.fetchUpcomingEvents();
     this.loadStatistics();
     this.fetchTodaysBirthdays();
-  }
-
-  fetchUpcomingEvents() {
-    const params = { page: 1, limit: 5, sort: 'start_dt:asc', start_dt_gt: moment().utc().format('YYYY-MM-DD HH:00') };
-
-    this.$upcomingEvents = this.eventService.getAll(params);
   }
 
   fetchTodaysBirthdays() {

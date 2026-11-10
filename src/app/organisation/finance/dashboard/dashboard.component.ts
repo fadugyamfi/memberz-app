@@ -22,7 +22,7 @@ import { FINANCE_WIDGETS, FinanceWidgetPref, mergeWidgetPrefs } from './dashboar
     imports: [
       DragDropModule, TranslateModule, NoDataAvailableComponent,
       FinanceTrendComponent, FinanceTotalsByCategoryComponent, FinanceWeeklyBreakdownComponent, FinanceCategoryBreakdownComponent,
-      FinanceExpenseTrendComponent, FinanceExpenseCategoryBreakdownComponent, FinanceIncomeVsExpenditureComponent, FinanceAccountBalancesComponent
+      FinanceExpenseTrendComponent, FinanceExpenseCategoryBreakdownComponent, FinanceIncomeVsExpenditureComponent, FinanceAccountBalancesComponent,
     ]
 })
 export class DashboardComponent implements OnInit {

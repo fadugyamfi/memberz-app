@@ -17,4 +17,8 @@ export class OrganisationMemberAnniversaryService extends APIService<Organisatio
     this.model =  OrganisationMemberAnniversary;
     this.model_name = 'OrganisationMemberAnniversary';
   }
+
+  upcoming(params = {}) {
+    return this.get(`${this.url}/upcoming`, params);
+  }
 }

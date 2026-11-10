@@ -1,6 +1,6 @@
 <!-- Trigger Button -->
 <div ngbDropdown class="d-inline-block">
-  <button type="button" class="btn btn-outline-primary" ngbDropdownToggle>
+  <button type="button" [class]="buttonClass()" ngbDropdownToggle>
     <i class="fa fa-cog"></i>
     <span class="d-none d-md-inline ms-1">
       {{ 'Auto Messaging' | translate }}
