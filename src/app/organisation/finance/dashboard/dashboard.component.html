@@ -4,8 +4,15 @@
     <button type="button" class="btn btn-sm btn-outline-primary" (click)="openCustomise(customiseModal)">
       <i class="fa fa-sliders"></i> {{ 'Customise' | translate }}
     </button>
+    <button type="button" class="btn btn-sm btn-outline-secondary ms-2" adminHasPermission="finance:settings:view"
+      [disabled]="rebuilding()" (click)="rebuildSummaries()"
+      [title]="'Recalculate income summaries from the recorded contributions' | translate">
+      <i class="fa" [class.fa-refresh]="!rebuilding()" [class.fa-spinner]="rebuilding()" [class.fa-spin]="rebuilding()"></i>
+      {{ (rebuilding() ? 'Rebuilding...' : 'Rebuild Summaries') | translate }}
+    </button>
   </div>
 
+  @if (!reloading()) {
   <div class="row dashboard-grid">
     @for (w of visibleWidgets(); track w.id) {
       <div class="col-md-12" [class]="w.colSize ?? 'col-xl-6'">
@@ -26,6 +33,7 @@
       </div>
     }
   </div>
+  }
 </div>
 <!-- Container-fluid Ends -->
 

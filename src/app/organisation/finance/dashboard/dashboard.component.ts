@@ -11,6 +11,9 @@ import { FinanceExpenseCategoryBreakdownComponent } from '../../../shared/compon
 import { FinanceIncomeVsExpenditureComponent } from '../../../shared/components/charts/finance-income-vs-expenditure/finance-income-vs-expenditure.component';
 import { FinanceAccountBalancesComponent } from '../../../shared/components/charts/finance-account-balances/finance-account-balances.component';
 import { NoDataAvailableComponent } from '../../../shared/components/forms/no-data-available/no-data-available.component';
+import { AdminHasPermissionDirective } from '../../../shared/directives/admin-has-permission.directive';
+import { ContributionService } from '../../../shared/services/api/contribution.service';
+import { EventsService } from '../../../shared/services/events.service';
 import { OrganisationService } from '../../../shared/services/api/organisation.service';
 import { StorageService } from '../../../shared/services/storage.service';
 import { FINANCE_WIDGETS, FinanceWidgetPref, mergeWidgetPrefs } from './dashboard-widgets';
@@ -20,7 +23,7 @@ import { FINANCE_WIDGETS, FinanceWidgetPref, mergeWidgetPrefs } from './dashboar
     templateUrl: './dashboard.component.html',
     styleUrls: ['./dashboard.component.scss'],
     imports: [
-      DragDropModule, TranslateModule, NoDataAvailableComponent,
+      DragDropModule, TranslateModule, NoDataAvailableComponent, AdminHasPermissionDirective,
       FinanceTrendComponent, FinanceTotalsByCategoryComponent, FinanceWeeklyBreakdownComponent, FinanceCategoryBreakdownComponent,
       FinanceExpenseTrendComponent, FinanceExpenseCategoryBreakdownComponent, FinanceIncomeVsExpenditureComponent, FinanceAccountBalancesComponent,
     ]
@@ -28,13 +31,17 @@ import { FINANCE_WIDGETS, FinanceWidgetPref, mergeWidgetPrefs } from './dashboar
 export class DashboardComponent implements OnInit {
 
   public prefs = signal<FinanceWidgetPref[]>(mergeWidgetPrefs(null));
+  public rebuilding = signal(false);
+  public reloading = signal(false); // briefly true to re-create the widgets so they refetch
   public visibleWidgets = computed(() => this.prefs().filter(p => p.visible));
   public titles: Record<string, string> = Object.fromEntries(FINANCE_WIDGETS.map(w => [w.id, w.title]));
 
   constructor(
     private storage: StorageService,
     private organisationService: OrganisationService,
-    private modalService: NgbModal
+    private modalService: NgbModal,
+    private contributionService: ContributionService,
+    private events: EventsService
   ) { }
 
   ngOnInit(): void {
@@ -83,5 +90,22 @@ export class DashboardComponent implements OnInit {
 
   openCustomise(tpl: any) {
     this.modalService.open(tpl, { size: 'md', scrollable: true });
+  }
+
+  rebuildSummaries() {
+    this.rebuilding.set(true);
+
+    this.contributionService.rebuildSummaries().subscribe({
+      next: () => {
+        this.rebuilding.set(false);
+        this.events.trigger('toast', { title: 'Summaries Rebuilt', msg: 'Income summaries were recalculated.', type: 'success' });
+        this.reloading.set(true);
+        setTimeout(() => this.reloading.set(false));
+      },
+      error: (err: any) => {
+        this.rebuilding.set(false);
+        this.events.trigger('toast', { title: 'Rebuild Failed', msg: err?.error?.message ?? 'Could not rebuild summaries', type: 'error' });
+      }
+    });
   }
 }

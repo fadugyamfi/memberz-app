@@ -72,6 +72,10 @@ export class ContributionService extends APIService<Contribution> {
     return this.get(`/contribution_summaries`, options);
   }
 
+  rebuildSummaries() {
+    return this.post(`/contribution_summaries/rebuild`, {});
+  }
+
   override getAll(params: any = {}, headers: any = {}): Observable<Contribution[]> {
     this.results = [];
 
