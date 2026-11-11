@@ -109,7 +109,7 @@ export class FinanceTrendComponent implements OnInit {
 
         for (const contribution of data) {
           if ((contribution.month === label) && (contribution.currency_code === currencyCode)) {
-            amount = contribution.amount;
+            amount = Number(contribution.amount);
             continue;
           }
         }

@@ -27,12 +27,12 @@ export class SmsSummaryComponent implements OnInit, OnDestroy {
   readonly title = input('SMS Messages Sent');
 
   private monthObjLabels = chartData.monthObjLabels;
-  public labels = [];
+  public labels: any[] = [];
 
   public barChartOptions = { ...chartData.barChartOptions, maintainAspectRatio: false, plugins: { legend: { display: false } } };
   public barChartType = chartData.barChartType;
 
-  public chartData = [];
+  public chartData: any[] = [];
   public fetching = false;
   public yearControl = new FormControl<number | string>(new Date().getFullYear());
   private subs: Subscription[] = [];
@@ -56,7 +56,8 @@ export class SmsSummaryComponent implements OnInit, OnDestroy {
     this.chartData = [];
 
     this.subs.push(this.messageService.summary({ year }).subscribe({
-      next: (data: MessagingStats) => {
+      next: (response) => {
+        const data = response as unknown as MessagingStats;
         this.fetching = false;
         if (!data.trend?.length) { return; }
 

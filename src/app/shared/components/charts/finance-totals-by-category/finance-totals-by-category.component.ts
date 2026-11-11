@@ -20,11 +20,11 @@ export class FinanceTotalsByCategoryComponent implements OnInit {
   public barChartType = chartData.barChartType;
   public barChartColors = chartData.barChartColors;
 
-  public chartData = [];
-  public labels = [];
-  private currencyCodes = [];
+  public chartData: any[] = [];
+  public labels: any[] = [];
+  private currencyCodes: any[] = [];
   public showChart = true;
-  public yearValue: number = null;
+  public yearValue: number = 0;
 
   constructor(
     public reportService: FinanceDashboardService
@@ -41,8 +41,10 @@ export class FinanceTotalsByCategoryComponent implements OnInit {
 
     this.showChart = false;
     this.yearValue = value;
-    this.reportService.getTotalsByCategory(this.yearValue).subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getTotalsByCategory(this.yearValue).subscribe({
+      next: (data: any) => {
+        this.processChartData(data);
+      }
     });
   }
 
@@ -90,7 +92,7 @@ export class FinanceTotalsByCategoryComponent implements OnInit {
 
         for (const contribution of data) {
           if ((contribution.contribution_type_name === label) && (contribution.currency_code === currencyCode)) {
-            amount = contribution.amount;
+            amount = Number(contribution.amount);
             continue;
           }
         }
@@ -118,6 +120,6 @@ export class FinanceTotalsByCategoryComponent implements OnInit {
   reset() {
     this.currencyCodes = [];
     this.chartData = [];
+    this.labels = [];
   }
-
 }

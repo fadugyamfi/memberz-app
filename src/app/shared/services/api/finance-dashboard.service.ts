@@ -18,12 +18,12 @@ export class FinanceDashboardService extends APIService<MemberAccount> {
     this.model_name = 'MemberAccount';
   }
 
-  getWeeklyBreakdown(month = null, year = null) {
+  getWeeklyBreakdown(month: number | null = null, year: number | null = null) {
     const params = { month, year };
     return this.get(`${this.url}/weekly_breakdown`, params);
   }
 
-  getTotalsByCategory(year = null) {
+  getTotalsByCategory(year: number | null = null) {
     const params = { year };
     return this.get(`${this.url}/totals_by_category`, params);
   }
@@ -33,17 +33,19 @@ export class FinanceDashboardService extends APIService<MemberAccount> {
     return this.get(`${this.url}/trend_report`, params);
   }
 
-  getCategoryBreakdown(month = null, year = null) {
+  getCategoryBreakdown(month: number | null = null, year: number | null = null) {
     const params = { month, year };
     return this.get(`${this.url}/category_breakdown`, params);
   }
 
   getExpenseTrend(year: number | null = null) {
-    return this.get('/expense_summaries/trend_report', { year });
+    const params = { year };
+    return this.get('/expense_summaries/trend_report', params);
   }
 
   getExpenseCategoryBreakdown(month: number | null = null, year: number | null = null) {
-    return this.get('/expense_summaries/category_breakdown', { month, year });
+    const params = { month, year };
+    return this.get('/expense_summaries/category_breakdown', params);
   }
 
 }

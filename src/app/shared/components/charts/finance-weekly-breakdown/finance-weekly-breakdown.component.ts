@@ -23,12 +23,12 @@ export class FinanceWeeklyBreakdownComponent implements OnInit {
   public barChartType = chartData.barChartType;
   public barChartColors = chartData.barChartColors;
 
-  public chartData = [];
-  public labels = [];
-  private currencyCodes = [];
+  public chartData: any[] = [];
+  public labels: any[] = [];
+  private currencyCodes: any[] = [];
   public showChart = true;
-  public monthValue = null;
-  public yearValue = null;
+  public monthValue: number | null = null;
+  public yearValue: number | null = null;
 
   constructor(
     public reportService: FinanceDashboardService
@@ -47,8 +47,10 @@ export class FinanceWeeklyBreakdownComponent implements OnInit {
 
     this.showChart = false;
     this.monthValue = value;
-    this.reportService.getWeeklyBreakdown(this.monthValue).subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getWeeklyBreakdown(this.monthValue).subscribe({
+      next: (data: any) => {
+        this.processChartData(data);
+      }
     });
   }
 
@@ -59,8 +61,10 @@ export class FinanceWeeklyBreakdownComponent implements OnInit {
 
     this.showChart = false;
     this.yearValue = value;
-    this.reportService.getWeeklyBreakdown(this.monthValue, this.yearValue).subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getWeeklyBreakdown(this.monthValue, this.yearValue).subscribe({
+      next: (data: any) => {
+        this.processChartData(data);
+      }
     });
   }
 

@@ -20,11 +20,11 @@ import { TranslateModule } from '@ngx-translate/core';
 export class FinanceCategoryBreakdownComponent implements OnInit {
 
   public chartData: any;
-  public labels = [];
-  public currencyCodes = [];
+  public labels: any[] = [];
+  public currencyCodes: any[] = [];
   public showChart = true;
-  public monthValue: number = null;
-  public yearValue: number = null;
+  public monthValue: number | null = null;
+  public yearValue: number | null = null;
 
   // Doughnut
   public doughnutChartType = chartData.doughnutChartType;
@@ -46,8 +46,10 @@ export class FinanceCategoryBreakdownComponent implements OnInit {
   }
 
   fetchCategoryBreakdown() {
-    this.reportService.getCategoryBreakdown().subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getCategoryBreakdown(this.monthValue, this.yearValue).subscribe({
+      next: (data: any) => {
+        this.processChartData(data);
+      }
     });
   }
 
@@ -93,7 +95,7 @@ export class FinanceCategoryBreakdownComponent implements OnInit {
 
         for (const contribution of data) {
           if ((contribution.contribution_type_name === label) && (contribution.currency_code === currencyCode)) {
-              amount = contribution.amount;
+              amount = Number(contribution.amount);
               continue;
           }
         }
@@ -121,8 +123,10 @@ export class FinanceCategoryBreakdownComponent implements OnInit {
 
     this.showChart = false;
     this.monthValue = value;
-    this.reportService.getCategoryBreakdown(this.monthValue).subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getCategoryBreakdown(this.monthValue, this.yearValue).subscribe({
+      next: (data: any) => {
+        this.processChartData(data);
+      }
     });
   }
 
@@ -133,15 +137,17 @@ export class FinanceCategoryBreakdownComponent implements OnInit {
 
     this.showChart = false;
     this.yearValue = value;
-    this.reportService.getCategoryBreakdown(this.monthValue, this.yearValue).subscribe((data: any[]) => {
-      this.processChartData(data);
+    this.reportService.getCategoryBreakdown(this.monthValue, this.yearValue).subscribe({
+      next: (data: any) => {
+        this.processChartData(data);
+      }
     });
   }
 
   reset(){
     this.labels = [];
     this.currencyCodes = [];
-    this.chartData = [];
+    this.doughnutChartData = { datasets: [], labels: [] };
   }
 
 }
