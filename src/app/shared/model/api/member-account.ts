@@ -14,6 +14,7 @@ export class MemberAccount extends AppModel {
   public member_id!: number;
   public organisation_account!: any[];
   public email_2fa!: number;
+  public is_system_admin!: boolean;
 
   constructor(data: object) {
     super(data);
@@ -56,6 +57,10 @@ export class MemberAccount extends AppModel {
     return this.isOrganisationAdmin(organisation_id) ?
            this.organisation_account.find(account => account.organisation_id === organisation_id) :
            null;
+  }
+
+  isSystemAdmin(): boolean {
+    return !!this.is_system_admin;
   }
 
   isTwoFactorAuthEnabled() {

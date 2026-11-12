@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { SystemAdminGuard } from '../../shared/guard/system-admin.guard';
 
 
 
@@ -31,6 +32,12 @@ const routes: Routes = [
           title: "Notifications",
           breadcrumb: "Notifications"
         }
+      },
+      {
+        path: 'admin',
+        canActivate: [SystemAdminGuard],
+        loadChildren: () => import('./system-admin/system-admin.routes').then(m => m.SYSTEM_ADMIN_ROUTES),
+        data: { breadcrumb: 'System Admin' }
       },
       {
         path: 'create-organisation',

@@ -1,6 +1,8 @@
 import { Injectable, HostListener } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, Subscriber } from 'rxjs';
+import { EventsService } from './events.service';
+import { StorageService } from './storage.service';
 
 // Menu
 export interface Menu {
@@ -27,9 +29,13 @@ export class NavService {
   organisationMenuItems!: BehaviorSubject<Menu[]>;
 
   constructor(
-    public translate: TranslateService
+    public translate: TranslateService,
+    public events: EventsService,
+    public storage: StorageService
   ) {
     this.setupPortalNavMenu();
+    // NavService is a root singleton, so this listener never needs a matching off().
+    this.events.on('auth:refreshed', () => this.setupPortalNavMenu());
     this.setupOrgAdminMenuItems();
     this.onResize();
 
@@ -46,7 +52,7 @@ export class NavService {
 
   setupPortalNavMenu() {
     // Member Portal Items
-    const PORTAL_MENUITEMS = [
+    const PORTAL_MENUITEMS: Menu[] = [
       {
         path: '/portal/home',
         title: this.translate.instant('Home'),
@@ -70,7 +76,28 @@ export class NavService {
       },
     ];
 
-    this.portalMenuItems = new BehaviorSubject<Menu[]>(PORTAL_MENUITEMS);
+    const user = this.storage.get('user');
+
+    if (user?.is_system_admin) {
+      PORTAL_MENUITEMS.push({
+        title: this.translate.instant('System Admin'), icon: 'shield', type: 'sub', active: false,
+        children: [
+          { path: '/portal/admin/dashboard', title: this.translate.instant('Overview'), type: 'link' },
+          { path: '/portal/admin/organisations', title: this.translate.instant('Organisations'), type: 'link' },
+          { path: '/portal/admin/members', title: this.translate.instant('Members'), type: 'link' },
+          { path: '/portal/admin/billing', title: this.translate.instant('Billing'), type: 'link' },
+          { path: '/portal/admin/activities', title: this.translate.instant('Activity'), type: 'link' },
+          { path: '/portal/admin/server-logs', title: this.translate.instant('Server Logs'), type: 'link' },
+        ]
+      });
+    }
+
+    // Keep the same subject so SidebarComponent / BookmarkComponent subscriptions stay live.
+    if (this.portalMenuItems) {
+      this.portalMenuItems.next(PORTAL_MENUITEMS);
+    } else {
+      this.portalMenuItems = new BehaviorSubject<Menu[]>(PORTAL_MENUITEMS);
+    }
   }
 
   setupOrgAdminMenuItems() {
