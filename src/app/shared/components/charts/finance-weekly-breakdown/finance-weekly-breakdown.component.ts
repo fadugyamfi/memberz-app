@@ -102,7 +102,7 @@ export class FinanceWeeklyBreakdownComponent implements OnInit {
       /** Group data by {data: [...data], label: 'currency_code' } */
       for (const prop of data) {
         if ( prop.currency_code === label ) {
-          dataset.push(prop.amount.toFixed(2));
+          dataset.push( Number(prop.amount).toFixed(2));
         }
       }
 
