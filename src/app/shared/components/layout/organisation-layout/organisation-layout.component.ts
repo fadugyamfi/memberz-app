@@ -18,6 +18,7 @@ import { RightSidebarComponent } from '../../right-sidebar/right-sidebar.compone
 import { BreadcrumbComponent } from '../../breadcrumb/breadcrumb.component';
 import { FooterComponent } from '../../footer/footer.component';
 import { TawkChatComponent } from '../../../../components/tawk-chat/tawk-chat.component';
+import { ImpersonationBannerComponent } from '../../impersonation-banner/impersonation-banner.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { BulkActionsBarComponent } from './bulk-actions-bar.component';
 import { OrganisationMemberCategoryService } from '../../../services/api/organisation-member-category.service';
@@ -33,7 +34,7 @@ import { OrganisationMemberCategory } from '../../../model/api/organisation-memb
             // params: { timing: 3}
             }))])
     ],
-    imports: [NgClass, HeaderComponent, OrganisationSidebarComponent, RightSidebarComponent, BreadcrumbComponent, RouterOutlet, FooterComponent, ProfileViewComponent, TawkChatComponent, TranslateModule, BulkActionsBarComponent]
+    imports: [NgClass, HeaderComponent, OrganisationSidebarComponent, RightSidebarComponent, BreadcrumbComponent, RouterOutlet, FooterComponent, ProfileViewComponent, TawkChatComponent, TranslateModule, BulkActionsBarComponent, ImpersonationBannerComponent]
 })
 export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterViewInit {
 

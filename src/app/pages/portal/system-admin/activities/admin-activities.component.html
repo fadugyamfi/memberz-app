@@ -1,0 +1,120 @@
+<div class="card">
+  <div class="card-header">
+    <div class="text-end">
+      <button class="btn btn-primary btn-sm" (click)="showSearchModal()">
+        <i class="fa fa-search"></i> {{ 'Find Activity' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (adminActivityLogService.requesting && !activities) {
+    <div class="loader-box m-auto"><span class="rotate dashed colored"></span></div>
+  }
+
+  @if (failed) {
+    <div class="alert alert-danger m-3">{{ 'Could not load activity.' | translate }}</div>
+  }
+
+  @if (activities && !recordsPresent() && !failed) {
+    <div class="m-t-50 text-center pb-4">
+      <h3>{{ 'No Activity Found' | translate }}</h3>
+    </div>
+  }
+
+  @if (recordsPresent()) {
+    <div class="table-responsive">
+      <table class="table table-bordered table-hover table-striped mb-0">
+        <thead>
+          <tr>
+            <th>{{ 'No.' | translate }}</th>
+            <th>{{ 'Created' | translate }}</th>
+            <th>{{ 'Log Group' | translate }}</th>
+            <th>{{ 'Organisation' | translate }}</th>
+            <th>{{ 'Causer' | translate }}</th>
+            <th>{{ 'Description' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (activity of activities; track activity.id; let row = $index) {
+            <tr>
+              <td>{{ adminActivityLogService.pagingMeta?.from + row }}</td>
+              <td class="text-nowrap" [title]="activity.created_at | date: 'medium'">{{ activity.timeAgo() }}</td>
+              <td class="text-nowrap">{{ logLabel(activity.log_name) | titlecase }}</td>
+              <td class="text-nowrap">
+                @if (activity.organisation) {
+                  <a [routerLink]="['/portal/admin/organisations', $any(activity).organisation_id]">{{ activity.organisation.name }}</a>
+                } @else {
+                  <span class="text-muted">{{ 'Platform' | translate }}</span>
+                }
+              </td>
+              <td class="text-nowrap">{{ activity.causer?.member?.name() || activity.causer?.username }}</td>
+              <td>{{ activity.description }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="card-footer">
+    <app-pagination [service]="adminActivityLogService" (paginate)="onPaginate($event)"></app-pagination>
+  </div>
+</div>
+
+<ng-template #searchModal let-modal>
+  <form (submit)="onSearch($event)" class="form form-horizontal theme-form" [formGroup]="searchForm">
+    <div class="modal-header">
+      <h4 class="modal-title">{{ 'Find Activity' | translate }}</h4>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group row">
+        <label class="col-sm-4 col-form-label">{{ 'Organisation' | translate }}</label>
+        <div class="col-sm-8">
+          <ng-select [items]="organisations$ | async" bindLabel="name" formControlName="organisation"
+                     [typeahead]="organisationInput$" [placeholder]="'Any organisation' | translate"
+                     [compareWith]="compareById"></ng-select>
+        </div>
+      </div>
+
+      <div class="form-group row mt-3">
+        <label class="col-sm-4 col-form-label">{{ 'Causer' | translate }}</label>
+        <div class="col-sm-8">
+          <ng-select [items]="causers$ | async" bindLabel="name" formControlName="causer"
+                     [typeahead]="causerInput$" [placeholder]="'Type to search accounts' | translate"
+                     [compareWith]="compareById"></ng-select>
+        </div>
+      </div>
+
+      <div class="form-group row mt-3">
+        <label class="col-sm-4 col-form-label">{{ 'Log Group' | translate }}</label>
+        <div class="col-sm-8">
+          <select class="form-select" formControlName="log_name">
+            <option value="">{{ 'Any log group' | translate }}</option>
+            @for (group of logGroups; track group.log_name) {
+              <option [value]="group.log_name">{{ group.log_display_name | titlecase }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group row mt-3">
+        <label class="col-sm-4 col-form-label">{{ 'Added After/On' | translate }}</label>
+        <div class="col-sm-8">
+          <input type="date" class="form-control" formControlName="created_at_gte" />
+        </div>
+      </div>
+
+      <div class="form-group row mt-3">
+        <label class="col-sm-4 col-form-label">{{ 'Added Before/On' | translate }}</label>
+        <div class="col-sm-8">
+          <input type="date" class="form-control" formControlName="created_at_lte" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">{{ 'Cancel' | translate }}</button>
+      <button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> {{ 'Find' | translate }}</button>
+    </div>
+  </form>
+</ng-template>

@@ -1,0 +1,114 @@
+<div class="card">
+  <div class="card-header">
+    <form class="row g-2 align-items-end" [formGroup]="searchForm" (submit)="onSearch($event)">
+      <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">{{ 'Search' | translate }}</label>
+        <input type="search" class="form-control" formControlName="term" [placeholder]="'Name, slug or email' | translate" />
+      </div>
+      <div class="col-md-2 col-6">
+        <label class="form-label small text-muted mb-1">{{ 'Status' | translate }}</label>
+        <select class="form-select" formControlName="active" (change)="onSearch()">
+          <option value="">{{ 'Any' | translate }}</option>
+          <option value="1">{{ 'Active' | translate }}</option>
+          <option value="0">{{ 'Inactive' | translate }}</option>
+        </select>
+      </div>
+      <div class="col-md-2 col-6">
+        <label class="form-label small text-muted mb-1">{{ 'Verified' | translate }}</label>
+        <select class="form-select" formControlName="verified" (change)="onSearch()">
+          <option value="">{{ 'Any' | translate }}</option>
+          <option value="1">{{ 'Yes' | translate }}</option> 
+          <option value="0">{{ 'No' | translate }}</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted mb-1">{{ 'Plan' | translate }}</label>
+        <select class="form-select" formControlName="subscription_type_id" (change)="onSearch()">
+          <option value="">{{ 'Any' | translate }}</option>
+          @for (plan of plans; track plan.id) {
+            <option [value]="plan.id">{{ plan.description }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> {{ 'Find' | translate }}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" (click)="reset()">{{ 'Reset' | translate }}</button>
+      </div>
+    </form>
+  </div>
+
+  @if (adminOrganisationService.requesting && !organisations) {
+    <div class="loader-box m-auto"><span class="rotate dashed colored"></span></div>
+  }
+
+  @if (failed) {
+    <div class="alert alert-danger m-3">{{ 'Could not load organisations.' | translate }}</div>
+  }
+
+  @if (organisations && !organisations.length && !failed) {
+    <div class="m-t-50 text-center pb-4"><h3>{{ 'No organisations found' | translate }}</h3></div>
+  }
+
+  @if (organisations?.length) {
+    <div class="table-responsive">
+      <table class="table table-hover table-striped mb-0">
+        <thead>
+          <tr>
+            <th>{{ 'Organisation' | translate }}</th>
+            <th>{{ 'Plan' | translate }}</th>
+            <th>{{ 'Usage' | translate }}</th>
+            <th>{{ 'Expires' | translate }}</th>
+            <th>{{ 'Owner' | translate }}</th>
+            <th class="text-end">{{ 'SMS' | translate }}</th>
+            <th>{{ 'Status' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (org of organisations; track org.id) {
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <ngx-avatars [src]="org.logo" [name]="org.name" size="40" [round]="true" initialsSize="3"></ngx-avatars>
+                  <div>
+                    <a [routerLink]="['/portal/admin/organisations', org.id]" class="fw-semibold">{{ org.name }}</a>
+                    <div class="small text-muted">{{ org.slug }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ org.active_subscription?.subscription_type?.description || '—' }}</td>
+              <td>
+                {{ $any(org).organisation_member_count | number }}
+                @if ($any(org.active_subscription?.subscription_type)?.capacity) {
+                  / {{ $any(org.active_subscription?.subscription_type).capacity | number }}
+                }
+              </td>
+              <td [class.text-danger]="org.active_subscription?.isExpired()">
+                @if (org.active_subscription?.end_dt) {
+                  {{ org.active_subscription?.end_dt | date: 'mediumDate' }}
+                } @else {
+                  —
+                }
+              </td>
+              <td>{{ $any(org).creator?.member?.full_name || '—' }}</td>
+              <td class="text-end">{{ smsBalance(org) | number }}</td>
+              <td class="text-nowrap">
+                @if ($any(org).active) {
+                  <span class="badge bg-success">{{ 'Active' | translate }}</span>
+                } @else {
+                  <span class="badge bg-secondary">{{ 'Inactive' | translate }}</span>
+                }
+                @if ($any(org).verified) {
+                  <span class="badge bg-primary">{{ 'Verified' | translate }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="card-footer">
+    <app-pagination [service]="adminOrganisationService" (paginate)="onPaginate($event)"></app-pagination>
+  </div>
+</div>

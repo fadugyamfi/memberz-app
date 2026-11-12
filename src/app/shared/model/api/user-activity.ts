@@ -1,5 +1,6 @@
 import { AppModel } from './app.model';
 import { MemberAccount } from './member-account';
+import { Organisation } from './organisation';
 import moment from 'moment';
 
 export class UserActivity extends AppModel {
@@ -8,6 +9,7 @@ export class UserActivity extends AppModel {
   public log_name!: string;
   public description!: string;
   public _causer!: MemberAccount;
+  public organisation?: Organisation;
 
   constructor(data: object) {
     super(data);

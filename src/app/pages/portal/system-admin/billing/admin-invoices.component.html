@@ -1,0 +1,75 @@
+<div class="card">
+  <div class="card-header">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <ul ngbNav [activeId]="activeTabId" (navChange)="onTab($event.nextId)" class="nav-pills">
+        <li [ngbNavItem]="1"><a ngbNavLink>{{ 'All' | translate }}</a></li>
+        <li [ngbNavItem]="2"><a ngbNavLink>{{ 'Unpaid' | translate }}</a></li>
+        <li [ngbNavItem]="3"><a ngbNavLink>{{ 'Paid' | translate }}</a></li>
+      </ul>
+
+      <form class="d-flex gap-2" [formGroup]="searchForm" (submit)="onSearch($event)">
+        <input type="search" class="form-control" formControlName="term" [placeholder]="'Invoice number or organisation' | translate" style="min-width: 18rem" />
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> {{ 'Find' | translate }}</button>
+      </form>
+    </div>
+  </div>
+
+  @if (adminInvoiceService.requesting && !invoices) {
+    <div class="loader-box m-auto"><span class="rotate dashed colored"></span></div>
+  }
+
+  @if (failed) {
+    <div class="alert alert-danger m-3">{{ 'Could not load invoices.' | translate }}</div>
+  }
+
+  @if (invoices && !invoices.length && !failed) {
+    <div class="m-t-50 text-center pb-4"><h3>{{ 'No invoices found' | translate }}</h3></div>
+  }
+
+  @if (invoices?.length) {
+    <div class="table-responsive">
+      <table class="table table-hover table-striped mb-0">
+        <thead>
+          <tr>
+            <th>{{ 'Invoice #' | translate }}</th>
+            <th>{{ 'Organisation' | translate }}</th>
+            <th>{{ 'Type' | translate }}</th>
+            <th>{{ 'Created' | translate }}</th>
+            <th class="text-end">{{ 'Due' | translate }}</th>
+            <th class="text-end">{{ 'Paid' | translate }}</th>
+            <th>{{ 'Status' | translate }}</th>
+            <th>{{ 'Purchased by' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of invoices; track invoice.id) {
+            <tr>
+              <td><a [routerLink]="['/portal/admin/billing', invoice.id]" class="fw-semibold">{{ invoice.invoice_no }}</a></td>
+              <td>
+                @if ($any(invoice).organisation) {
+                  <a [routerLink]="['/portal/admin/organisations', invoice.organisation_id]">{{ $any(invoice).organisation.name }}</a>
+                }
+              </td>
+              <td>{{ invoice.transaction_type?.name }}</td>
+              <td>{{ $any(invoice).created | date: 'mediumDate' }}</td>
+              <td class="text-end text-nowrap">{{ $any(invoice).currency?.currency_code }} {{ invoice.total_due | number: '1.2-2' }}</td>
+              <td class="text-end text-nowrap">{{ $any(invoice).currency?.currency_code }} {{ $any(invoice).total_paid || 0 | number: '1.2-2' }}</td>
+              <td>
+                @if (invoice.paid) {
+                  <span class="badge bg-success">{{ 'Paid' | translate }}</span>
+                } @else {
+                  <span class="badge bg-warning text-dark">{{ 'Unpaid' | translate }}</span>
+                }
+              </td>
+              <td>{{ $any(invoice).member_account?.member?.full_name }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="card-footer">
+    <app-pagination [service]="adminInvoiceService" (paginate)="onPaginate($event)"></app-pagination>
+  </div>
+</div>

@@ -1,0 +1,349 @@
+@if (loadFailed) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span>{{ 'Could not load this organisation.' | translate }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+  </div>
+} @else if (!organisation) {
+  <div class="text-center py-5"><i class="fa fa-spinner fa-spin fa-2x text-muted"></i></div>
+} @else {
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between gap-3">
+        <div class="d-flex align-items-start gap-3">
+          <ngx-avatars [src]="org.logo" [name]="org.name" size="96" [round]="true" initialsSize="3"></ngx-avatars>
+
+          <div>
+            <h4 class="mb-1">{{ org.name }}</h4>
+            <div class="small text-muted">{{ org.slug }} · {{ org.organisation_type?.name }}</div>
+            <div class="small text-muted">{{ org.email }} · {{ org.phone }}</div>
+            <div class="mt-2">
+              @if (org.active) {
+                <span class="badge bg-success">{{ 'Active' | translate }}</span>
+              } @else {
+                <span class="badge bg-secondary">{{ 'Inactive' | translate }}</span>
+              }
+              @if (org.verified) {
+                <span class="badge bg-primary">{{ 'Verified' | translate }}</span>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-start gap-2">
+          <button type="button" class="btn btn-primary btn-sm" (click)="showEditor()"><i class="fa fa-pencil"></i> {{ 'Edit' | translate }}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleActive()">
+            {{ (org.active ? 'Deactivate' : 'Activate') | translate }}
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="deleteOrganisation()"><i class="fa fa-trash-o"></i> {{ 'Delete' | translate }}</button>
+        </div>
+      </div>
+
+      <div class="row g-3 border-top mt-3 pt-3">
+        <div class="col-lg-4 col-md-6">
+          <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Address' | translate }}</p>
+          <div>{{ address || '—' }}</div>
+        </div>
+        <div class="col-lg-2 col-md-6">
+          <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Website' | translate }}</p>
+          <div class="text-truncate">
+            @if (org.website) {
+              <a [href]="org.website" target="_blank">{{ org.website }}</a>
+            } @else {
+              '—'
+            }
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-6">
+          <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Created' | translate }}</p>
+          <div>{{ org.created | date: 'mediumDate' }}</div>
+        </div>
+        <div class="col-lg-2 col-md-6">
+          <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Owner' | translate }}</p>
+          <div>{{ org.creator?.member?.full_name || '—' }}</div>
+          <div class="small text-muted text-truncate">{{ org.creator?.username }}</div>
+        </div>
+        <div class="col-lg-2 col-md-6">
+          <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Members' | translate }}</p>
+          <div>
+            {{ org.organisation_member_count | number }}
+            @if (org.active_subscription?.subscription_type?.capacity) {
+              <span class="text-muted">/ {{ org.active_subscription.subscription_type.capacity | number }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <ul ngbNav #nav="ngbNav" [(activeId)]="activeTabId" class="nav-pills">
+        <li [ngbNavItem]="1">
+          <a ngbNavLink>{{ 'Admins' | translate }}</a>
+          <ng-template ngbNavContent>
+            <div class="table-responsive mt-3">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>{{ 'Member' | translate }}</th>
+                    <th>{{ 'Username' | translate }}</th>
+                    <th>{{ 'Role' | translate }}</th>
+                    <th>{{ 'Seat' | translate }}</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (seat of org.organisation_accounts; track seat.id) {
+                    <tr>
+                      <td>{{ seat.member_account?.member?.full_name }}</td>
+                      <td>{{ seat.member_account?.username }}</td>
+                      <td>{{ seat.organisation_role?.name }}</td>
+                      <td>
+                        @if (seat.active) {
+                          <span class="badge bg-success">{{ 'Active' | translate }}</span>
+                        } @else {
+                          <span class="badge bg-secondary">{{ 'Inactive' | translate }}</span>
+                        }
+                      </td>
+                      <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary me-2" [routerLink]="['/portal/admin/members', seat.member_account_id]">
+                          <i class="fa fa-eye"></i>
+                          {{ 'View' | translate }}
+                        </a>
+                        <button type="button" class="btn btn-sm btn-secondary" [disabled]="!seat.active"
+                                [title]="seat.active ? '' : ('Seat is inactive' | translate)"
+                                (click)="impersonate(seat)">
+                                <i class="fa fa-user-secret"></i>
+                                {{ 'Impersonate' | translate }}
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="5" class="text-muted">{{ 'None' | translate }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </ng-template>
+        </li>
+
+        <li [ngbNavItem]="2">
+          <a ngbNavLink>{{ 'Subscription & SMS' | translate }}</a>
+          <ng-template ngbNavContent>
+            <div class="row g-4 mt-1">
+              <div class="col-xl-6">
+                <div class="border rounded p-4 h-100 d-flex flex-column">
+                  <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Subscription' | translate }}</p>
+                  @if (org.active_subscription) {
+                    <h3 class="fw-bold mb-4">{{ org.active_subscription.subscription_type?.description || '—' }}</h3>
+                    <div class="row g-4 fs-6">
+                      <div class="col-sm-4">
+                        <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Starts' | translate }}</p>
+                        {{ org.active_subscription.start_dt | date: 'mediumDate' }}
+                      </div>
+                      <div class="col-sm-4">
+                        <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Ends' | translate }}</p>
+                        <span [class.text-danger]="org.active_subscription.isExpired()">{{ org.active_subscription.end_dt | date: 'mediumDate' }}</span>
+                      </div>
+                      <div class="col-sm-4">
+                        <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Invoice' | translate }}</p>
+                        {{ org.active_subscription.organisation_invoice?.invoice_no || '—' }}
+                        @if (org.active_subscription.organisation_invoice?.paid) {
+                          <span class="badge bg-success align-middle">{{ 'Paid' | translate }}</span>
+                        } @else {
+                          <span class="badge bg-warning text-dark align-middle">{{ 'Unpaid' | translate }}</span>
+                        }
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="fs-5 text-muted">{{ 'None' | translate }}</p>
+                  }
+                  <div class="mt-auto pt-4">
+                    <button type="button" class="btn btn-primary" (click)="showPlanModal()">{{ 'Change plan / extend' | translate }}</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-xl-6">
+                <div class="border rounded p-4 h-100 d-flex flex-column">
+                  <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'SMS account' | translate }}</p>
+                  @if (smsAccount) {
+                    <h3 class="fw-bold mb-4">{{ smsBalance() | number }} <span class="fs-6 fw-normal text-muted">{{ 'credits in total' | translate }}</span></h3>
+                    <div class="row g-4 fs-6">
+                      <div class="col-sm-4">
+                        <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Sender ID' | translate }}</p>
+                        {{ smsAccount.sender_id || '—' }}
+                      </div>
+                      <div class="col-sm-4">
+                        <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Balance' | translate }}</p>
+                        {{ smsAccount.account_balance | number }}
+                      </div>
+                      <div class="col-sm-4">
+                        <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Bonus' | translate }}</p>
+                        {{ smsAccount.bonus_balance | number }}
+                      </div>
+                    </div>
+                    <div class="mt-auto pt-4">
+                      <button type="button" class="btn btn-primary" (click)="showCreditsModal()">{{ 'Grant SMS credits' | translate }}</button>
+                    </div>
+                  } @else {
+                    <p class="fs-5 text-muted">{{ 'This organisation has no SMS account.' | translate }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </li>
+
+        <li [ngbNavItem]="3">
+          <a ngbNavLink>{{ 'Invoices' | translate }}</a>
+          <ng-template ngbNavContent>
+            <div class="table-responsive mt-3">
+              <table class="table table-hover mb-0">
+                <thead>
+                  <tr>
+                    <th>{{ 'Invoice' | translate }}</th>
+                    <th>{{ 'Type' | translate }}</th>
+                    <th class="text-end">{{ 'Total due' | translate }}</th>
+                    <th class="text-end">{{ 'Paid so far' | translate }}</th>
+                    <th>{{ 'Status' | translate }}</th>
+                    <th>{{ 'Modified' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (invoice of invoices; track invoice.id) {
+                    <tr>
+                      <td><a [routerLink]="['/portal/admin/billing', invoice.id]" class="fw-semibold">{{ invoice.invoice_no }}</a></td>
+                      <td>{{ $any(invoice).transaction_type?.name }}</td>
+                      <td class="text-end">{{ $any(invoice).currency?.currency_code }} {{ invoice.total_due | number: '1.2-2' }}</td>
+                      <td class="text-end">{{ $any(invoice).total_paid || 0 | number: '1.2-2' }}</td>
+                      <td>
+                        @if (invoice.paid) {
+                          <span class="badge bg-success">{{ 'Paid' | translate }}</span>
+                        } @else {
+                          <span class="badge bg-warning text-dark">{{ 'Unpaid' | translate }}</span>
+                        }
+                      </td>
+                      <td>{{ $any(invoice).modified | date: 'mediumDate' }}</td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="text-muted">{{ 'None' | translate }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </ng-template>
+        </li>
+      </ul>
+      <div [ngbNavOutlet]="nav"></div>
+    </div>
+  </div>
+}
+
+<ng-template #editorModal let-modal>
+  <form (submit)="saveEdit($event)" class="form theme-form" [formGroup]="editForm">
+    <div class="modal-header">
+      <h4 class="modal-title">{{ 'Edit organisation' | translate }}</h4>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      @if (modalError) { <div class="alert alert-danger">{{ modalError }}</div> }
+      <div class="row">
+        @for (f of [
+          { key: 'name', label: 'Name' }, { key: 'slug', label: 'Slug' }, { key: 'email', label: 'Email' }, { key: 'phone', label: 'Phone' },
+          { key: 'website', label: 'Website' }, { key: 'address', label: 'Address' }, { key: 'city', label: 'City' },
+          { key: 'state', label: 'State' }, { key: 'post_code', label: 'Post code' }
+        ]; track f.key) {
+          <div class="col-md-6 mb-3">
+            <label class="form-label">{{ f.label | translate }}</label>
+            <input type="text" class="form-control" [class.is-invalid]="fieldError(f.key)" [formControlName]="f.key" />
+            @if (fieldError(f.key)) { <div class="invalid-feedback">{{ fieldError(f.key) }}</div> }
+          </div>
+        }
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ 'Type' | translate }}</label>
+          <select class="form-select" [class.is-invalid]="fieldError('organisation_type_id')" formControlName="organisation_type_id">
+            @for (t of organisationTypes; track t.id) { <option [ngValue]="t.id">{{ t.name }}</option> }
+          </select>
+          @if (fieldError('organisation_type_id')) { <div class="invalid-feedback">{{ fieldError('organisation_type_id') }}</div> }
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">{{ 'Country' | translate }}</label>
+          <select class="form-select" [class.is-invalid]="fieldError('country_id')" formControlName="country_id">
+            @for (c of countries; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+          </select>
+          @if (fieldError('country_id')) { <div class="invalid-feedback">{{ fieldError('country_id') }}</div> }
+        </div>
+        <div class="col-md-6">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="adm-discoverable" formControlName="discoverable" />
+            <label class="form-check-label" for="adm-discoverable">{{ 'Discoverable' | translate }}</label>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-check">
+            <input type="checkbox" class="form-check-input" id="adm-verified" formControlName="verified" />
+            <label class="form-check-label" for="adm-verified">{{ 'Verified' | translate }}</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">{{ 'Cancel' | translate }}</button>
+      <button type="submit" class="btn btn-primary" [disabled]="adminOrganisationService.saving">{{ 'Save' | translate }}</button>
+    </div>
+  </form>
+</ng-template>
+
+<ng-template #planModal let-modal>
+  <form (submit)="savePlan($event)" class="form theme-form" [formGroup]="planForm">
+    <div class="modal-header">
+      <h4 class="modal-title">{{ 'Change plan / extend' | translate }}</h4>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      @if (modalError) { <div class="alert alert-danger">{{ modalError }}</div> }
+      <div class="mb-3">
+        <label class="form-label">{{ 'Plan' | translate }}</label>
+        <select class="form-select" formControlName="subscription_type_id">
+          <option value="">{{ 'Keep current plan' | translate }}</option>
+          @for (plan of plans; track plan.id) { <option [value]="plan.id">{{ plan.description }}</option> }
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">{{ 'End date' | translate }}</label>
+        <input type="date" class="form-control" formControlName="end_dt" />
+      </div>
+      <p class="small text-muted mb-0">
+        {{ 'Changing the plan creates a zero-value, already-paid invoice and a new current subscription. Setting only an end date extends or shortens the current subscription.' | translate }}
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">{{ 'Cancel' | translate }}</button>
+      <button type="submit" class="btn btn-primary" [disabled]="adminOrganisationService.requesting">{{ 'Save' | translate }}</button>
+    </div>
+  </form>
+</ng-template>
+
+<ng-template #creditsModal let-modal>
+  <form (submit)="saveCredits($event)" class="form theme-form" [formGroup]="creditsForm">
+    <div class="modal-header">
+      <h4 class="modal-title">{{ 'Grant SMS credits' | translate }}</h4>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
+    </div>
+    <div class="modal-body">
+      @if (modalError) { <div class="alert alert-danger">{{ modalError }}</div> }
+      <div class="mb-3">
+        <label class="form-label">{{ 'Credits' | translate }}</label>
+        <input type="number" min="1" class="form-control" formControlName="credits" required />
+      </div>
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="adm-bonus" formControlName="is_bonus" />
+        <label class="form-check-label" for="adm-bonus">{{ 'Add as bonus credits' | translate }}</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-secondary" (click)="modal.dismiss()">{{ 'Cancel' | translate }}</button>
+      <button type="submit" class="btn btn-primary" [disabled]="adminOrganisationService.requesting">{{ 'Add credits' | translate }}</button>
+    </div>
+  </form>
+</ng-template>

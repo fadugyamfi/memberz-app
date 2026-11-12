@@ -16,6 +16,7 @@ import { RouterOutlet } from "@angular/router";
 import { FooterComponent } from "../../footer/footer.component";
 import { CustomizerComponent } from "../../customizer/customizer.component";
 import { TawkChatComponent } from "../../../../components/tawk-chat/tawk-chat.component";
+import { ImpersonationBannerComponent } from "../../impersonation-banner/impersonation-banner.component";
 
 @Component({
     selector: "app-portal-layout",
@@ -39,6 +40,7 @@ import { TawkChatComponent } from "../../../../components/tawk-chat/tawk-chat.co
         FooterComponent,
         CustomizerComponent,
         TawkChatComponent,
+        ImpersonationBannerComponent,
     ]
 })
 export class PortalLayoutComponent implements OnInit, AfterViewInit {

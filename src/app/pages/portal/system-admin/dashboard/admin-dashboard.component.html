@@ -1,0 +1,148 @@
+@if (loading) {
+  <div class="text-center py-5"><i class="fa fa-spinner fa-spin fa-2x text-muted"></i></div>
+} @else if (failed) {
+  <div class="alert alert-danger d-flex justify-content-between align-items-center">
+    <span>{{ 'Could not load platform statistics.' | translate }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger" (click)="load()">{{ 'Retry' | translate }}</button>
+  </div>
+} @else if (stats) {
+  <div class="row dashboard-grid">
+    <div class="col-xl-3 col-sm-6">
+      <div class="card">
+        <div class="card-body d-flex align-items-start gap-3">
+          <span class="icon-chip chip-primary"><app-feather-icons [icon]="'home'"></app-feather-icons></span>
+          <div style="min-width: 0">
+            <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Organisations' | translate }}</p>
+            <h3 class="fw-bold mb-0 text-nowrap"><span [CountTo]="stats.organisations.active" [from]="0" [duration]="1"></span></h3>
+          </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center gap-2 small text-muted py-3">
+          <span>+{{ stats.organisations.inactive | number }} {{ 'inactive' | translate }}</span>
+          <a [routerLink]="['/portal/admin/organisations']" class="fw-semibold">{{ 'Organisations' | translate }}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="card">
+        <div class="card-body d-flex align-items-start gap-3">
+          <span class="icon-chip chip-secondary"><app-feather-icons [icon]="'user'"></app-feather-icons></span>
+          <div style="min-width: 0">
+            <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Member accounts' | translate }}</p>
+            <h3 class="fw-bold mb-0 text-nowrap"><span [CountTo]="stats.member_accounts" [from]="0" [duration]="1"></span></h3>
+          </div>
+        </div>
+        <div class="card-footer d-flex justify-content-between align-items-center gap-2 small text-muted py-3">
+          <span>+{{ stats.new_last_30_days.member_accounts | number }} {{ 'last 30 days' | translate }}</span>
+          <a [routerLink]="['/portal/admin/members']" class="fw-semibold">{{ 'Members' | translate }}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="card">
+        <div class="card-body d-flex align-items-start gap-3">
+          <span class="icon-chip chip-success"><app-feather-icons [icon]="'users'"></app-feather-icons></span>
+          <div style="min-width: 0">
+            <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Members (profiles)' | translate }}</p>
+            <h3 class="fw-bold mb-0 text-nowrap"><span [CountTo]="stats.members" [from]="0" [duration]="1"></span></h3>
+          </div>
+        </div>
+        <div class="card-footer small text-muted py-3">{{ 'Active member profiles' | translate }}</div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="card">
+        <div class="card-body d-flex align-items-start gap-3">
+          <span class="icon-chip chip-warning"><app-feather-icons [icon]="'file-text'"></app-feather-icons></span>
+          <div style="min-width: 0">
+            <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Unpaid invoices' | translate }}</p>
+            <h3 class="fw-bold mb-0 text-nowrap"><span [CountTo]="stats.invoices.unpaid_count" [from]="0" [duration]="1"></span></h3>
+          </div>
+        </div>
+        <div class="card-footer d-flex justify-content-end small py-3">
+          <a [routerLink]="['/portal/admin/billing']" class="fw-semibold">{{ 'Billing' | translate }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header pb-0"><h5>{{ 'Subscriptions by plan' | translate }}</h5></div>
+        <div class="card-body">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'Plan' | translate }}</th>
+                <th class="text-end">{{ 'Active organisations' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (plan of stats.subscriptions_by_plan; track plan.subscription_type_id) {
+                <tr>
+                  <td>
+                    <!-- Green font awesome circle if active, grey color if inactive -->
+                    <i class="fa fa-circle" style="font-size: 12px;" [class]="{'text-success': plan.active == 1, 'text-muted': plan.active == 0}"></i>
+
+                    <a [routerLink]="['/portal/admin/organisations']"
+                       [queryParams]="{ subscription_type_id: plan.subscription_type_id }">
+                       {{ plan.description }} ({{ plan.name }})
+                    </a>
+                  </td>
+                  <td class="text-end">{{ plan.count | number }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2" class="text-muted">{{ 'None' | translate }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header pb-0"><h5>{{ 'Unpaid by currency' | translate }}</h5></div>
+        <div class="card-body">
+          <table class="table mb-0">
+            <thead>
+              <tr>
+                <th>{{ 'Currency' | translate }}</th>
+                <th class="text-end">{{ 'Total due' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of stats.invoices.unpaid_by_currency; track row.currency_id) {
+                <tr>
+                  <td>{{ row.code }}</td>
+                  <td class="text-end">{{ row.total_due | number: '1.2-2' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="2" class="text-muted">{{ 'None' | translate }}</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header pb-0"><h5>{{ 'SMS sent' | translate }}</h5></div>
+        <div class="card-body d-flex justify-content-between">
+          <span><span class="text-muted">{{ 'Instant' | translate }}:</span> <strong>{{ stats.sms.instant | number }}</strong></span>
+          <span><span class="text-muted">{{ 'Broadcast pages' | translate }}:</span> <strong>{{ stats.sms.broadcast_pages | number }}</strong></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header pb-0"><h5>{{ 'New in last 30 days' | translate }}</h5></div>
+        <div class="card-body d-flex justify-content-between">
+          <span><span class="text-muted">{{ 'Organisations' | translate }}:</span> <strong>{{ stats.new_last_30_days.organisations | number }}</strong></span>
+          <span><span class="text-muted">{{ 'Accounts' | translate }}:</span> <strong>{{ stats.new_last_30_days.member_accounts | number }}</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+}

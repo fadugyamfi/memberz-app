@@ -220,6 +220,66 @@ export class AuthService extends APIService<MemberAccount> {
     this.organisationService.clearActiveOrganisation();
     this.storage.remove('user');
     this.storage.remove('auth');
+    this.storage.remove('impersonating');
+  }
+
+  /**
+   * Starts a support session as another account. Confirms first, then swaps the stored token for the
+   * 60-minute impersonation token (there is no auth interceptor: APIService reads `auth` on every request).
+   */
+  public impersonate(account: { id: number }, name: string) {
+    Swal.fire({
+      title: this.translate.instant('Start support session?'),
+      // Built by concatenation: instant() only interpolates params for keys that exist in the i18n catalogue.
+      text: `${this.translate.instant('Start a 60-minute support session as')} ${name}? ${this.translate.instant('Your actions will be logged against your admin account.')}`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('Start session')
+    }).then(action => {
+      if (!action.value) {
+        return;
+      }
+
+      this.post(`/admin/impersonations/${account.id}`, {}).subscribe({
+        next: (res: any) => {
+          this.resetOrganisationState();
+          this.storage.set('impersonating', res.impersonating, 60, 'minutes');
+          this.storage.set('auth', res, 60, 'minutes');
+          this.me().subscribe(() => this.router.navigate(['/portal/home']));
+        },
+        error: (err) => Swal.fire(this.translate.instant('Cannot impersonate'), err?.error?.message ?? '', 'error')
+      });
+    });
+  }
+
+  /**
+   * Ends the support session. The API swaps the impersonation token (which it blacklists) for a fresh
+   * token for the admin, so no admin token has to be kept aside in storage.
+   */
+  public stopImpersonating() {
+    const returnTo = this.storage.get('impersonating')?.id;
+
+    this.delete('/impersonations').subscribe({
+      next: (res: any) => {
+        this.storage.remove('impersonating');
+        this.resetOrganisationState();
+        this.storage.set('auth', res, 1, 'day');
+        this.me().subscribe(() => this.router.navigate(['/portal/admin/members', returnTo ?? '']));
+      },
+      // e.g. the admin lost the flag mid-session: there is nobody to return to, so sign out cleanly
+      error: () => this.clearAndRedirect()
+    });
+  }
+
+  public isImpersonating(): boolean {
+    return this.storage.has('impersonating');
+  }
+
+  private resetOrganisationState() {
+    // Same sequence as organisation-sidebar.component.ts switchOrganisation()
+    this.events.trigger('switching_organisation');
+    this.organisationService.clearActiveOrganisation();
+    this.storage.clearAllExcept(['auth', 'user', 'impersonating']);
   }
 
   loadUserData() {

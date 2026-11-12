@@ -13,6 +13,7 @@
         <app-right-sidebar></app-right-sidebar>
       </div>
       <div class="page-body">
+        <app-impersonation-banner></app-impersonation-banner>
         <app-breadcrumb></app-breadcrumb>
         <main [@animateRoute]="getRouterOutletState(o)">
           <router-outlet #o="outlet"></router-outlet>
