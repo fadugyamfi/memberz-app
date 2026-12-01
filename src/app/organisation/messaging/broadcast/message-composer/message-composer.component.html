@@ -100,10 +100,15 @@
       </div>
 
       <div class="col-xl-3">
-        <input type="time" class="form-control" formControlName="send_at_time" />
+        <input type="time" class="form-control" formControlName="send_at_time" [min]="getMinTimeToSchedule()" />
         @if (broadcastForm.controls.send_at_time?.errors?.required) {
           <div class="messages text-danger">
             <p class="m-b-0 m-t-5">{{'Schedule Time Required' | translate}}</p>
+          </div>
+        }
+        @if (broadcastForm.errors?.sendAtInPast) {
+          <div class="messages text-danger">
+            <p class="m-b-0 m-t-5">{{'Schedule time cannot be in the past' | translate}}</p>
           </div>
         }
       </div>

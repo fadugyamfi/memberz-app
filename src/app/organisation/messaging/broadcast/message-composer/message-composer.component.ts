@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, output, viewChild } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UntypedFormControl, UntypedFormGroup, Validators, FormsModule, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService, TranslateModule } from '@ngx-translate/core';
 import Swal from 'sweetalert2';
@@ -40,7 +40,7 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   public charsEntered = 0;
   public selectedList?: SmsBroadcastList;
   public modalRef!: NgbModalRef;
-  public saveBtnText = "Send Broadcast";
+  public saveBtnText = "Schedule Broadcast";
 
   private isEditMode = false;
   private formChangesSubscription?: Subscription;
@@ -83,7 +83,7 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
       send_at_date: new UntypedFormControl('', [Validators.required]),
       send_at_time: new UntypedFormControl('', [Validators.required]),
       send_at: new UntypedFormControl(),
-    });
+    }, { validators: [this.sendAtNotInPast] });
 
     this.broadcastForm.patchValue(values, { emitEvent: false });
 
@@ -167,6 +167,9 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   onSubmit(e: Event) {
     e.preventDefault();
 
+    // Re-check: the chosen time may have slipped into the past while the form was open
+    this.broadcastForm.updateValueAndValidity();
+
     if( !this.broadcastForm.valid ) {
       return;
     }
@@ -231,4 +234,29 @@ export class MessageComposerComponent implements OnInit, OnDestroy {
   getMinDateToSchedule() {
     return moment().format('YYYY-MM-DD');
   }
+
+  /**
+   * The time input can only be bounded when today is selected; for future
+   * dates any time is fine.
+   */
+  getMinTimeToSchedule() {
+    const date = this.broadcastForm?.value.send_at_date;
+    return date === this.getMinDateToSchedule() ? moment().format('HH:mm') : null;
+  }
+
+  /**
+   * Group validator: the combined date + time must not be earlier than the
+   * current minute. Native `min` attributes don't stop typed values.
+   */
+  sendAtNotInPast = (group: AbstractControl): ValidationErrors | null => {
+    const { send_at_date, send_at_time } = group.value || {};
+
+    if (!send_at_date || !send_at_time) {
+      return null; // handled by the required validators
+    }
+
+    const sendAt = moment(`${send_at_date} ${send_at_time}`, 'YYYY-MM-DD HH:mm');
+
+    return sendAt.isValid() && sendAt.isBefore(moment().startOf('minute')) ? { sendAtInPast: true } : null;
+  };
 }
