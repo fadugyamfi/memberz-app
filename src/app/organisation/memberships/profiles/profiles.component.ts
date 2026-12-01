@@ -30,6 +30,7 @@ import { SearchMembersModalComponent } from './search-members-modal.component';
 import { AssignGroupsModalComponent } from './assign-groups-modal.component';
 import { OrganisationAnniversary } from '../../../shared/model/api/organisation-anniversary';
 import { OrganisationMemberAnniversary } from '../../../shared/model/api/organisation-member-anniversary';
+import { AdminHasPermissionDirective } from '../../../shared/directives/admin-has-permission.directive';
 import { ViewProfileDirective } from '../../../shared/directives/view-profile.directive';
 import { OrganisationSettingType } from '../../../shared/model/api/organisation-setting-type';
 import { OrganisationSettingService } from '../../../shared/services/api/organisation-setting.services';
@@ -54,7 +55,7 @@ export interface TableColumnGroup {
       NgbDropdownModule, NgClass, PrintContentDirective, MembershipCardComponent, 
       ProfileImageComponent, NgbTooltipModule, PaginationComponent, FormsModule, 
       ReactiveFormsModule, CurrencyPipe, DatePipe, TranslateModule, TitleCasePipe,
-      ViewProfileDirective
+      ViewProfileDirective, AdminHasPermissionDirective
     ]
 })
 export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -135,14 +136,27 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
+    // Arriving via ?add=1 (e.g. dashboard "Add Member"): open the add flyout and
+    // drop the param so a refresh doesn't reopen it.
+    const adding = this.route.snapshot.queryParamMap.has('add');
+
+    if (adding) {
+      setTimeout(() => {
+        this.addProfile();
+        this.router.navigate([], { relativeTo: this.route, queryParams: { add: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      });
+    }
+
     if (this.storage.isValid(this.cacheDataKey)) {
       setTimeout(() => this.loadDataFromCache())
-    } else {
+    } else if (!adding) {
       this.showSearchModal();
     }
   }
 
   ngOnDestroy() {
+    // Hide the bulk actions bar when leaving the page
+    this.organisationMemberService.clearSelections();
     this.removeEvents();
     this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
@@ -444,9 +458,16 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.loadMemberships(this.searchForm.value);
     });
 
-    this.events.on('OrganisationMember:deleted', () => { 
-      Swal.close(); 
+    this.events.on('OrganisationMember:deleted', () => {
+      Swal.close();
       this.storeCacheData();
+    });
+
+    // Refresh an existing result list so a newly added profile shows up
+    this.events.on('OrganisationMember:created', () => {
+      if (this.dataAvailable()) {
+        this.loadMemberships(this.searchForm.value);
+      }
     });
 
     this.events.on('OrganisationGroupType:all:fetched', () => {
@@ -479,6 +500,14 @@ export class ProfilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.events.off('switching_organisation');
     this.events.off('OrganisationMember:updated');
     this.events.off('OrganisationMember:deleted');
+    this.events.off('OrganisationMember:created');
+  }
+
+  /**
+   * Opens the layout flyout with the profile editor to create a new profile
+   */
+  addProfile() {
+    this.events.trigger('open:membership:flyout:add');
   }
 
   get showCards(): boolean {

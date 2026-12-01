@@ -45,6 +45,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
   preferredCountries: CountryISO[] = [CountryISO.Ghana, CountryISO.Nigeria, CountryISO.Togo];
 
   public readonly saved = output<OrganisationMember>();
+  public readonly cancelled = output<void>();
 
   constructor(
     public categoryService: OrganisationMemberCategoryService,
@@ -71,6 +72,11 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     } else {
       this.editorTitle = this.$t.instant('Add New Member Profile');
       this.editorIcon = 'fa-user-plus';
+
+      // Surface the required fields immediately so users can see why
+      // "Save Changes" is disabled.
+      this.profileForm.markAllAsTouched();
+      this.membershipForm.markAllAsTouched();
     }
   }
 
@@ -240,6 +246,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
       Swal.close();
       this.membershipService.setEditing(false);
       this.membershipService.setSelectedModel(membership);
+      this.saved.emit(membership);
     });
 
     this.events.on('OrganisationMember:updated', (membership: OrganisationMember) => {
@@ -310,6 +317,7 @@ export class ProfileEditorComponent implements OnInit, OnDestroy {
     }).then((confirmAction) => {
       if (confirmAction.value) {
         this.membershipService.setEditing(false);
+        this.cancelled.emit();
       }
     });
   }

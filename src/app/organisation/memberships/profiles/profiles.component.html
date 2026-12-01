@@ -5,21 +5,21 @@
         <div class="col-md-6 mb-2 d-flex d-sm-block justify-content-between">
 
           <div class="btn-group me-3">
-            <button class="btn btn-sm btn-outline-primary" [ngClass]="{ active: !sortedAlpha }" (click)="sortRecent()">
+            <button class="btn btn-sm btn-outline-primary px-3" [ngClass]="{ active: !sortedAlpha }" (click)="sortRecent()">
               <i class="fa fa-fw fa-sort-numeric-desc"></i>
             </button>
-            <button class="btn btn-sm btn-outline-primary" [ngClass]="{ active: sortedAlpha }" (click)="sortAlpha()">
+            <button class="btn btn-sm btn-outline-primary px-3" [ngClass]="{ active: sortedAlpha }" (click)="sortAlpha()">
               <i class="fa fa-fw fa-sort-alpha-asc"></i>
             </button>
           </div>
 
           <div class="btn-group">
-            <button class="btn btn-sm btn-outline-info" [ngClass]="{ active: !showCards }"
+            <button class="btn btn-sm btn-outline-info px-3" [ngClass]="{ active: !showCards }"
               (click)="showCardsView(false)">
               <i class="fa fa-list"></i>
               <span class="d-lg-inline d-sm-none ms-1">{{ 'List' | translate }}</span>
             </button>
-            <button class="btn btn-sm btn-outline-success" [ngClass]="{ active: showCards }"
+            <button class="btn btn-sm btn-outline-success px-3" [ngClass]="{ active: showCards }"
               (click)="showCardsView(true)">
               <i class="fa fa-th-large"></i>
               <span class="d-lg-inline d-sm-none ms-1">{{ 'Cards' | translate }}</span>
@@ -40,45 +40,50 @@
           }
         </div>
 
-        <div class="col-md-6 mb-2 d-flex d-md-block justify-content-between text-md-end">
-          <button class="btn btn-primary btn-sm m-r-10" (click)="showSearchModal()"
-            title="{{ 'Find Members' | translate }}">
-            <i class="fa fa-search"></i>
-            <span class="d-none d-xl-inline ms-1">{{ "Find Members" | translate }}</span>
+        <div class="col-md-6 mb-2 d-flex flex-wrap gap-2 justify-content-between justify-content-md-end align-items-start">
+          <button class="btn btn-success btn-sm px-3" adminHasPermission="memberships:profiles:add"
+            (click)="addProfile()" title="{{ 'Add Profile' | translate }}">
+            <i class="fa fa-user-plus"></i>
+            <span class="d-none d-xl-inline ms-1">{{ 'Add Profile' | translate }}</span>
           </button>
 
-          <div ngbDropdown class="d-inline-block m-r-10" placement="bottom">
-            @if( !showCards ) {
-              <button class="btn btn-outline-primary btn-sm" id="exportDropdown" ngbDropdownToggle aria-haspopup="true"
-                aria-expanded="false" title="{{ 'Export' | translate }}">
-                <i class="fa fa-file-excel-o"></i>
-                <span class="d-none d-xl-inline ms-1">{{ 'Export' | translate }}</span>
-              </button>
-            }
-
-            <div ngbDropdownMenu aria-labelledby="exportDropdown">
-              <button class="dropdown-item" (click)="exportToExcel()">
-                <i class="fa fa-file-text-o me-1"></i> <span>{{ 'Export Page' | translate }}</span>
-              </button>
-              <button class="dropdown-item" (click)="exportToExcel('all')">
-                <i class="fa fa-files-o me-1"></i> <span>{{ 'Export All Pages' | translate }}</span>
-              </button>
-            </div>
-          </div>
-
-          <button class="btn btn-sm btn-outline-dark" ngPrintContent printSectionId="content" [useExistingCss]="true"
-            printTitle="Memberships" printDelay="500" title="{{ 'Print' | translate }}" [disabled]="!dataAvailable()">
-            <i class="fa fa-print"></i>
-            <span class="d-none d-xl-inline ms-1">{{ 'Print' | translate }}</span>
+          <button class="btn btn-outline-primary btn-sm px-3" (click)="showSearchModal()"
+            title="{{ 'Search Profiles' | translate }}">
+            <i class="fa fa-search"></i>
+            <span class="d-none d-xl-inline ms-1">{{ 'Search' | translate }}</span>
           </button>
 
           @if( !showCards ) {
-            <button class="btn btn-sm btn-outline-secondary ms-2" (click)="openColumnSelector()"
+            <button class="btn btn-sm btn-outline-secondary px-3" (click)="openColumnSelector()"
               title="{{ 'Columns' | translate }}">
               <i class="fa fa-columns"></i>
               <span class="d-none d-xl-inline ms-1">{{ 'Columns' | translate }}</span>
             </button>
           }
+
+          <div ngbDropdown class="d-inline-block" placement="bottom-end">
+            <button class="btn btn-outline-dark btn-sm px-3" id="outputDropdown" ngbDropdownToggle aria-haspopup="true"
+              aria-expanded="false" title="{{ 'Export & Print' | translate }}">
+              <i class="fa fa-share-square-o"></i>
+              <span class="d-none d-xl-inline ms-1">{{ 'Export & Print' | translate }}</span>
+            </button>
+
+            <div ngbDropdownMenu aria-labelledby="outputDropdown">
+              @if( !showCards ) {
+                <button class="dropdown-item" (click)="exportToExcel()" [disabled]="!dataAvailable()">
+                  <i class="fa fa-fw fa-file-excel-o me-1"></i> <span>{{ 'Export Page' | translate }}</span>
+                </button>
+                <button class="dropdown-item" (click)="exportToExcel('all')" [disabled]="!dataAvailable()">
+                  <i class="fa fa-fw fa-files-o me-1"></i> <span>{{ 'Export All Pages' | translate }}</span>
+                </button>
+                <div class="dropdown-divider"></div>
+              }
+              <button class="dropdown-item" ngPrintContent printSectionId="content" [useExistingCss]="true"
+                printTitle="Memberships" printDelay="500" [disabled]="!dataAvailable()">
+                <i class="fa fa-fw fa-print me-1"></i> <span>{{ 'Print' | translate }}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

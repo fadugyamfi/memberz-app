@@ -10,6 +10,7 @@ import { Router, RouterOutlet } from '@angular/router';
 import { OrganisationMember } from '../../../model/api/organisation-member';
 import { OrganisationMemberService } from '../../../services/api/organisation-member.service';
 import { ProfileViewComponent } from '../../profile-view/profile-view.component';
+import { ProfileEditorComponent } from '../../profile-view/profile-editor/profile-editor.component';
 import { environment } from '../../../../../environments/environment';
 import { NgClass } from '@angular/common';
 import { HeaderComponent } from '../../header/header.component';
@@ -34,7 +35,7 @@ import { OrganisationMemberCategory } from '../../../model/api/organisation-memb
             // params: { timing: 3}
             }))])
     ],
-    imports: [NgClass, HeaderComponent, OrganisationSidebarComponent, RightSidebarComponent, BreadcrumbComponent, RouterOutlet, FooterComponent, ProfileViewComponent, TawkChatComponent, TranslateModule, BulkActionsBarComponent, ImpersonationBannerComponent]
+    imports: [NgClass, HeaderComponent, OrganisationSidebarComponent, RightSidebarComponent, BreadcrumbComponent, RouterOutlet, FooterComponent, ProfileViewComponent, TawkChatComponent, TranslateModule, BulkActionsBarComponent, ImpersonationBannerComponent, ProfileEditorComponent]
 })
 export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterViewInit {
 
@@ -42,6 +43,7 @@ export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterView
 
   public right_side_bar: boolean = false;
   public flyoutOpen: boolean = false;
+  public flyoutMode: 'view' | 'add' = 'view';
   public membership!: OrganisationMember;
   public _environment = environment;
   public categories: OrganisationMemberCategory[] = [];
@@ -106,18 +108,28 @@ export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterView
     });
 
     this.events.on("open:membership:flyout", (membership: OrganisationMember) => {
+      this.flyoutMode = 'view';
       this.flyoutOpen = true;
       this.membership = membership;
     });
 
     this.events.on("open:membership:flyout:by:id", (membershipId: number) => {
+      this.flyoutMode = 'view';
       this.flyoutOpen = true;
       this.profileView()?.loadProfileById(membershipId);
     });
 
     this.events.on("open:membership:flyout:by:member_id", (member_id: number) => {
+      this.flyoutMode = 'view';
       this.flyoutOpen = true;
       this.profileView()?.loadProfileByMemberId(member_id);
+    });
+
+    // Shows the shared profile editor in the flyout to create a new profile
+    this.events.on('open:membership:flyout:add', () => {
+      this.membershipService.setEditing(false);
+      this.flyoutMode = 'add';
+      this.flyoutOpen = true;
     });
 
     this.events.on('close:membership:flyout', () => this.flyoutOpen = false);
@@ -129,5 +141,16 @@ export class OrganisationLayoutComponent implements OnInit, OnDestroy, AfterView
 
   toggleFlyout() {
     this.flyoutOpen = !this.flyoutOpen;
+  }
+
+  /** A new profile was created in the flyout: show its details like "View" does */
+  onProfileAdded(membership: OrganisationMember) {
+    this.flyoutMode = 'view';
+    this.membership = membership;
+  }
+
+  /** The user confirmed cancelling the "add profile" form */
+  onAddCancelled() {
+    this.flyoutOpen = false;
   }
 }

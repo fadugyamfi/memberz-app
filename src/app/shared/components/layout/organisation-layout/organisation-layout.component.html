@@ -37,7 +37,13 @@
     </button>
   </header>
   <div class="content">
-    <app-profile-view #profileView [membership]="membership" [layout]="'flyout'"></app-profile-view>
+    @if (flyoutMode === 'add' && flyoutOpen) {
+      <app-profile-editor (saved)="onProfileAdded($event)" (cancelled)="onAddCancelled()"></app-profile-editor>
+    }
+    <!-- Kept in the DOM (just hidden) so by:id / by:member_id loaders keep working -->
+    <div [class.d-none]="flyoutMode === 'add'">
+      <app-profile-view #profileView [membership]="membership" [layout]="'flyout'"></app-profile-view>
+    </div>
   </div>
 </div>
 

@@ -30,7 +30,7 @@ interface TagOption {
   <form (submit)="onSubmit($event)" class="form form-horizontal theme-form" [formGroup]="form">
     <div class="modal-header">
       <h4 class="modal-title" id="modal-basic-title">
-        {{ 'Find Members' | translate }}
+        {{ 'Search Profiles' | translate }}
       </h4>
       <button type="button" class="btn-close" aria-label="Close" (click)="activeModal.dismiss('close')"></button>
     </div>

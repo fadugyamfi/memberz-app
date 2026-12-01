@@ -129,14 +129,8 @@ export class NavService {
           //   ]
           // },
           {
-            path: '/organisation/memberships/add',
-            title: 'Add Member',
-            type: 'link',
-            permission: 'memberships:profiles:add',
-          },
-          {
             path: '/organisation/memberships/profiles',
-            title: 'Find Members',
+            title: 'Profiles',
             type: 'link',
             icon: 'users'
           },

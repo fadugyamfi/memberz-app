@@ -1,5 +1,5 @@
-import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { NgModule, inject } from '@angular/core';
+import { Routes, RouterModule, Router } from '@angular/router';
 
 
 const routes: Routes = [
@@ -33,13 +33,11 @@ const routes: Routes = [
         outlet: 'flyout'
       },
       {
+        // Profiles are added from the flyout on the Profiles page. Keep this URL
+        // working (bookmarks, dashboard, links) by sending it there.
         path: 'add',
-        loadComponent: () => import('../../shared/components/profile-view/profile-editor/profile-editor.component').then(m => m.ProfileEditorComponent),
-        data: {
-          title: 'Add New Profile',
-          breadcrumb: 'Add Profile',
-          editMode: false
-        }
+        pathMatch: 'full',
+        redirectTo: () => inject(Router).createUrlTree(['/organisation/memberships/profiles'], { queryParams: { add: 1 } })
       },
       {
         path: 'edit/:id',
