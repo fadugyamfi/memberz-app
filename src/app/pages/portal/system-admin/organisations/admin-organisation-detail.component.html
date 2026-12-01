@@ -64,7 +64,7 @@
         <div class="col-lg-2 col-md-6">
           <p class="small text-muted text-uppercase fw-semibold mb-1">{{ 'Members' | translate }}</p>
           <div>
-            {{ org.organisation_member_count | number }}
+            {{ org.organisation_members_count | number }}
             @if (org.active_subscription?.subscription_type?.capacity) {
               <span class="text-muted">/ {{ org.active_subscription.subscription_type.capacity | number }}</span>
             }
