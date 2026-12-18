@@ -2,3 +2,12 @@ input.ng-invalid,
 select.ng-invalid {
   border: solid 1px rgb(250, 40, 40) !important;
 }
+
+// The form sits between .modal-content and .modal-body, so it has to take part in the flex
+// column; otherwise a scrollable modal scrolls the whole dialog and the Save button runs off screen.
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}

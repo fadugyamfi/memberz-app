@@ -11,6 +11,7 @@ export class ContributionReceiptSetting extends AppModel {
   public receipt_postfix!: string;
   public receipt_counter!: number;
   public sms_notify!: boolean;
+  public require_counted_by!: boolean;
 
   constructor(data: object) {
     super(data);
@@ -18,5 +19,9 @@ export class ContributionReceiptSetting extends AppModel {
 
   isReceiptModeAuto() {
     return this.receipt_mode === 'auto';
+  }
+
+  isCountedByRequired() {
+    return !!this.require_counted_by;
   }
 }

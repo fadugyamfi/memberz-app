@@ -1,12 +1,22 @@
 import { Injectable } from '@angular/core';
 import { APIService } from './api.service';
 import { EventsService } from '../events.service';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { StorageService } from '../storage.service';
 import { Contribution } from '../../model/api/contribution';
 import { map, tap } from 'rxjs/operators';
 import { OrganisationService } from './organisation.service';
 import { Observable, of } from 'rxjs';
+
+/** One receipt with several contributions, posted together to POST /contributions/batch */
+export interface ContributionBatchPayload {
+  organisation_id: number;
+  receipt_dt: string;
+  receipt_no?: string | null;
+  counted_by?: string | null;
+  send_sms: boolean;
+  contributions: object[];
+}
 
 export interface ContributionListFilterOptions {
   available_years: number[];
@@ -35,6 +45,40 @@ export class ContributionService extends APIService<Contribution> {
     this.url = '/contributions';
     this.model =  Contribution;
     this.model_name = 'Contribution';
+  }
+
+  /**
+   * Records several contributions under ONE receipt, all-or-nothing. Not named batchCreate()
+   * on purpose: APIService.batchCreate() goes through the generic /batch endpoint, which
+   * creates one receipt per row.
+   *
+   * Follows the usual mutation pattern: announces `Contribution:created` for each saved
+   * contribution (oldest first), or `Contribution:create:error` on failure.
+   */
+  createWithReceipt(payload: ContributionBatchPayload) {
+    this.creating = this.saving = true;
+
+    return this.post(`${this.url}/batch`, payload).pipe(
+      map((res: any) => (res?.data || []).map((data: object) => new this.model(data)) as Contribution[])
+    ).subscribe({
+      next: (contributions) => {
+        this.clearCache();
+
+        // list views unshift on each event, so announce in reverse to keep the entered order
+        [...contributions].reverse().forEach(contribution => {
+          this.setSelectedModel(contribution);
+          this.prependItems ? this.prependItem(contribution) : this.addItem(contribution);
+          this.events.trigger(`${this.model_name}:created`, contribution);
+        });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.events.trigger(`${this.model_name}:create:error`, error);
+        this.triggerError(error);
+      },
+      complete: () => {
+        this.creating = this.saving = false;
+      }
+    });
   }
 
   getAvailableYears() {

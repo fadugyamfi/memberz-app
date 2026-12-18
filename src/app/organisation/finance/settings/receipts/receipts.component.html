@@ -96,6 +96,19 @@
                   </p>
                 </div>
               </div>
+
+              <div class="form-group row">
+                <div class="col-3">
+                  {{ 'Require "Counted By"' | translate }}
+                </div>
+                <div class="col-9">
+                  <ui-switch formControlName="require_counted_by"></ui-switch>
+                  <p class="m-t-5">
+                    <i class="fa fa-info-circle"></i>
+                    {{ 'When on, recording income requires the name(s) of whoever counted the cash. Auditors often ask for this.' | translate }}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div class="card-footer text-end">

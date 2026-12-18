@@ -24,6 +24,7 @@ export class Contribution extends AppModel {
   public receipt_id!: number;
   public receipt_no!: string;
   public receipt_dt!: string;
+  public counted_by!: string | null;
   public contribution_type_id!: number;
   public member_name!: string;
   public description!: string;

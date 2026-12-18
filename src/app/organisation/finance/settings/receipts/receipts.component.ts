@@ -86,6 +86,7 @@ export class ReceiptsComponent implements OnInit, OnDestroy {
       receipt_postfix: new UntypedFormControl( this.settings?.receipt_postfix ),
       receipt_counter: new UntypedFormControl( this.settings?.receipt_counter ),
       sms_notify: new UntypedFormControl( this.settings?.sms_notify ),
+      require_counted_by: new UntypedFormControl( !!this.settings?.require_counted_by ),
     });
 
     const smsAccountCreated = this.smsAccountService.hasOrganisationAccount();

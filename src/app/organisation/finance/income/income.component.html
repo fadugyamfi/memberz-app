@@ -138,7 +138,14 @@
           <tr>
             <td class="text-end">{{ row + (contributionService?.pagingMeta?.from || 1) }}.</td>
             <td [noWrap]="true">{{ contribution.receipt_dt | date : 'mediumDate' }}</td>
-            <td [noWrap]="true">{{ contribution.receipt_no }}</td>
+            <td [noWrap]="true">
+              {{ contribution.receipt_no }}
+              @if (contribution.counted_by) {
+                <small class="text-muted d-block" [title]="'Counted By' | translate">
+                  <i class="fa fa-user-o"></i> {{ contribution.counted_by }}
+                </small>
+              }
+            </td>
             <td>{{ contribution.contribution_type.name }}</td>
             <td>
               @if (contribution.member_name) {

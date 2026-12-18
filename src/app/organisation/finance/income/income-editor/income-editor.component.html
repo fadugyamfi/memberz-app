@@ -1,5 +1,5 @@
 <ng-template #editorModal let-modal>
-  <form (submit)="onSubmit($event)" class="form form-horizontal theme-form" [formGroup]="editorForm">
+  <form (submit)="onSubmit($event)" class="form form-horizontal theme-form editor-form" [formGroup]="editorForm">
     <div class="modal-header">
       <div class="d-flex align-items-center gap-3">
         <div class="avatar bg-primary text-light rounded p-2">
@@ -7,244 +7,319 @@
         </div>
         <div>
           <h5 class="modal-title mb-0" id="modal-basic-title">{{'Income Editor' | translate}}</h5>
-          <small class="text-muted">{{ 'Receipt will be auto-generated' | translate }}</small>
+          <small class="text-muted">
+            @if (isEditing) {
+              {{ 'Editing one entry on this receipt' | translate }}
+            } @else {
+              {{ 'One receipt can hold several entries' | translate }}
+            }
+          </small>
         </div>
       </div>
-      <!-- <p>Search your membership database and find members by any of the parameters below</p> -->
-      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-
-      </button>
+      <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('Cross click')"></button>
     </div>
+
     <div class="modal-body">
 
-      <div class="row g-3 mb-3">
-        <div class="col-12 col-md-6">
-          <label class="form-label small text-muted d-block">{{'Receipt Date' | translate}}</label>
-          <input type="date" class="form-control" placeholder="YYYY-MM-DD" formControlName="receipt_dt" />
+      @if (restoredDraftAt) {
+        <div class="alert alert-info d-flex align-items-center justify-content-between gap-3 py-2">
+          <span>
+            <i class="fa fa-history"></i>
+            {{ 'Restored your unsaved draft from' | translate }} {{ restoredDraftAt | date : 'MMM d, h:mm a' }}.
+          </span>
+          <button type="button" class="btn btn-sm btn-outline-danger" (click)="discardDraft()">
+            {{ 'Discard draft' | translate }}
+          </button>
+        </div>
+      }
 
-          @if (receiptSettings.isReceiptModeAuto()) {
-            <span class="small font-italic d-block mt-1">
+      <!-- Receipt: one count event, shared by every entry below -->
+      <div class="card border mb-3">
+        <div class="card-body">
+          <h6 class="mb-3">{{ 'Receipt' | translate }}</h6>
+
+          <div class="row g-3">
+            <div [class]="showReceiptNo() ? 'col-12 col-md-4' : 'col-12 col-md-6'">
+              <label class="form-label small text-muted d-block">{{'Receipt Date' | translate}}</label>
+              <input type="date" class="form-control" placeholder="YYYY-MM-DD" formControlName="receipt_dt" />
+            </div>
+
+            @if (showReceiptNo()) {
+              <div class="col-12 col-md-4">
+                <label class="form-label small text-muted d-block">{{'Receipt No.' | translate}}</label>
+                <input type="text" class="form-control" placeholder="e.g. 000101" formControlName="receipt_no"
+                  [readonly]="receiptSettings.isReceiptModeAuto()" />
+              </div>
+            }
+
+            <div [class]="showReceiptNo() ? 'col-12 col-md-4' : 'col-12 col-md-6'">
+              <label class="form-label small text-muted d-block">
+                {{'Counted By' | translate}}
+                @if (!receiptSettings.isCountedByRequired() || isEditing) {
+                  <span class="text-muted small">({{ 'Optional' | translate }})</span>
+                }
+              </label>
+              <input type="text" class="form-control" maxlength="255" formControlName="counted_by"
+                [class.is-invalid]="editorForm.controls.counted_by.invalid && (editorForm.controls.counted_by.touched || submitted)"
+                [placeholder]="'Name(s) of who counted the cash' | translate" />
+              @if (editorForm.controls.counted_by.invalid && (editorForm.controls.counted_by.touched || submitted)) {
+                <div class="text-danger small mt-1">{{ 'Please enter who counted the cash' | translate }}</div>
+              }
+            </div>
+          </div>
+
+          @if (receiptSettings.isReceiptModeAuto() && !isEditing) {
+            <span class="small font-italic d-block mt-2">
               {{ 'Receipt number will be auto-generated based on your receipt settings.' | translate}}
               <a [routerLink]="['/organisation/finance/settings/receipts']"
                 target="_blank">{{'Change receipt settings' | translate}}</a>
             </span>
           }
-        </div>
 
-        @if (!receiptSettings.isReceiptModeAuto()) {
-          <div class="col-12 col-md-6">
-            <label class="form-label small text-muted d-block">{{'Receipt No.' | translate}}</label>
-            <div>
-              <div>
-                <input type="text" class="form-control w-100 d-inline-block" placeholder="e.g. 000101"
-                  formControlName="receipt_no" />
-                <span class="small font-italic d-block mt-1">
-                  {{ 'You can enabled auto-generated receipt numbers by changing' | translate}}
-                  <a [routerLink]="['/organisation/finance/settings/receipts']"
-                    target="_blank">{{'receipt settings' | translate}}</a>
-                </span>
+          @if (isEditing) {
+            <small class="text-muted d-block mt-2">
+              {{ 'Receipt details are shared by every entry on this receipt.' | translate }}
+            </small>
+          }
+        </div>
+      </div>
+
+      <!-- Entries -->
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="mb-0">{{ 'Entries' | translate }}</h6>
+        @if (!isEditing) {
+          <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary" (click)="addLine()">
+            <i class="fa fa-plus-circle"></i> {{ 'Add Entry' | translate }}
+          </a>
+        }
+      </div>
+
+      <div formArrayName="lines">
+        @for (line of lines.controls; track line; let i = $index) {
+          <div class="card border mb-3" [formGroupName]="i">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="badge bg-primary">{{ i + 1 }}</span>
+                @if (!isEditing) {
+                  <div>
+                    <a href="javascript:void(0)" class="btn btn-sm btn-outline-secondary me-1" (click)="duplicateLine(i)"
+                      [title]="'Duplicate entry' | translate">
+                      <i class="fa fa-files-o"></i>
+                    </a>
+                    @if (lines.length > 1) {
+                      <a href="javascript:void(0)" class="btn btn-sm btn-danger" (click)="removeLineAt(i)"
+                        [title]="'Remove entry' | translate">
+                        <i class="fa fa-trash-o"></i>
+                      </a>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label small text-muted d-block">{{'Type' | translate}}</label>
+                  <select class="form-select" formControlName="module_contribution_type_id"
+                    [class.is-invalid]="fieldInvalid(line, 'module_contribution_type_id')">
+                    <option value="">{{ 'Select Type' | translate }}</option>
+                    @for (type of contributionTypeService.getItems(); track type.id) {
+                      <option [value]="type.id">{{ type.name }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label small text-muted d-block">{{'Payment Method' | translate}}</label>
+                  <app-select-payment-type-control formControlName="module_contribution_payment_type_id"></app-select-payment-type-control>
+                </div>
+
+                @if (lineIsMemberSpecific(line)) {
+                  <div class="col-12">
+                    <label class="form-label small text-muted d-block">{{'Member' | translate}}</label>
+                    <app-member-control formControlName="organisation_member_id" [returnMembershipId]="true"
+                      [membership]="isEditing ? selectedContribution?.organisation_member : undefined" [readonly]="isEditing"
+                      [avatarPosition]="'end'">
+                    </app-member-control>
+                    @if (fieldInvalid(line, 'organisation_member_id')) {
+                      <div class="text-danger small mt-1">{{ 'Member Required For This Contribution Type' | translate }}</div>
+                    }
+                  </div>
+                }
+
+                @if (lineIsCheque(line)) {
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small text-muted d-block">{{'Bank' | translate}}</label>
+                    <app-select-bank-control formControlName="bank_id"></app-select-bank-control>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small text-muted d-block">{{'Cheque No.' | translate}}</label>
+                    <input type="text" class="form-control" formControlName="cheque_number" placeholder="Cheque No."
+                      maxlength="11" />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label class="form-label small text-muted d-block">{{'Cheque Status' | translate}}</label>
+                    <select class="form-select" formControlName="cheque_status">
+                      <option value="Cleared">{{ 'Cleared' | translate }}</option>
+                      <option value="Not Cleared">{{ 'Not Cleared' | translate }}</option>
+                    </select>
+                  </div>
+                }
+
+                <div class="col-12">
+                  <label class="form-label small text-muted d-block">{{'Description' | translate}} <span
+                      class="text-muted small">({{ 'Optional' | translate }})</span></label>
+                  <input type="text" class="form-control" maxlength="150" placeholder="e.g. From John"
+                    formControlName="description" />
+                </div>
+
+                <!-- Periods: what the money is for. Several rows split one payment across weeks / months -->
+                <div class="col-12" formArrayName="periods">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <label class="form-label small text-muted mb-0">{{ 'Payment Periods' | translate }}</label>
+                    @if (!isEditing) {
+                      <div class="d-flex align-items-center gap-2">
+                        @if (periodsOf(line).length > 1) {
+                          <div class="input-group input-group-sm w-auto" [title]="'Spread a total evenly over the periods below' | translate">
+                            <input #splitTotal type="number" class="form-control text-end" style="width: 7.5rem"
+                              step="0.01" [placeholder]="'Total' | translate" [value]="entryTotal(line) || ''"
+                              (keydown.enter)="$event.preventDefault(); splitEvenly(line, splitTotal.value)" />
+                            <button type="button" class="btn btn-outline-secondary" (click)="splitEvenly(line, splitTotal.value)">
+                              <i class="fa fa-sliders"></i> {{ 'Split evenly' | translate }}
+                            </button>
+                          </div>
+                        }
+                        <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary" (click)="addPeriod(line)">
+                          <i class="fa fa-plus-circle"></i> {{ 'Add Period' | translate }}
+                        </a>
+                      </div>
+                    }
+                  </div>
+
+                  <!-- column headings, so the period rows are labelled like every other field -->
+                  <div class="row g-2 mb-1 d-none d-md-flex small text-muted">
+                    <div class="col-md-2">{{ 'Week' | translate }}</div>
+                    <div class="col-md-2">{{ 'Month' | translate }}</div>
+                    <div class="col-md-2">{{ 'Year' | translate }}</div>
+                    <div class="col-md-2">{{ 'Currency' | translate }}</div>
+                    <div class="col-md-3 text-end pe-3">{{ 'Amount' | translate }}</div>
+                  </div>
+
+                  @for (period of periodsOf(line).controls; track period; let p = $index) {
+                    <div class="row g-2 align-items-center mb-2" [formGroupName]="p">
+                      <div class="col-6 col-sm-3 col-md-2">
+                        <select class="form-select" formControlName="week">
+                          <option value="">{{ 'Select Week' | translate }}</option>
+                          @for (week of [1, 2, 3, 4, 5]; track week) {
+                            <option [value]="week">{{ 'Wk' | translate }} {{ week }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="col-6 col-sm-3 col-md-2">
+                        <app-select-month-control class="w-100" formControlName="month"
+                          [shortNames]="true"></app-select-month-control>
+                      </div>
+                      <div class="col-6 col-sm-3 col-md-2">
+                        <app-select-year-control class="w-100" formControlName="year"></app-select-year-control>
+                      </div>
+                      <div class="col-6 col-sm-3 col-md-2">
+                        <app-select-currency-control class="w-100" formControlName="currency_id"
+                          [showCurrencyName]="false"></app-select-currency-control>
+                      </div>
+                      <div class="col-9 col-sm-8 col-md-3">
+                        <input type="number" class="form-control text-end" formControlName="amount" placeholder="0.00"
+                          step="0.01" [class.is-invalid]="fieldInvalid(period, 'amount')" />
+                      </div>
+                      <div class="col-3 col-sm-4 col-md-1 text-end">
+                        <a href="javascript:void(0)" class="btn btn-sm btn-danger" (click)="removePeriodAt(line, p)"
+                          [class.invisible]="periodsOf(line).length < 2 || isEditing"
+                          [title]="'Remove period' | translate">
+                          <i class="fa fa-trash-o"></i>
+                        </a>
+                      </div>
+                    </div>
+                  }
+                </div>
               </div>
             </div>
           </div>
         }
       </div>
 
-      <div class="card border mb-3">
-        <div class="card-body">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <div class="d-flex align-items-center gap-2">
-              <!-- <i class="fa fa-star text-primary fs-5"></i> -->
-              <h6 class="mb-0">{{ 'Contribution Details' | translate }}</h6>
-            </div>
-          </div>
-
-          <div class="row g-3">
-            <div class="col-12">
-              <label class="form-label small text-muted d-block">{{'Type' | translate}}</label>
-              <select class="form-select" formControlName="module_contribution_type_id">
-                <option value="">{{ 'Select Type' | translate }}</option>
-                @for (type of contributionTypeService.getItems(); track type) {
-                  <option [value]="type.id">{{ type.name }}</option>
-                }
-              </select>
-            </div>
-
-            @if (selectedContributionTypeIsMemberSpecific()) {
-              <div class="col-12">
-                <label class="form-label small text-muted d-block">{{'Member' | translate}}</label>
-                <div>
-                  <app-member-control formControlName="organisation_member_id" [returnMembershipId]="true"
-                    [membership]="selectedContribution?.organisation_member" [readonly]="selectedContribution != null"
-                    [avatarPosition]="'end'">
-                  </app-member-control>
-                  @if (editorForm.controls.organisation_member_id?.errors?.required) {
-                    <div class="messages text-danger">
-                      <p class="m-b-0 m-t-5 small">{{ 'Member Required For This Contribution Type' | translate }}</p>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            <div class="col-12">
-              <label class="form-label small text-muted d-block">{{'Description' | translate}} <span
-                  class="text-muted small">({{ 'Optional' | translate }})</span></label>
-              <input type="text" class="form-control" placeholder="e.g. From John" formControlName="description" />
-            </div>
-
-            <div class="col-12">
-              <label class="form-label small text-muted d-block">{{'Payment Method' | translate}}</label>
-              <div>
-                <app-select-payment-type-control formControlName="module_contribution_payment_type_id"></app-select-payment-type-control>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-
-
-
-      @if (paymentMethodIsCheque()) {
-        <div class="card border mb-3">
-          <div class="card-body">
-            <div class="row g-3">
-              <div class="col-12 col-md-4">
-                <label class="form-label small text-muted d-block">{{'Cheque Details' | translate}}</label>
-                <app-select-bank-control formControlName="bank_id"></app-select-bank-control>
-              </div>
-              <div class="col-12 col-md-4">
-                <label class="form-label small text-muted d-block">{{'Cheque No.' | translate}}</label>
-                <input type="text" class="form-control" formControlName="cheque_number" placeholder="Cheque No."
-                  maxlength="20" />
-              </div>
-              <div class="col-12 col-md-4">
-                <label class="form-label small text-muted d-block">{{'Cheque Status' | translate}}</label>
-                <select class="form-select" formControlName="cheque_status">
-                  <option value="">{{ 'Cheque Status' | translate }}</option>
-                  <option value="Cleared">{{ 'Cleared' | translate }}</option>
-                  <option value="Not Cleared">{{ 'Not Cleared' | translate }}</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-
-
-      <div class="card border mb-3">
-        <div class="card-body">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <div class="d-flex align-items-center gap-2">
-              <!-- <i class="fa fa-clock-o text-primary fs-5"></i> -->
-              <h6 class="mb-0">{{ 'Payment Periods' | translate }}</h6>
-            </div>
+      <!-- Totals -->
+      <div class="row">
+        <div class="col text-end">
+          <div class="d-flex align-items-baseline justify-content-end gap-2">
+            <span class="text-muted fw-bold">{{ 'Total:' | translate }}</span>
             <div>
-              <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary" (click)="addPeriod()">
-                <i class="fa fa-plus-circle"></i> {{ 'Add Period' | translate }}
-              </a>
+              @for (total of totals | keyvalue; track total.key) {
+                <div class="text-primary fs-5 fw-bold">
+                  {{ total.value | currency : total.key : 'code' }}
+                </div>
+              }
             </div>
           </div>
-          <div>
-            @for (period of editorForm.get('periods')['controls']; track period; let i = $index) {
-              <div formArrayName="periods" class="period-row mb-2">
-                <div class="row g-2 align-items-center" [formGroupName]="i">
-                  <div class="col-6 col-sm-3 col-md-2">
-                    <select class="form-select" formControlName="week">
-                      <option value="">{{ 'Select Week' | translate }}</option>
-                      <option value="1">{{ 'Wk' | translate }} 1</option>
-                      <option value="2">{{ 'Wk' | translate }} 2</option>
-                      <option value="3">{{ 'Wk' | translate }} 3</option>
-                      <option value="4">{{ 'Wk' | translate }} 4</option>
-                      <option value="5">{{ 'Wk' | translate }} 5</option>
-                    </select>
-                  </div>
-                  <div class="col-6 col-sm-3 col-md-2">
-                    <app-select-month-control class="w-100" formControlName="month"
-                      [shortNames]="true"></app-select-month-control>
-                  </div>
-                  <div class="col-6 col-sm-3 col-md-2">
-                    <app-select-year-control class="w-100" formControlName="year"></app-select-year-control>
-                  </div>
-                  <div class="col-6 col-sm-3 col-md-2">
-                    <app-select-currency-control class="w-100" formControlName="currency_id"
-                      [showCurrencyName]="false"></app-select-currency-control>
-                  </div>
-                  <div class="col-9 col-sm-8 col-md-3">
-                    <input type="number" class="form-control text-end" formControlName="amount" placeholder="0.00" />
-                  </div>
-                  <div class="col-3 col-sm-4 col-md-1 text-end">
-                    @if (i > 0) {
-                      <a href="javascript:void(0)" class="btn btn-sm btn-danger" (click)="removePeriodAt(i)">
-                        <i class="fa fa-trash-o"></i>
-                      </a>
-                    }
-                  </div>
-                </div>
-              </div>
-            }
-
-            <div class="row mt-3">
-              <div class="col text-end fw-bold">
-                <div class="d-flex align-items-center justify-content-end gap-2">
-                  <span class="text-muted">{{ 'Total:' | translate }}</span>
-                  <div>
-                    @for (code of periodTotals | keyvalue; track code) {
-                      <div class="text-primary fs-5 fw-bold">
-                        {{ code.value | currency : code : code.key + ' ' }}
-                      </div>
-                    }
-                  </div>
-                </div>
+          @if ((cashTotals | keyvalue).length) {
+            <div class="d-flex align-items-baseline justify-content-end gap-2 mt-1">
+              <span class="text-muted">{{ 'Cash to be counted:' | translate }}</span>
+              <div>
+                @for (total of cashTotals | keyvalue; track total.key) {
+                  <div class="fw-bold">{{ total.value | currency : total.key : 'code' }}</div>
+                }
               </div>
             </div>
-          </div>
+          }
         </div>
-
       </div>
+    </div>
 
-      <div class="modal-footer d-flex justify-content-between align-items-center">
-        <section>
-          @if (receiptSettings.sms_notify && selectedContributionTypeIsMemberSpecific()) {
-            <span class="text-primary ms-3 fw-bold">
-              <!-- <i class="fa fa-envelope"></i> {{ 'SMS Receipts Enabled'}} -->
-              <span class="checkbox">
-                <input type="checkbox" formControlName="send_sms" id="send_sms_field" />
-                <label for="send_sms_field">
-                  {{ 'Send SMS Receipt' | translate }}
-                </label>
-              </span>
+    <div class="modal-footer d-flex justify-content-between align-items-center">
+      <section>
+        @if (receiptSettings.sms_notify && anyLineIsMemberSpecific()) {
+          <div class="form-check ms-3 mb-0 text-primary fw-bold">
+            <input class="form-check-input" type="checkbox" formControlName="send_sms" id="send_sms_field" />
+            <label class="form-check-label" for="send_sms_field">
+              {{ 'Send SMS Receipt' | translate }}
+            </label>
+          </div>
+        }
+
+        @if (draftSavedAt) {
+          <small class="text-muted ms-3">
+            <i class="fa fa-check"></i> {{ 'Draft saved' | translate }} {{ draftSavedAt | date : 'h:mm:ss a' }}
+          </small>
+        }
+
+        @if (!receiptSettings.sms_notify) {
+          <span>
+            <span class="text-danger fw-bold">
+              <i class="fa fa-times"></i> {{ 'SMS Receipts Disabled' | translate }}
             </span>
-          }
+            | <a href="javascript:void(0)" (click)="enableSmsNotification()">{{ 'Enable' | translate }}</a>
+          </span>
+        }
+      </section>
 
-          @if (!receiptSettings.sms_notify) {
-            <span>
-              <span class="text-danger fw-bold">
-                <i class="fa fa-times"></i> {{ 'SMS Receipts Disabled'}}
-              </span>
-              | <a href="javascript:void(0)" (click)="enableSmsNotification()">{{ 'Enable'}}</a>
-            </span>
-          }
+      <section>
+        @if (submitted && editorForm.invalid) {
+          <span class="text-danger small m-r-20">
+            {{ 'Please complete the highlighted fields' | translate }}
+          </span>
+        }
 
-        </section>
+        @if (contributionService.saving) {
+          <span class="m-r-20">
+            <i class="fa fa-spin fa-circle-o-notch"></i> {{'Saving' | translate}}...
+          </span>
+        }
 
-        <section>
-          @if (contributionService?.requesting) {
-            <span class="m-r-20">
-              <i class="fa fa-spin fa-circle-o-notch"></i> {{'Saving' | translate}}...
-            </span>
-          }
+        <button type="submit" class="btn btn-primary m-r-15" [disabled]="contributionService.saving">
+          {{'Save Changes' | translate}}
+        </button>
 
-          <button type="submit" class="btn btn-primary m-r-15">
-            {{'Save Changes' | translate}}
-          </button>
-
-          <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">
-            {{'Cancel' | translate}}
-          </button>
-        </section>
-
-      </div>
+        <button type="button" class="btn btn-outline-danger" (click)="modal.close('Save click')">
+          {{'Cancel' | translate}}
+        </button>
+      </section>
     </div>
   </form>
 </ng-template>

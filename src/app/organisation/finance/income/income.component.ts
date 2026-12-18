@@ -203,6 +203,14 @@ export class IncomeComponent implements OnInit, OnDestroy {
         this.contributions[index] = contribution;
       }
 
+      // receipt date, number and counted-by belong to the receipt, so other lines on it change too
+      this.contributions.filter(c => c.id != contribution.id && c.receipt_id && c.receipt_id == contribution.receipt_id)
+        .forEach(c => c.update({
+          receipt_dt: contribution.receipt_dt,
+          receipt_no: contribution.receipt_no,
+          counted_by: contribution.counted_by
+        }));
+
       this.updateSummaryWidgets();
     });
 
